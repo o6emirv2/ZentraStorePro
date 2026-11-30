@@ -2,7 +2,28 @@
 
 const { version: packageVersion } = require("../../package.json");
 
-const DEFAULT_SERVICE_ORIGIN = "https://emirhan-siye.onrender.com";
+// Render web service that hosts the API. PUBLIC_BACKEND_ORIGIN (or Render's own
+// RENDER_EXTERNAL_URL) always takes precedence over this fallback.
+const DEFAULT_SERVICE_ORIGIN = "https://zentrastorepro.onrender.com";
+
+// Variables that older releases read but this release ignores. They are reported
+// (names only, never values) so they can be deleted from the Render dashboard.
+const OBSOLETE_VARIABLES = Object.freeze([
+  "FIREBASE_SERVICE_ACCOUNT_JSON",
+  "GOOGLE_SERVICE_ACCOUNT_JSON",
+  "FIREBASE_WEB_CONFIG",
+  "FIREBASE_CONFIG",
+  "FIREBASE_WEB_API_KEY",
+  "FIREBASE_AUTH_API_KEY",
+  "FIREBASE_AUTH_DOMAIN",
+  "FIREBASE_PROJECT_ID",
+  "FIREBASE_STORAGE_BUCKET",
+  "FIREBASE_MESSAGING_SENDER_ID",
+  "FIREBASE_APP_ID",
+  "FIREBASE_MEASUREMENT_ID",
+  "RESEND_FROM",
+  "RESEND_SENDING_DOMAIN",
+]);
 
 function integer(value, fallback, min, max) {
   if (value === undefined || value === null || String(value).trim() === "")
@@ -135,47 +156,38 @@ const allowedOrigins = unique([
   ...list(process.env.ALLOWED_ORIGINS),
 ]);
 
+// Single canonical source: PUBLIC_FIREBASE_CONFIG (JSON or base64 JSON). The
+// individual PUBLIC_FIREBASE_* variables are optional per-field overrides.
 const structuredFirebaseConfig =
-  parseObject(
-    process.env.PUBLIC_FIREBASE_CONFIG ||
-      process.env.FIREBASE_WEB_CONFIG ||
-      process.env.FIREBASE_CONFIG,
-  ) || {};
+  parseObject(process.env.PUBLIC_FIREBASE_CONFIG) || {};
 
 const firebasePublicConfig = Object.freeze({
   apiKey: value(
     process.env.PUBLIC_FIREBASE_API_KEY,
-    process.env.FIREBASE_WEB_API_KEY,
     structuredFirebaseConfig.apiKey,
   ),
   authDomain: value(
     process.env.PUBLIC_FIREBASE_AUTH_DOMAIN,
-    process.env.FIREBASE_AUTH_DOMAIN,
     structuredFirebaseConfig.authDomain,
   ),
   projectId: value(
     process.env.PUBLIC_FIREBASE_PROJECT_ID,
-    process.env.FIREBASE_PROJECT_ID,
     structuredFirebaseConfig.projectId,
   ),
   storageBucket: value(
     process.env.PUBLIC_FIREBASE_STORAGE_BUCKET,
-    process.env.FIREBASE_STORAGE_BUCKET,
     structuredFirebaseConfig.storageBucket,
   ),
   messagingSenderId: value(
     process.env.PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-    process.env.FIREBASE_MESSAGING_SENDER_ID,
     structuredFirebaseConfig.messagingSenderId,
   ),
   appId: value(
     process.env.PUBLIC_FIREBASE_APP_ID,
-    process.env.FIREBASE_APP_ID,
     structuredFirebaseConfig.appId,
   ),
   measurementId: value(
     process.env.PUBLIC_FIREBASE_MEASUREMENT_ID,
-    process.env.FIREBASE_MEASUREMENT_ID,
     structuredFirebaseConfig.measurementId,
   ),
 });
@@ -202,11 +214,7 @@ const adminTotpSecret = String(process.env.ADMIN_TOTP_SECRET_BASE32 || "")
   .replace(/[\s=-]/g, "")
   .toUpperCase();
 
-const serviceAccount = value(
-  process.env.FIREBASE_KEY,
-  process.env.FIREBASE_SERVICE_ACCOUNT_JSON ||
-    process.env.GOOGLE_SERVICE_ACCOUNT_JSON,
-);
+const serviceAccount = value(process.env.FIREBASE_KEY);
 
 const env = {
   nodeEnv: process.env.NODE_ENV || "production",
@@ -216,19 +224,12 @@ const env = {
   publicApiBase,
   allowedOrigins,
   firebase: {
-    projectId: value(
-      process.env.FIREBASE_PROJECT_ID,
-      firebasePublicConfig.projectId,
-    ),
-    storageBucket: value(
-      process.env.FIREBASE_STORAGE_BUCKET,
-      firebasePublicConfig.storageBucket,
-    ),
+    projectId: value(firebasePublicConfig.projectId),
+    storageBucket: value(firebasePublicConfig.storageBucket),
     serviceAccount,
     publicConfig: firebasePublicConfig,
     identityApiKey: value(
       process.env.FIREBASE_SERVER_API_KEY,
-      process.env.FIREBASE_AUTH_API_KEY,
       firebasePublicConfig.apiKey,
     ),
     appCheckSiteKey: value(process.env.PUBLIC_FIREBASE_APP_CHECK_SITE_KEY),
@@ -377,13 +378,6 @@ function configurationReport() {
   )
     missing.push("PUBLIC_FIREBASE_PROJECT_ID");
   if (
-    env.firebase.projectId &&
-    env.firebase.publicConfig.projectId &&
-    env.firebase.projectId !== env.firebase.publicConfig.projectId
-  ) {
-    missing.push("PUBLIC_FIREBASE_PROJECT_ID_MISMATCH");
-  }
-  if (
     !env.firebase.publicConfig.appId ||
     isPlaceholder(env.firebase.publicConfig.appId)
   )
@@ -491,9 +485,16 @@ function configurationReport() {
     keyVaultDecryptKeyCount: Object.keys(env.storeKeys.decryptionSecrets || {})
       .length,
     serviceAccountReady,
+    obsoleteVariables: obsoleteVariables(),
   };
 }
 
+function obsoleteVariables(source = process.env) {
+  return OBSOLETE_VARIABLES.filter((name) => source[name] !== undefined);
+}
+
+env.OBSOLETE_VARIABLES = OBSOLETE_VARIABLES;
+env.obsoleteVariables = obsoleteVariables;
 env.normalizeOrigin = normalizeOrigin;
 env.publicRuntimeConfig = publicRuntimeConfig;
 env.configurationReport = configurationReport;

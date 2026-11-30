@@ -78,6 +78,10 @@ function allowedHosts() {
 }
 
 const HOST_ALLOWLIST = allowedHosts();
+// Render sends health checks with the service's onrender.com host or, once one is
+// verified, a custom domain. These probes return no host-derived content, so they
+// stay reachable even before a newly added domain is listed in ALLOWED_ORIGINS.
+const HOST_INDEPENDENT_PATHS = new Set(['/healthz', '/readyz']);
 
 function requestEnvelopeGuard(req, res, next) {
   req.requestId = requestId();
@@ -106,7 +110,7 @@ function requestEnvelopeGuard(req, res, next) {
     return response(res, 400, 'AMBIGUOUS_MESSAGE_LENGTH', req);
   }
 
-  if (env.nodeEnv === 'production' && HOST_ALLOWLIST.size) {
+  if (env.nodeEnv === 'production' && HOST_ALLOWLIST.size && !(SAFE_METHODS.has(method) && HOST_INDEPENDENT_PATHS.has(req.path))) {
     const host = String(req.headers.host || '').trim().toLowerCase();
     if (!host || !HOST_ALLOWLIST.has(host)) return response(res, 421, 'HOST_NOT_ALLOWED', req);
   }

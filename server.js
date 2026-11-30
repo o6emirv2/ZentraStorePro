@@ -23,7 +23,6 @@ const {
 const {
   publicLimiter,
   apiLimiter,
-  adminAuthLimiter,
   appCheckGuard,
 } = require("./server/core/security");
 const {
@@ -32,18 +31,6 @@ const {
   bodySafetyGuard,
   configureHttpServer,
 } = require("./server/core/requestSecurity");
-const {
-  trustedOrigin,
-  sessionCookieHeader,
-} = require("./server/core/userSessionService");
-const {
-  adminAccessCookie,
-  clearAdminGateFactorCookie,
-} = require("./server/core/adminAccessService");
-const { isAdminSessionActive } = require("./server/core/adminSessionRegistry");
-const { consumeAdminHandoff } = require("./server/core/adminHandoffService");
-const { resolveStaffPolicy } = require("./server/core/adminStoreService");
-const { writeAdminAudit } = require("./server/core/adminReauthService");
 const { logError, requestErrorObserver } = require("./server/core/errorLogger");
 const authRouter = require("./server/routes/auth.routes");
 const identityRouter = require("./server/routes/identity.routes");
@@ -59,51 +46,6 @@ const app = express();
 const root = __dirname;
 const port = Math.max(1, Number(process.env.PORT || 10000) || 10000);
 const host = "0.0.0.0";
-
-const ADMIN_ENTRY_BLOCK_COOKIE =
-  env.nodeEnv === "production"
-    ? "__Host-zentra_admin_block"
-    : "zentra_admin_block";
-function clearAdminBlockCookie() {
-  const secure = env.nodeEnv === "production" ? "; Secure" : "";
-  return `${ADMIN_ENTRY_BLOCK_COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Priority=High${secure}; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT`;
-}
-
-function escapeHtml(value = "") {
-  return String(value).replace(
-    /[&<>"']/g,
-    (character) =>
-      ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
-      })[character],
-  );
-}
-
-function adminHandoffPage({ success = false, message = '', code = '' } = {}) {
-  const destination = success ? '/admin/' : `${env.canonicalOrigin || env.publicBaseUrl}/admin/index.html`;
-  const safeMessage = escapeHtml(message || (success
-    ? 'Güvenli yönetici oturumu doğrulandı. Yönetim merkezi açılıyor.'
-    : 'Güvenli yönetici geçişi tamamlanamadı. Lütfen son doğrulama adımını yeniden deneyin.'));
-  const safeCode = escapeHtml(code);
-  return `<!doctype html><html lang="tr"><head><meta charset="utf-8" />\n`
-    + `<meta name="viewport" content="width=device-width, initial-scale=0.85, minimum-scale=0.85, maximum-scale=0.85, viewport-fit=cover" />\n`
-    + `<meta name="color-scheme" content="dark" />\n`
-    + `<meta name="theme-color" content="#070B16" />\n`
-    + `<meta name="robots" content="noindex, nofollow, noarchive" />\n`
-    + (success ? '<meta http-equiv="refresh" content="0;url=/admin/" />\n' : '')
-    + '<title>ZENTRA STORE | Güvenli Yönetici Oturumu</title>\n'
-    + '<link rel="stylesheet" href="/public/css/admin-handoff.css?v=113" /><link rel="stylesheet" href="/public/css/interaction-guard.css?v=113" /><link rel="stylesheet" href="/public/css/app-system.css?v=113" /><link rel="stylesheet" href="/public/css/interface.css?v=117" /></head><body>'
-    + '<main class="gate"><div class="brand"><img src="/public/assets/images/zentra-mark.webp?v=brand-v67" alt="" /><span><b>ZENTRA STORE</b><small>GÜVENLİ YÖNETİCİ GEÇİŞİ</small></span></div>'
-    + `<span class="status ${success ? 'is-success' : 'is-error'}" aria-hidden="true">${success ? '✓' : '!'}</span><span class="eyebrow">${success ? 'OTURUM DOĞRULANDI' : 'ERİŞİM DENETİMİ'}</span>`
-    + `<h1>${success ? 'Yönetim merkezi açılıyor' : 'Güvenli geçiş tamamlanamadı'}</h1>`
-    + `<p>${safeMessage}</p><a href="${escapeHtml(destination)}">${success ? 'Yönetim paneline devam et' : 'Yönetici girişine dön'} <span aria-hidden="true">→</span></a>`
-    + (safeCode ? `<small>İşlem kodu: ${safeCode}</small>` : '')
-    + '</main><script type="module" src="/public/js/ui/interaction-guard-entry.js?v=113"></script></body></html>';
-}
 
 app.disable("x-powered-by");
 app.set("trust proxy", env.nodeEnv === "production" ? 1 : false);
@@ -198,7 +140,6 @@ app.use(
       const pathname = String(req.path || "");
       if (pathname.startsWith("/api") && pathname !== "/api/store/catalog")
         return false;
-      if (pathname === "/admin/session/handoff") return false;
       return compression.filter(req, res);
     },
   }),
@@ -213,142 +154,6 @@ app.use((req,res,next)=>{
 });
 
 app.use(publicLimiter);
-
-app.post(
-  "/admin/session/handoff",
-  adminAuthLimiter,
-  express.urlencoded({
-    extended: false,
-    limit: "2kb",
-    parameterLimit: 2,
-    inflate: false,
-  }),
-  bodySafetyGuard,
-  async (req, res) => {
-    res.setHeader("Cache-Control", "no-store, max-age=0");
-    res.setHeader("Pragma", "no-cache");
-    res.setHeader("Referrer-Policy", "no-referrer");
-    res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
-    try {
-      const sourceOrigin = env.normalizeOrigin(req.headers.origin || "");
-      const contentType = String(req.headers["content-type"] || "");
-      if (
-        !trustedOrigin(req) ||
-        !sourceOrigin ||
-        !/^application\/x-www-form-urlencoded(?:\s*;|$)/i.test(contentType)
-      ) {
-        throw Object.assign(new Error("ADMIN_HANDOFF_ORIGIN_INVALID"), {
-          code: "ADMIN_HANDOFF_ORIGIN_INVALID",
-          statusCode: 403,
-        });
-      }
-      if (
-        Object.keys(req.body || {}).length !== 1 ||
-        typeof req.body?.handoffCode !== "string"
-      ) {
-        throw Object.assign(new Error("ADMIN_HANDOFF_INVALID"), {
-          code: "ADMIN_HANDOFF_INVALID",
-          statusCode: 401,
-        });
-      }
-      const handoff = await consumeAdminHandoff({
-        code: req.body.handoffCode,
-        sourceOrigin,
-      });
-      const { auth } = initFirebaseAdmin();
-      if (!auth)
-        throw Object.assign(new Error("AUTH_UNAVAILABLE"), {
-          code: "AUTH_UNAVAILABLE",
-          statusCode: 503,
-        });
-      const decoded = await auth.verifySessionCookie(
-        handoff.sessionCookie,
-        true,
-      );
-      const uid = String(decoded?.uid || decoded?.sub || "").trim();
-      const email = String(decoded?.email || "")
-        .trim()
-        .toLowerCase();
-      const account = await auth.getUser(uid);
-      if (account?.emailVerified !== true)
-        throw Object.assign(new Error("ADMIN_VERIFIED_EMAIL_REQUIRED"), {
-          code: "ADMIN_VERIFIED_EMAIL_REQUIRED",
-          statusCode: 403,
-        });
-      const policy = await resolveStaffPolicy(uid, email);
-      if (
-        uid !== handoff.uid ||
-        email !== handoff.email ||
-        account?.disabled === true ||
-        String(account?.email || "")
-          .trim()
-          .toLowerCase() !== email ||
-        !policy ||
-        !(await isAdminSessionActive({
-          uid,
-          email,
-          session: handoff.gateSession,
-        }))
-      ) {
-        throw Object.assign(new Error("ADMIN_GATE_ACCESS_INVALID"), {
-          code: "ADMIN_GATE_ACCESS_INVALID",
-          statusCode: 401,
-        });
-      }
-      req.user = { ...decoded, uid, email };
-      req.adminPolicy = policy;
-      await writeAdminAudit(req, "admin.gate.handoff.complete", {
-        sourceOrigin,
-        transport: "single-use-first-party-post",
-        accessMode: "httpOnly-cookie",
-      });
-      res.setHeader("Set-Cookie", [
-        sessionCookieHeader(handoff.sessionCookie, false),
-        adminAccessCookie(handoff.accessToken),
-        clearAdminGateFactorCookie(),
-        clearAdminBlockCookie(),
-      ]);
-      return res
-        .status(200)
-        .type("html")
-        .send(adminHandoffPage({ success: true }));
-    } catch (error) {
-      const status = Math.max(
-        400,
-        Math.min(503, Number(error?.statusCode || error?.status || 401) || 401),
-      );
-      const code = String(error?.code || "ADMIN_HANDOFF_INVALID")
-        .replace(/[^A-Z0-9_]/gi, "")
-        .slice(0, 80);
-      const messages = {
-        ADMIN_HANDOFF_EXPIRED:
-          "Güvenli geçişin kısa süresi doldu. Yönetici girişindeki son adımı yeniden deneyin.",
-        ADMIN_HANDOFF_REPLAY:
-          "Bu güvenli geçiş daha önce kullanıldı. Yönetici girişinden yeni bir geçiş başlatın.",
-        ADMIN_HANDOFF_ORIGIN_INVALID:
-          "Bu alan adından yönetici geçişine güvenlik nedeniyle izin verilmedi.",
-        ADMIN_GATE_ACCESS_INVALID:
-          "Yönetici hesabı veya erişim oturumu artık geçerli değil.",
-        ADMIN_AUDIT_FAILED: "Zorunlu yönetici güvenlik kaydı oluşturulamadı.",
-        ADMIN_AUDIT_UNAVAILABLE:
-          "Zorunlu yönetici güvenlik kaydı şu anda kullanılamıyor.",
-      };
-      res.locals.errorCode = code;
-      res.locals.requestError = error;
-      return res
-        .status(status)
-        .type("html")
-        .send(
-          adminHandoffPage({
-            message:
-              messages[code] ||
-              "Güvenli yönetici geçişi doğrulanamadı. Lütfen yönetici girişinden yeniden deneyin.",
-            code,
-          }),
-        );
-    }
-  },
-);
 
 app.post("/internal/notifications/dispatch",require("./server/core/notificationDispatch").dispatch);
 require("./server/email/routes").register(app, express);
@@ -678,6 +483,12 @@ function startServer() {
           event: "configuration",
           code: "CONFIGURATION_INCOMPLETE",
           missing: report.missing,
+        });
+      if (report.obsoleteVariables.length)
+        logError(null, {
+          event: "configuration",
+          code: "CONFIGURATION_OBSOLETE_VARIABLES",
+          obsolete: report.obsoleteVariables,
         });
     }),
   );

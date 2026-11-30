@@ -31,7 +31,8 @@ async function currentSessionPolicy(uid, email) {
   );
   if(!policy)return null;
   const {db}=require("../config/firebaseAdmin").initFirebaseAdmin();
-  const factor=(await require("./adminFactorVault").reference(db,uid).get()).data();
+  const vault=require("./adminFactorVault");
+  const factor=vault.effective((await vault.reference(db,uid).get()).data());
   if(factor?.revocationPending)return null;
   return {
         factorVersion: factor?.version||0,

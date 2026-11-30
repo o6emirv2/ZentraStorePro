@@ -57,6 +57,14 @@ const retained = [
   "storeMemberStatusHistory",
 ];
 const idHash = (s) => crypto.createHash("sha256").update(s).digest("hex");
+// Confirmation tokens are 32 random bytes in base64url, so they may begin with
+// "-" or "_". Validate that exact shape instead of the document-id rule, which
+// rejected roughly one confirmation in thirty-two.
+function confirmationToken(value) {
+  if (typeof value !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(value))
+    C.fail("MEMBER_CONFIRMATION_INVALID", 409);
+  return value;
+}
 function source(db, name, uid, mode) {
   const base = db.collection(name);
   return mode === "doc"
@@ -248,7 +256,7 @@ async function start(uid, input, actor, session) {
   const { db, auth } = initFirebaseAdmin();
   const confirmation = db
       .collection("storeRemovalConfirmations")
-      .doc(idHash(C.id(input.token))),
+      .doc(idHash(confirmationToken(input.token))),
     claim = (await confirmation.get()).data();
   const valid = (c) =>
     c &&
@@ -595,6 +603,7 @@ const worker = createWorker({
     require("./errorLogger").logError(err, { event: "member.removal" }),
 });
 module.exports = {
+  confirmationToken,
   obligations,
   preview,
   start,

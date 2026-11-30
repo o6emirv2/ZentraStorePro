@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "checkedAt": 1795865892325,
-  "sourceDigest": "eafbf8b9ddebe6177ae497dda6d69ba264373a64c41c6eab3c840cecbaef8b3d",
+  "checkedAt": 1796077560732,
+  "sourceDigest": "e6e05d15c64fc39ad18a0bb1ed92925fcbb26df86f57e8e38a598d2b587ed0d3",
   "source": {
     "exitCode": 0
   },
@@ -13,9 +13,9 @@
   },
   "regression": {
     "exitCode": 0,
-    "passed": 718,
+    "passed": 727,
     "failed": 0,
-    "total": 718,
+    "total": 727,
     "skipped": 0,
     "suites": {
       "accessibility-contrast-regression.cjs": {
@@ -63,13 +63,13 @@
         "verified": true
       },
       "admin-address-regression.cjs": {
-        "tests": 3,
+        "tests": 4,
         "failed": 0,
-        "passed": 3,
+        "passed": 4,
         "cancelled": 0,
         "skipped": 0,
         "todo": 0,
-        "topLevel": 3,
+        "topLevel": 4,
         "suites": 0,
         "verified": true
       },
@@ -777,6 +777,17 @@
         "suites": 0,
         "verified": true
       },
+      "render-migration-regression.cjs": {
+        "tests": 8,
+        "failed": 0,
+        "passed": 8,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "topLevel": 8,
+        "suites": 0,
+        "verified": true
+      },
       "restock-jobs-regression.cjs": {
         "tests": 7,
         "failed": 0,
@@ -1002,7 +1013,7 @@
   },
   "dependencies": {
     "verified": true,
-    "checkedAt": 1795865967415,
+    "checkedAt": 1796077599228,
     "scopes": {
       "server": {
         "verified": true,

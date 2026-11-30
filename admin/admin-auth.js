@@ -71,7 +71,7 @@ window.ZENTRA_ADMIN_AUTH = (() => {
   function fallbackBase() {
     return normalizeBase(
       document.querySelector('meta[name="zentra-api-origin"]')?.content ||
-        "https://emirhan-siye.onrender.com",
+        "https://zentrastorepro.onrender.com",
     );
   }
 

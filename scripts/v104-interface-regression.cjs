@@ -119,7 +119,6 @@ test("all source HTML and generated HTML templates preserve safe areas and the r
     "404.html",
     "offline.html",
     "unavailable.html",
-    "server.js",
     "server/email/templates.js",
     "server/email/verification.js",
     "server/email/recovery.js",

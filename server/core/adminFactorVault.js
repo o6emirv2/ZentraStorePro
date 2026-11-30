@@ -1,9 +1,32 @@
 "use strict";
 const crypto = require("node:crypto");
+const env = require("../config/env");
 const { initFirebaseAdmin } = require("../config/firebaseAdmin");
 const { recordMutationAudit } = require("./storeMutationAudit");
 function fail(code, statusCode = 409) {
   throw Object.assign(new Error(code), { code, statusCode });
+}
+const personalOnly = () => process.env.ADMIN_TOTP_PERSONAL_ONLY === "true";
+// The authenticator generation authorised by the current Render ENV. Rotating
+// ADMIN_TOTP_SECRET_BASE32 starts a new generation: personal factors enrolled
+// under an earlier ENV secret are no longer honoured, so the newly issued ENV key
+// is the only valid Google Authenticator key and the old one stops working.
+function generation() {
+  if (personalOnly()) return "personal-only";
+  const secret = String(env.security.adminTotp.secret || "");
+  if (!secret) return "";
+  return crypto
+    .createHash("sha256")
+    .update("zentra-admin-totp-generation-v1\0" + secret)
+    .digest("hex")
+    .slice(0, 32);
+}
+// Returns the stored personal factor only while it belongs to the active generation.
+function effective(row) {
+  if (!row) return null;
+  if (personalOnly()) return row;
+  const current = generation();
+  return current && row.generation === current ? row : null;
 }
 function vaultKeys() {
   const parse = (v) =>
@@ -107,13 +130,16 @@ async function replace({
   );
   const ref = reference(db, uid),
     previous = (await ref.get()).data() || {},
-    version = previous.version || 0;
+    version = previous.version || 0,
+    active = effective(previous.sealed ? previous : null),
+    activeVersion = active ? active.version || 0 : 0;
   if (recovery) {
-    if (!recoveryMatches(uid, recovery, previous.recoveryHash))
+    // A recovery code belongs to its factor; a superseded factor's code is void.
+    if (!active || !recoveryMatches(uid, recovery, active.recoveryHash))
       fail("ADMIN_FACTOR_RECOVERY_REJECTED", 403);
   } else {
     const proof = await totp.verifyAdminTotp({ uid, code: oldCode });
-    if (!proof.verified || proof.replayed || proof.factorVersion !== version)
+    if (!proof.verified || proof.replayed || proof.factorVersion !== activeVersion)
       fail("ADMIN_TOTP_REQUIRED", 403);
   }
   if (
@@ -136,6 +162,7 @@ async function replace({
       sealed,
       recoveryHash: hash,
       version: version + 1,
+      generation: generation(),
       createdAt: row.createdAt || now,
       changedAt: now,
       revocationPending: true,
@@ -165,4 +192,12 @@ async function finalize(uid) {
       tx.update(ref, { revocationPending: false, revokedAt: Date.now() });
   });
 }
-module.exports = { reference, open, createCredentials, replace, finalize };
+module.exports = {
+  reference,
+  open,
+  createCredentials,
+  replace,
+  finalize,
+  generation,
+  effective,
+};

@@ -1,6 +1,11 @@
+# Render Blueprint for the ZENTRA STORE API service (https://zentrastorepro.onrender.com).
+# The storefront and admin pages are served by GitHub Pages at https://zentrastore.com.tr;
+# this service hosts the API, webhooks and background workers.
+# Secret values are never stored here: every `sync: false` entry is entered in the
+# Render dashboard (Environment). See deploy/RENDER_ENV.md for the complete list.
 services:
   - type: web
-    name: playmatrix
+    name: zentrastorepro
     runtime: node
     repo: https://github.com/o6emirv2/ZentraStorePro
     branch: main
@@ -12,56 +17,29 @@ services:
     startCommand: node server.js
     healthCheckPath: /readyz
     envVars:
-      - key: NOTIFICATION_DISPATCH_SECRET
-        generateValue: true
+      # --- Runtime and addresses -------------------------------------------
       - key: NODE_ENV
         value: production
+      - key: PUBLIC_BACKEND_ORIGIN
+        value: https://zentrastorepro.onrender.com
+      - key: PUBLIC_API_BASE
+        value: https://zentrastorepro.onrender.com
       - key: PUBLIC_BASE_URL
         value: https://zentrastore.com.tr
       - key: CANONICAL_ORIGIN
         value: https://zentrastore.com.tr
-      - key: PUBLIC_API_BASE
-        value: https://emirhan-siye.onrender.com
-      - key: PUBLIC_BACKEND_ORIGIN
-        value: https://emirhan-siye.onrender.com
       - key: ALLOWED_ORIGINS
         value: https://www.zentrastore.com.tr
+      # --- Firebase ----------------------------------------------------------
+      - key: FIREBASE_KEY
+        sync: false
       - key: PUBLIC_FIREBASE_CONFIG
         sync: false
       - key: APP_CHECK_MODE
         sync: false
       - key: PUBLIC_FIREBASE_APP_CHECK_SITE_KEY
         sync: false
-      - key: SECURITY_CSP_STRICT
-        value: "1"
-      - key: MAINTENANCE_IDLE_POLL_MS
-        value: "60000"
-      - key: RESTOCK_IDLE_POLL_MS
-        value: "60000"
-      - key: FIRESTORE_AUTO_CREATE_INDEXES
-        value: "false"
-      - key: EMAIL_NOTIFICATIONS_ENABLED
-        value: "true"
-      - key: RESEND_FROM
-        value: ZENTRA STORE <bildirim@zentrastore.com.tr>
-      - key: RESEND_SENDING_DOMAIN
-        value: zentrastore.com.tr
-      - key: RESEND_API_KEY
-        sync: false
-      - key: RESEND_WEBHOOK_SECRET
-        sync: false
-      - key: HILEHANEM_API_BASE_URL
-        sync: false
-      - key: HILEHANEM_API_KEY
-        sync: false
-      - key: TELEGRAM_NOTIFICATIONS_ENABLED
-        value: "false"
-      - key: ADMIN_TRANSIENT_STORE
-        value: firestore
-      - key: RATE_LIMIT_STORE
-        value: firestore
-      - key: FIREBASE_KEY
-        sync: false
+      # --- Six-stage admin gate ----------------------------------------------
       - key: ADMIN_EMAILS
         sync: false
       - key: ADMIN_UIDS
@@ -80,21 +58,39 @@ services:
         value: required
       - key: ADMIN_TOTP_SECRET_BASE32
         sync: false
+      - key: ADMIN_TOTP_ENCRYPTION_KEY
+        sync: false
+      # --- Encrypted digital-delivery vault -----------------------------------
       - key: STORE_KEY_ACTIVE_KEY_ID
         sync: false
       - key: STORE_KEY_ENCRYPTION_SECRET
         sync: false
       - key: STORE_KEY_FINGERPRINT_SECRET
         sync: false
-      - key: STORE_KEY_DECRYPTION_KEYS_JSON
+      # --- Security posture --------------------------------------------------
+      - key: SECURITY_CSP_STRICT
+        value: "1"
+      - key: RATE_LIMIT_STORE
+        value: firestore
+      - key: ADMIN_TRANSIENT_STORE
+        value: firestore
+      # --- E-mail (Resend) ---------------------------------------------------
+      - key: EMAIL_NOTIFICATIONS_ENABLED
+        value: "true"
+      - key: RESEND_API_KEY
         sync: false
-      - key: ADMIN_TOTP_ENCRYPTION_KEY
+      - key: RESEND_WEBHOOK_SECRET
         sync: false
-      - key: ACCOUNT_BLOCKLIST_KEY
-        sync: false
-      - key: ACCOUNT_BLOCKING_CREATE_URL
-        sync: false
-      - key: ACCOUNT_BLOCKING_SIGNIN_URL
-        sync: false
-      - key: SECURITY_AUDIT_PUBLIC_KEY
-        sync: false
+      # --- Workers and integrations ------------------------------------------
+      - key: FIRESTORE_AUTO_CREATE_INDEXES
+        value: "true"
+      - key: MAINTENANCE_IDLE_POLL_MS
+        value: "60000"
+      - key: RESTOCK_IDLE_POLL_MS
+        value: "60000"
+      - key: NOTIFICATION_DISPATCH_SECRET
+        generateValue: true
+      - key: TELEGRAM_NOTIFICATIONS_ENABLED
+        value: "false"
+      - key: HILEHANEM_PURCHASING_ENABLED
+        value: "false"

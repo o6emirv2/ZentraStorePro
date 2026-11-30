@@ -6,7 +6,7 @@ import {
   compatiblePrivateReads,
 } from "../request-utils.js?v=113";
 
-const DEFAULT_API_BASE = "https://emirhan-siye.onrender.com";
+const DEFAULT_API_BASE = "https://zentrastorepro.onrender.com";
 const DEFAULT_TIMEOUT_MS = 9000;
 
 let tokenProvider = null;

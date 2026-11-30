@@ -3,8 +3,10 @@ const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const { applicationFixture } = require("./helpers/application-fixture.cjs");
 let f, env, oldEmails, oldUids, previous, oldSession;
-const uid = "Mp5FsWUS7PeEFL7vHZZOeOurjC03",
-  email = "o6emirv2@gmail.com";
+// Neutral fixture identity: the real administrator e-mail and UID live only in
+// Render ENV (ADMIN_EMAILS / ADMIN_UIDS), never in this public repository.
+const uid = "RotatedOwnerFixtureUid0001",
+  email = "rotated-owner@zentra.invalid";
 before(async () => {
   f = await applicationFixture();
   env = require("../server/config/env");

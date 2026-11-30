@@ -1,0 +1,25 @@
+# Dependencies and build output
+node_modules/
+dist-pages/
+test-results/
+coverage/
+
+# Secrets: Render values, generated keys and service accounts never enter git.
+# This repository is public and GitHub Pages serves its root.
+.env
+.env.*
+!.env.example
+*.env
+zentra-render-secrets*
+*-admin-keys.txt
+admin-render-verifiers.env
+service-account*.json
+firebase-adminsdk*.json
+*.pem
+*.p12
+*.key
+
+# Local noise
+.DS_Store
+npm-debug.log*
+*.log

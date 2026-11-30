@@ -19,11 +19,14 @@ function sourceDigest(root = path.resolve(__dirname, '../..')) {
 }
 let sourceHash;
 function runningSourceDigest(){return sourceHash ||= sourceDigest();}
-function validationEvidence() {
+// maxAgeMs bounds how old the build evidence may be. The admin security report keeps
+// the 30-day freshness window; runtime readiness passes Infinity because evidence
+// produced by the build that shipped this exact source digest does not expire.
+function validationEvidence({ maxAgeMs = 30 * 86400_000 } = {}) {
   try {
     sourceHash ||= sourceDigest();
     const evidence = JSON.parse(fs.readFileSync(path.join(__dirname, '../../validation-evidence.json'), 'utf8'));
-    if (evidence.source?.exitCode !== 0 || evidence.modules?.exitCode !== 0 || evidence.catalog?.exitCode !== 0 || evidence.sourceDigest !== sourceHash || !Number.isSafeInteger(evidence.checkedAt) || Date.now() - evidence.checkedAt > 30 * 86400_000 || evidence.checkedAt > Date.now() + 60_000) return {};
+    if (evidence.source?.exitCode !== 0 || evidence.modules?.exitCode !== 0 || evidence.catalog?.exitCode !== 0 || evidence.sourceDigest !== sourceHash || !Number.isSafeInteger(evidence.checkedAt) || Date.now() - evidence.checkedAt > maxAgeMs || evidence.checkedAt > Date.now() + 60_000) return {};
     return evidence;
   } catch (_) { return {}; }
 }

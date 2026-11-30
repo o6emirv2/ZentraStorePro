@@ -89,7 +89,8 @@ async function verifyAdminTotp({ uid = '', code = '', gateSession = '' } = {}) {
   await db.runTransaction(async (transaction) => {
     const vault=require('./adminFactorVault');
     const [snapshot,factor]=await Promise.all([transaction.get(reference),transaction.get(vault.reference(db,safeUid))]);
-    const row=factor.data();
+    // Factors enrolled under a previous ADMIN_TOTP_SECRET_BASE32 are superseded by the ENV key.
+    const row=vault.effective(factor.data());
     if(row?.revocationPending)throw totpError('ADMIN_FACTOR_RECOVERY_IN_PROGRESS',409);
     if(!row && process.env.ADMIN_TOTP_PERSONAL_ONLY==='true')throw totpError('ADMIN_FACTOR_ENROLLMENT_REQUIRED',403);
     factorVersion=row?.version||0;
