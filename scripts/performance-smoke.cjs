@@ -2,7 +2,7 @@
 const { performance } = require('node:perf_hooks');
 const { applicationFixture } = require('./helpers/application-fixture.cjs');
 async function main() {
-  const fixture = await applicationFixture({ transientStore: 'memory', rateLimitStore: 'memory', appCheckMode: 'monitor' });
+  const fixture = await applicationFixture({ transientStore: 'memory', rateLimitStore: 'memory' });
   try {
     const results = [];
     for (const path of ['/api/store/catalog', '/api/store/links', '/api/store/account']) {

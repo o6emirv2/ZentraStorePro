@@ -205,7 +205,6 @@ const dictionary = {
   Onayla: "Confirm",
   "Pencereyi kapat": "Close dialog",
   "Sipariş özeti": "Order summary",
-  Ürünler: "Products",
   Toplam: "Total",
   Uygula: "Apply",
   "İndirim kodun var mı?": "Have a discount code?",

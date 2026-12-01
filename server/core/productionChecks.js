@@ -41,18 +41,6 @@ const requirements = {
     "recovery-point",
     "independent-encrypted-storage",
   ],
-  "app-check": [
-    "supported-services",
-    "production-domain",
-    "debug-registry",
-    "missing-token",
-    "invalid-token",
-    "expired-token",
-    "approved-app",
-    "denied-role",
-    "webhook-identity",
-    "device",
-  ],
 };
 const titles = {
   passed: "Üretim kanıtı doğrulandı.",
@@ -268,42 +256,10 @@ async function configurationChecks(kind) {
         messages,
       };
     }
-    const projectName = "projects/" + project,
-      api = "https://firebaseappcheck.googleapis.com/v1/";
-    const services = await get(api + projectName + "/services?pageSize=100");
-    const required = [
-      "firestore.googleapis.com",
-      "firebasestorage.googleapis.com",
-      "identitytoolkit.googleapis.com",
-    ];
-    const missing = required.filter(
-      (id) =>
-        !(services.services || []).some(
-          (s) =>
-            s.name.endsWith("/services/" + id) &&
-            s.enforcementMode === "ENFORCED",
-        ),
-    );
-    messages.push(
-      missing.length
-        ? "Zorunlu doğrulaması teyit edilmeyen servisler · " +
-            missing.join(", ")
-        : "Korunan servislerde zorunlu doğrulama etkin.",
-    );
-    const debugs = await get(
-        api +
-          projectName +
-          "/apps/" +
-          encodeURIComponent(env.firebase.publicConfig.appId) +
-          "/debugTokens?pageSize=1",
-      ),
-      clean = !(debugs.debugTokens || []).length;
-    messages.push(
-      clean
-        ? "Üretim uygulamasında kayıtlı debug tokenı yok."
-        : "Üretim uygulamasında debug tokenı kayıtlı.",
-    );
-    return { complete: !missing.length && clean, messages };
+    return {
+      complete: false,
+      messages: ["Bu denetim türü desteklenmiyor."],
+    };
   } catch (e) {
     return {
       complete: false,

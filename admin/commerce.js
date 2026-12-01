@@ -7,7 +7,6 @@ import {
   toast,
   busy,
   safeImage,
-  status,
 } from "../public/js/app/ui.js?v=117";
 import { prepareProductImage } from "./product-image-upload.js?v=113";
 const BASE = "/api/admin/store/commerce";

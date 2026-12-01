@@ -1,7 +1,7 @@
 import {accountRecord} from './account-records.js?v=117';
 import { accountRoute } from './account-routes.mjs?v=115';
 import { storeApi, friendlyStoreError } from './api.js?v=117';
-import { getStoreAuthSnapshot, subscribeStoreAuth, refreshStoreAccount, refreshStoreVerification, verifyStoreEmailCode, resendStoreEmailCode, sendStoreVerificationEmail, reauthenticateStoreSession, logoutStore, deviceMarker } from './auth.js?v=117';
+import { getStoreAuthSnapshot, subscribeStoreAuth, refreshStoreAccount, refreshStoreVerification, verifyStoreEmailCode, resendStoreEmailCode, reauthenticateStoreSession, logoutStore, deviceMarker } from './auth.js?v=117';
 import { createAccountRecovery } from '../app/account-recovery.mjs?v=117';
 import { verificationMarkup, mountVerificationClock } from '../app/verification.mjs?v=117';
 import { escape as e, date, money, modal, field } from '../app/ui.js?v=117';

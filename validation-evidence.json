@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "checkedAt": 1796077560732,
-  "sourceDigest": "e6e05d15c64fc39ad18a0bb1ed92925fcbb26df86f57e8e38a598d2b587ed0d3",
+  "checkedAt": 1796098709607,
+  "sourceDigest": "0264fa4a9b4a72eb91136d04c9e90b6b39b355443ed7a9f069b2aa7b2cc04488",
   "source": {
     "exitCode": 0
   },
@@ -13,9 +13,9 @@
   },
   "regression": {
     "exitCode": 0,
-    "passed": 727,
+    "passed": 738,
     "failed": 0,
-    "total": 727,
+    "total": 738,
     "skipped": 0,
     "suites": {
       "accessibility-contrast-regression.cjs": {
@@ -272,13 +272,13 @@
         "verified": true
       },
       "commerce-platform-regression.cjs": {
-        "tests": 14,
+        "tests": 15,
         "failed": 0,
-        "passed": 14,
+        "passed": 15,
         "cancelled": 0,
         "skipped": 0,
         "todo": 0,
-        "topLevel": 14,
+        "topLevel": 15,
         "suites": 0,
         "verified": true
       },
@@ -323,6 +323,17 @@
         "skipped": 0,
         "todo": 0,
         "topLevel": 19,
+        "suites": 0,
+        "verified": true
+      },
+      "customer-cancellation-regression.cjs": {
+        "tests": 4,
+        "failed": 0,
+        "passed": 4,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "topLevel": 4,
         "suites": 0,
         "verified": true
       },
@@ -524,6 +535,17 @@
         "suites": 0,
         "verified": true
       },
+      "login-availability-regression.cjs": {
+        "tests": 5,
+        "failed": 0,
+        "passed": 5,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "topLevel": 5,
+        "suites": 0,
+        "verified": true
+      },
       "maintenance-gate-regression.cjs": {
         "tests": 4,
         "failed": 0,
@@ -547,13 +569,13 @@
         "verified": true
       },
       "media-showcase-regression.cjs": {
-        "tests": 5,
+        "tests": 6,
         "failed": 0,
-        "passed": 5,
+        "passed": 6,
         "cancelled": 0,
         "skipped": 0,
         "todo": 0,
-        "topLevel": 5,
+        "topLevel": 6,
         "suites": 0,
         "verified": true
       },
@@ -613,13 +635,13 @@
         "verified": true
       },
       "product-creation-regression.cjs": {
-        "tests": 18,
+        "tests": 19,
         "failed": 0,
-        "passed": 18,
+        "passed": 19,
         "cancelled": 0,
         "skipped": 0,
         "todo": 0,
-        "topLevel": 18,
+        "topLevel": 19,
         "suites": 0,
         "verified": true
       },
@@ -719,17 +741,6 @@
         "skipped": 0,
         "todo": 0,
         "topLevel": 3,
-        "suites": 0,
-        "verified": true
-      },
-      "recovery-integrity-regression.cjs": {
-        "tests": 1,
-        "failed": 0,
-        "passed": 1,
-        "cancelled": 0,
-        "skipped": 0,
-        "todo": 0,
-        "topLevel": 1,
         "suites": 0,
         "verified": true
       },
@@ -1013,7 +1024,7 @@
   },
   "dependencies": {
     "verified": true,
-    "checkedAt": 1796077599228,
+    "checkedAt": 1796098745126,
     "scopes": {
       "server": {
         "verified": true,

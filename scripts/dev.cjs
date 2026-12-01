@@ -107,7 +107,6 @@ async function start() {
       await require("./helpers/application-fixture.cjs").applicationFixture({
         port: Number(process.env.PORT),
         host: "0.0.0.0",
-        appCheckMode: "off",
         rateLimitStore: "memory",
         transientStore: "memory",
         requestWrapper,

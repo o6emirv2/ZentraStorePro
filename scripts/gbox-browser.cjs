@@ -8,7 +8,7 @@ async function main() {
   fs.mkdirSync(output, { recursive: true });
   let app, browser; const errors = [], failures = [], cases = [];
   try {
-    app = await applicationFixture({ transientStore: 'memory', rateLimitStore: 'memory', appCheckMode: 'monitor' });
+    app = await applicationFixture({ transientStore: 'memory', rateLimitStore: 'memory' });
     browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : { channel: 'chrome' }), args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'], env: { ...process.env, ...(process.env.CHROMIUM_LIBRARY_PATH ? { LD_LIBRARY_PATH: process.env.CHROMIUM_LIBRARY_PATH } : {}) } });
     for (const width of [320, 390, 768, 1440]) {
       const ctx = await browser.newContext({ viewport: { width, height: 950 }, reducedMotion: 'reduce', ...(width < 500 ? { isMobile: true, hasTouch: true } : {}) });

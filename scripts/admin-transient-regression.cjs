@@ -7,7 +7,7 @@ const { applicationFixture } = require('./helpers/application-fixture.cjs');
 let app, session;
 before(async () => {
   process.env.ADMIN_SECURITY_MIN_SCORE = '100';
-  app = await applicationFixture({ transientStore: 'memory', rateLimitStore: 'memory', appCheckMode: 'monitor' });
+  app = await applicationFixture({ transientStore: 'memory', rateLimitStore: 'memory' });
   session = await app.openAdmin();
 });
 after(async () => app?.close());

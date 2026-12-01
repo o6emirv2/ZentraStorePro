@@ -8,7 +8,6 @@ before(async () => {
   f = await applicationFixture({
     transientStore: "memory",
     rateLimitStore: "memory",
-    appCheckMode: "off",
   });
   db = f.db;
   invitations = require("../server/commerce/reviewInvitations");

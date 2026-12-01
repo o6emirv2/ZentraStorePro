@@ -93,64 +93,6 @@ const adminBootstrapLimiter = protectedLimiter("adminBootstrap");
 const communityReadLimiter = protectedLimiter("communityRead");
 const emailVerificationSendLimiter = protectedLimiter("emailVerificationSend");
 
-async function appCheckGuard(req, res, next) {
-  const path = String(req.path || "");
-  const safePublicRead =
-    ["GET", "HEAD"].includes(String(req.method || "").toUpperCase()) &&
-    ([
-      "/store/catalog",
-      "/store/status",
-      "/store/experience",
-      "/store/links",
-      "/store/commerce/knowledge",
-    ].includes(path) ||
-      /^\/store\/commerce\/products\/[a-zA-Z0-9_-]+$/.test(path));
-  if (
-    env.firebase.appCheckMode === "off" ||
-    path === "/public/runtime-config" ||
-    path === "/client-errors" ||
-    path === "/healthz" ||
-    safePublicRead
-  )
-    return next();
-  const token = String(req.headers["x-firebase-appcheck"] || "").trim();
-  const { appCheck } = initFirebaseAdmin();
-  if (!token || !appCheck) {
-    req.appCheck = {
-      verified: false,
-      reason: !token ? "missing" : "unavailable",
-    };
-    if (env.firebase.appCheckMode === "enforce") {
-      return res.status(401).json({
-        ok: false,
-        error: "APP_CHECK_REQUIRED",
-        message: "Güvenli uygulama doğrulaması gerekli.",
-      });
-    }
-    return next();
-  }
-  try {
-    const decoded = await appCheck.verifyToken(token);
-    const appId=String(decoded?.app_id||decoded?.appId||"");
-    if(!appId || appId!==env.firebase.publicConfig.appId)throw new Error("APP_CHECK_APP_MISMATCH");
-    req.appCheck = {
-      verified: true,
-      appId,
-    };
-    return next();
-  } catch (_) {
-    req.appCheck = { verified: false, reason: "invalid" };
-    if (env.firebase.appCheckMode === "enforce") {
-      return res.status(401).json({
-        ok: false,
-        error: "APP_CHECK_INVALID",
-        message: "Uygulama doğrulaması geçersiz veya süresi dolmuş.",
-      });
-    }
-    return next();
-  }
-}
-
 async function resolveAuthenticatedUser(req) {
   const validUid = (uid) =>
     typeof uid === "string" &&
@@ -269,10 +211,6 @@ function requireRecentUserAuth(req, res, next) {
   return next();
 }
 
-async function isAdminPrincipal(uid = "", email = "") {
-  return !!(await resolveStaffPolicy(uid, email));
-}
-
 async function requireAdmin(req, res, next) {
   try {
     if (req.user?.email_verified !== true) {
@@ -317,11 +255,9 @@ module.exports = {
   adminBootstrapLimiter,
   emailVerificationSendLimiter,
   communityReadLimiter,
-  appCheckGuard,
   requireAuth,
   requireIdentity,
   requireRecentUserAuth,
   requireAdmin,
   requireStorePermission,
-  isAdminPrincipal,
 };

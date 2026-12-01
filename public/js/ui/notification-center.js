@@ -26,6 +26,42 @@ const OPERATION_META = Object.freeze([
 ]);
 
 const TYPE_INDEX = Object.freeze({ success: 0, error: 1, warning: 2, info: 3 });
+// Swipe a banner upwards to dismiss it, as on iOS. Taps on its buttons are untouched.
+function installSwipeDismiss(notice, dismiss) {
+  let start = null;
+  const reset = () => {
+    start = null;
+    notice.style.removeProperty('transition');
+    notice.style.removeProperty('transform');
+  };
+  notice.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || event.target.closest('button')) return;
+    start = { id: event.pointerId, y: event.clientY, dy: 0 };
+    notice.setPointerCapture?.(event.pointerId);
+  });
+  notice.addEventListener('pointermove', (event) => {
+    if (!start || event.pointerId !== start.id) return;
+    start.dy = Math.min(0, event.clientY - start.y);
+    notice.style.transition = 'none';
+    notice.style.transform = `translate3d(0,${start.dy}px,0)`;
+  });
+  const finish = (event) => {
+    if (!start || event.pointerId !== start.id) return;
+    const swiped = start.dy < -36;
+    if (!swiped) { reset(); return; }
+    start = null;
+    notice.style.transition = 'transform 200ms ease-in, opacity 200ms ease-in';
+    notice.style.transform = 'translate3d(0,calc(-100% - 20px),0)';
+    notice.style.opacity = '0';
+    dismiss();
+  };
+  notice.addEventListener('pointerup', finish);
+  notice.addEventListener('pointercancel', reset);
+}
+
+// One center per notification layer, so every module on a page shares the same
+// queue, visible limit and timers instead of stacking separate banners.
+const centers = new WeakMap();
 
 function safeText(value, fallback, limit) {
   return String(value || fallback || '')
@@ -88,6 +124,8 @@ export function createNotificationCenter({
   maxVisible = 3
 } = {}) {
   if (!host) return { notify: () => null, clear: () => {}, destroy: () => {} };
+  const existing = centers.get(host);
+  if (existing) return existing;
 
   const timers = new Map();
   installNoticeSound();
@@ -95,6 +133,10 @@ export function createNotificationCenter({
   const fingerprints = new Map();
   let destroyed = false;
 
+  // Storefront banners behave like iOS notifications: every banner hides on its
+  // own (errors and action banners stay longer) and can be swiped up. Layers
+  // without data-notice-transient (the admin panel) keep errors until dismissed.
+  const transient = host.hasAttribute('data-notice-transient');
   host.classList.add('notification-center');
   host.removeAttribute('aria-live');
   host.setAttribute('aria-relevant', 'additions');
@@ -119,7 +161,7 @@ export function createNotificationCenter({
     }
     notice.classList.remove('is-visible');
     notice.classList.add('is-leaving');
-    window.setTimeout(() => { notice.remove(); drain(); }, 180);
+    window.setTimeout(() => { notice.remove(); drain(); }, 260);
   };
 
   const startTimer = (notice, duration) => {
@@ -166,8 +208,10 @@ export function createNotificationCenter({
     if (destroyed) return;
     while (pending.length && host.querySelectorAll('.zentra-notice').length < visibleLimit()) {
       const { notice, duration, sound } = pending.shift();
+      document.dispatchEvent(new CustomEvent('zentra:notice-show'));
       host.append(notice);
-      window.requestAnimationFrame(() => { if (notice.isConnected) notice.classList.add('is-visible'); });
+      // Commit the off-screen start state first so the drop-in transition always runs (iOS Safari).
+      window.requestAnimationFrame(() => { if (!notice.isConnected) return; void notice.offsetHeight; notice.classList.add('is-visible'); });
       if (duration) { startTimer(notice, duration); if (document.hidden) pauseTimer(notice); }
       if (sound) playNoticeSound(notice.dataset.noticeType);
     }
@@ -186,8 +230,9 @@ export function createNotificationCenter({
     if (previous && (previous.notice.isConnected || pending.some((entry) => entry.notice === previous.notice) || now - previous.at < 1500)) return previous.notice;
 
     const actionLabel = safeText(options.actionLabel, '', 56);
-    const persistent = options.persistent === true || safeType === 'error' || Boolean(actionLabel && ['warning', 'info'].includes(safeType));
-    const duration = persistent ? 0 : Math.max(3_800, Math.min(12_000, Number(options.duration) || (actionLabel ? 8_000 : 5_800)));
+    const persistent = options.persistent === true || (!transient && (safeType === 'error' || Boolean(actionLabel && ['warning', 'info'].includes(safeType))));
+    const fallbackDuration = actionLabel ? (transient ? 10_000 : 8_000) : safeType === 'error' ? 9_000 : 5_800;
+    const duration = persistent ? 0 : Math.max(3_800, Math.min(12_000, Number(options.duration) || fallbackDuration));
     const view = presentation(safeType, safeTitle, safeMessage, options);
 
     const notice = document.createElement('article');
@@ -254,6 +299,7 @@ export function createNotificationCenter({
     progress.setAttribute('aria-hidden', 'true');
     notice.append(progress);
 
+    installSwipeDismiss(notice, () => dismiss(notice));
     notice.addEventListener('pointerenter', () => pauseTimer(notice));
     notice.addEventListener('pointerleave', () => { if (duration) resumeTimer(notice, duration); });
     notice.addEventListener('focusin', () => pauseTimer(notice));
@@ -283,11 +329,14 @@ export function createNotificationCenter({
 
   function destroy() {
     destroyed = true;
+    centers.delete(host);
     clear();
     document.removeEventListener('visibilitychange', visibility);
     document.removeEventListener('zentra:dialog-change', reconcileCapacity);
 
   }
 
-  return { notify, clear, destroy };
+  const center = { notify, clear, destroy };
+  centers.set(host, center);
+  return center;
 }

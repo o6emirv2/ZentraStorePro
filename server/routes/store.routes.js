@@ -12,10 +12,7 @@ const {
   deliveryLimiter,
 } = require("../core/security");
 const adminAuthRouter = require("./admin-auth.routes");
-const {
-  requireAdminReauth,
-  writeSupplementalAdminAudit,
-} = require("../core/adminReauthService");
+const { writeSupplementalAdminAudit } = require("../core/adminReauthService");
 const { redactUserFinance } = require("../core/adminOverviewPolicy");
 const {
   createAdminAction,
@@ -1468,8 +1465,6 @@ router.get(
       runtime: {
         telegramNotifications:
           require("../core/telegramNotifications").status(),
-        appCheckMode: configuration.appCheckMode,
-        appCheckConfigured: configuration.appCheckConfigured === true,
         keyVaultReady: configuration.keyVaultReady === true,
         configurationReady: configuration.ready === true,
         connections,

@@ -30,6 +30,7 @@
     "security:verify-restore": "node scripts/verify-restore.cjs",
     "check:modules": "node --experimental-vm-modules scripts/verify-module-graph.cjs",
     "test:gbox:browser": "node scripts/gbox-browser.cjs",
+    "test:community:browser": "node scripts/product-community-browser.cjs",
     "test:hilehanem": "node scripts/run-tests.cjs scripts/hilehanem-api-regression.cjs scripts/supplier-checkout-regression.cjs",
     "dev": "node scripts/dev.cjs",
     "check:syntax": "node scripts/verify-source.cjs",

@@ -34,7 +34,7 @@ function initFirebaseAdmin() {
   if (initialized) return initialized;
   const serviceAccount = parseServiceAccount(env.firebase.serviceAccount);
   if (!serviceAccount) {
-    initialized = { admin, app: null, db: null, auth: null, appCheck: null, enabled: false };
+    initialized = { admin, app: null, db: null, auth: null, enabled: false };
     logError(null, { code: 'FIREBASE_CONFIGURATION_MISSING', event: 'configuration' });
     return initialized;
   }
@@ -49,11 +49,10 @@ function initFirebaseAdmin() {
       app,
       db: admin.firestore(app),
       auth: admin.auth(app),
-      appCheck: admin.appCheck(app),
       enabled: true
     };
   } catch (error) {
-    initialized = { admin, app: null, db: null, auth: null, appCheck: null, enabled: false };
+    initialized = { admin, app: null, db: null, auth: null, enabled: false };
     logError(error, { code: 'FIREBASE_INITIALIZATION_FAILED', event: 'configuration' });
   }
   return initialized;

@@ -23,6 +23,9 @@ const OBSOLETE_VARIABLES = Object.freeze([
   "FIREBASE_MEASUREMENT_ID",
   "RESEND_FROM",
   "RESEND_SENDING_DOMAIN",
+  // Firebase App Check (reCAPTCHA) was removed from this release.
+  "APP_CHECK_MODE",
+  "PUBLIC_FIREBASE_APP_CHECK_SITE_KEY",
 ]);
 
 function integer(value, fallback, min, max) {
@@ -192,15 +195,6 @@ const firebasePublicConfig = Object.freeze({
   ),
 });
 
-const appCheckMode = ["off", "monitor", "enforce"].includes(
-  String(process.env.APP_CHECK_MODE || "")
-    .trim()
-    .toLowerCase(),
-)
-  ? String(process.env.APP_CHECK_MODE).trim().toLowerCase()
-  : process.env.NODE_ENV === "development"
-    ? "monitor"
-    : "enforce";
 const adminTotpMode = ["off", "optional", "required"].includes(
   String(process.env.ADMIN_TOTP_MODE || "")
     .trim()
@@ -232,8 +226,6 @@ const env = {
       process.env.FIREBASE_SERVER_API_KEY,
       firebasePublicConfig.apiKey,
     ),
-    appCheckSiteKey: value(process.env.PUBLIC_FIREBASE_APP_CHECK_SITE_KEY),
-    appCheckMode,
     publicConfigSource: process.env.PUBLIC_FIREBASE_API_KEY
       ? "environment"
       : structuredFirebaseConfig.apiKey
@@ -312,10 +304,6 @@ function publicRuntimeConfig() {
     canonicalOrigin: env.canonicalOrigin,
     publicBaseUrl: env.publicBaseUrl,
     firebase: { ...env.firebase.publicConfig },
-    appCheck: {
-      siteKey: env.firebase.appCheckSiteKey,
-      mode: env.firebase.appCheckMode,
-    },
     firebaseConfigSource: env.firebase.publicConfigSource,
     brand: "ZENTRA STORE",
     version: integer(String(packageVersion || "").split(".")[0], 1, 1, 10_000),
@@ -418,21 +406,11 @@ function configurationReport() {
   if (signingSecret.length < 64 || isPlaceholder(signingSecret))
     missing.push("ADMIN_GATE_SIGNING_SECRET");
   if (
-    !env.firebase.appCheckSiteKey ||
-    isPlaceholder(env.firebase.appCheckSiteKey)
-  ) {
-    (env.firebase.appCheckMode === "enforce" ? missing : warnings).push(
-      "PUBLIC_FIREBASE_APP_CHECK_SITE_KEY",
-    );
-  }
-  if (
     env.security.adminTotp.mode === "required" &&
     !env.security.adminTotp.configured
   )
     missing.push("ADMIN_TOTP_SECRET_BASE32");
   const securityIssues = warnings;
-  if (env.firebase.appCheckMode !== "enforce")
-    securityIssues.push("APP_CHECK_NOT_ENFORCED");
   if (
     env.security.rateLimitStore === "memory" ||
     env.security.adminTransientStore === "memory"
@@ -474,8 +452,6 @@ function configurationReport() {
       env.firebase.publicConfig.projectId &&
       env.firebase.publicConfig.appId
     ),
-    appCheckMode: env.firebase.appCheckMode,
-    appCheckConfigured: !!env.firebase.appCheckSiteKey,
     rateLimitStore: env.security.rateLimitStore,
     adminTransientStore: env.security.adminTransientStore,
     adminTotpRequired: env.security.adminTotp.mode === "required",

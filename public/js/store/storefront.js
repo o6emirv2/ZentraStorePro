@@ -2,7 +2,7 @@ import { installInboxBell } from './inbox-bell.mjs?v=113';
 import { createProfileCart } from "./cart-profile.mjs?v=113";
 import { safeStorePath } from "../app/routes.mjs?v=113";
 
-import { PRODUCT_MEDIA_GROUPS, productCoverSources, configuredShowcaseMedia } from './product-media.js?v=117';
+import { PRODUCT_MEDIA_GROUPS, productCardSources, configuredShowcaseMedia } from './product-media.js?v=117';
 
 import { installAppUI, spinnerMarkup, skeletonMarkup, setActionBusy, beginRegion, animateView, restoreViewScroll, confirmDiscard, confirmOperation, setFieldError, clearFieldError } from '../ui/app-ui.js?v=113';
 import { createPurchaseTracker } from './purchase-tracker.js?v=113';
@@ -318,7 +318,7 @@ function productPlaceholder(product, compact = false) {
 }
 
 function productImage(product, { eager = false, compact = false } = {}) {
-  const [source] = productCoverSources(product);
+  const [source] = productCardSources(product);
   if (!source) return productPlaceholder(product, compact);
   return `<img class="product-card__image" src="${escapeHtml(source)}" alt="${escapeHtml(product.name)} ürün görseli" loading="${eager ? 'eager' : 'lazy'}" ${eager ? 'fetchpriority="high"' : ''} decoding="async" draggable="false" data-product-image="${escapeHtml(product.id)}">`;
 }
@@ -2485,7 +2485,7 @@ function installInteractions() {
     if (!image.matches?.('img[data-product-image]')) return;
     const product = getStoreProduct(state.catalog, image.dataset.productImage);
     if (!product) return;
-    const sources = productCoverSources(product);
+    const sources = productCardSources(product);
     const next = sources[sources.indexOf(image.getAttribute('src')) + 1];
     if (next && next !== image.getAttribute('src')) {
       image.src = next;

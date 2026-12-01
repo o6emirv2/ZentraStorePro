@@ -2,7 +2,6 @@
 const { test, after } = require("node:test");
 const assert = require("node:assert/strict");
 process.env.NODE_ENV = "development";
-process.env.APP_CHECK_MODE = "monitor";
 process.env.RATE_LIMIT_STORE = "memory";
 process.env.PUBLIC_BASE_URL = "https://zentrastore.com.tr";
 const { app } = require("../server");
@@ -36,11 +35,13 @@ test("public liveness responds while readiness refuses missing private configura
       .includes("*.googleapis.com"),
     false,
   );
-  assert.ok(
-    response.headers
-      .get("content-security-policy")
-      .includes("https://firebaseappcheck.googleapis.com"),
-  );
+  // Firebase App Check and reCAPTCHA are not part of this deployment.
+  for (const removed of ["firebaseappcheck", "recaptcha", "https://www.google.com"])
+    assert.equal(
+      response.headers.get("content-security-policy").includes(removed),
+      false,
+      removed,
+    );
 });
 
 test("protected wallet and catalog mutations cannot be submitted anonymously", async () => {

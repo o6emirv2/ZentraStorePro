@@ -102,7 +102,12 @@ test("missing production credentials never constitute a ready deployment", () =>
   const report = env.configurationReport();
   assert.equal(report.ready, false);
   assert.ok(report.missing.includes("FIREBASE_KEY"));
-  assert.ok(report.missing.includes("PUBLIC_FIREBASE_APP_CHECK_SITE_KEY"));
+  // App Check was removed: no site key can be "missing" and none can block sign-in.
+  assert.equal(
+    [...report.missing, ...report.warnings].some((code) => /APP_CHECK/.test(code)),
+    false,
+  );
+  assert.equal("appCheck" in env.publicRuntimeConfig(), false);
 });
 
 test("brand protocol migration retains decrypt access to historically encrypted inventory", () => {

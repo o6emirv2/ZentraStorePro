@@ -6,6 +6,7 @@ export const repositoryImages = Object.freeze({
   "/public/assets/images/apple-touch-icon.png": "/public/assets/images/apple-touch-icon.png",
   "/public/assets/images/favicon.ico": "/public/assets/images/favicon.ico",
   "/public/assets/images/logo.png": "/public/assets/images/logo.png",
+  "/public/assets/images/zentra-mark-256.webp": "/public/assets/images/zentra-mark-256.webp",
   "/public/assets/images/zentra-mark.webp": "/public/assets/images/zentra-mark.webp",
   "/public/assets/images/zentra-store-brand.jpeg": "/public/assets/images/zentra-store-brand.jpeg",
   "/public/assets/products/CRY4ME.JPG": "/public/assets/products/CRY4ME.JPG",

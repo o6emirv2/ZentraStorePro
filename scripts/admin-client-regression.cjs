@@ -28,7 +28,6 @@ async function scenario(
       activeSession: () => ({ uid }),
       token: async () => "verified-token",
       consumeActionPassword: () => "controlled-password",
-      appCheckToken: async () => "appcheck-token",
       apiUrl: (value) => "https://store.example.test" + value,
     },
   };

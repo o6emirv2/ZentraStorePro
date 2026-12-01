@@ -991,29 +991,6 @@ function allocationRequirements(items = []) {
   return [...requirements.values()];
 }
 
-async function assertStockForCartInTransaction({ tx, db, items = [] }) {
-  const requirements = allocationRequirements(items);
-  for (const requirement of requirements) {
-    let available = 0;
-    for (const sourceSku of requirement.sourceSkus) {
-      const summary = await tx.get(
-        db.collection("storeInventorySummary").doc(sourceSku),
-      );
-      available += summary.exists
-        ? Math.max(0, Number(summary.data()?.availableCount || 0) || 0)
-        : 0;
-    }
-    if (available < requirement.quantity) {
-      const first = requirement.segments[0]?.item || {};
-      throw serviceError("STORE_OUT_OF_STOCK", 409, {
-        productId: first.productId,
-        planKey: first.planKey,
-        available,
-      });
-    }
-  }
-}
-
 async function allocateInventoryInTransaction({
   tx,
   db,
@@ -2387,7 +2364,6 @@ module.exports = {
   decodeInventorySecret,
   decorateCatalogWithStock,
   summaryMapForCatalog,
-  assertStockForCartInTransaction,
   allocateInventoryInTransaction,
   attachManualDeliveryInTransaction,
   inspectInventoryImport,

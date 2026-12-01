@@ -23,7 +23,6 @@ function corsOptions(req, callback) {
       "X-Zentra-Store-Client",
       "X-Admin-Reauth",
       "X-Admin-Action",
-      "X-Firebase-AppCheck",
       "X-Zentra-Admin-Proof",
     ],
     exposedHeaders: ["X-Request-Id", "Content-Disposition"],

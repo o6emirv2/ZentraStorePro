@@ -6,7 +6,7 @@ Object.assign(process.env, {
   NODE_ENV: 'production', PUBLIC_BASE_URL: 'https://store.zentra.invalid', PUBLIC_BACKEND_ORIGIN: 'https://api.zentra.invalid',
   FIREBASE_KEY: JSON.stringify({ type: 'service_account', project_id: 'zentra-scope', client_email: 'svc@zentra-scope.iam.gserviceaccount.com', private_key: pair.privateKey.export({ type: 'pkcs8', format: 'pem' }) }),
   PUBLIC_FIREBASE_CONFIG: JSON.stringify({ apiKey: crypto.randomBytes(30).toString('base64url'), authDomain: 'zentra-scope.firebaseapp.com', projectId: 'zentra-scope', appId: '1:100:web:scope' }),
-  ADMIN_EMAILS: 'owner@zentra.invalid', ADMIN_UIDS: 'owneruid', APP_CHECK_MODE: 'monitor', ADMIN_TOTP_MODE: 'optional',
+  ADMIN_EMAILS: 'owner@zentra.invalid', ADMIN_UIDS: 'owneruid', ADMIN_TOTP_MODE: 'optional',
   ADMIN_GATE_FOUR_SALT_HEX: crypto.randomBytes(32).toString('hex'), ADMIN_GATE_FOUR_HASH_HEX: crypto.randomBytes(32).toString('hex'),
   ADMIN_GATE_FIVE_SALT_HEX: crypto.randomBytes(32).toString('hex'), ADMIN_GATE_FIVE_HASH_HEX: crypto.randomBytes(32).toString('hex'), ADMIN_GATE_SIGNING_SECRET: crypto.randomBytes(48).toString('base64url')
 });
@@ -21,7 +21,7 @@ function guard(path, body = {}) {
 }
 test('real production configuration separates administrator readiness from a missing key vault', () => {
   const result = env.configurationReport(); assert.equal(result.ready, false); assert.equal(result.capabilities.identity, true); assert.equal(result.capabilities.admin, true); assert.equal(result.capabilities.vault, false);
-  assert(result.missing.includes('STORE_KEY_ENCRYPTION_SECRET')); assert(result.warnings.includes('APP_CHECK_NOT_ENFORCED'));
+  assert(result.missing.includes('STORE_KEY_ENCRYPTION_SECRET')); assert(result.warnings.includes('ADMIN_TOTP_NOT_REQUIRED')); assert(!result.warnings.some(code => /APP_CHECK/.test(code)));
 });
 test('product and content operations are not blocked by an unrelated missing stock secret', () => {
   assert.equal(guard('/api/admin/store/products').called, true);

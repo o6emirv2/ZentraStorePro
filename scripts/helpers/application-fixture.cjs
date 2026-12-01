@@ -16,7 +16,6 @@ async function applicationFixture({
   totpMode = "required",
   configuredTotp = true,
   transientStore = "firestore",
-  appCheckMode = "enforce",
   rateLimitStore = "firestore",
   port = 0,
   host = "127.0.0.1",
@@ -55,9 +54,7 @@ async function applicationFixture({
     PUBLIC_BACKEND_ORIGIN: origin,
     CANONICAL_ORIGIN: canonicalOrigin || origin,
     ALLOWED_ORIGINS: [origin, ...additionalOrigins].join(","),
-    APP_CHECK_MODE: appCheckMode,
     ADMIN_TRANSIENT_STORE: transientStore,
-    PUBLIC_FIREBASE_APP_CHECK_SITE_KEY: "integration-site-key",
     ADMIN_TOTP_MODE: totpMode,
     RATE_LIMIT_STORE: rateLimitStore,
     PUBLIC_FIREBASE_CONFIG: JSON.stringify({
@@ -281,13 +278,6 @@ async function applicationFixture({
       db,
       auth,
       admin: firebaseAdmin,
-      appCheck: {
-        verifyToken: async (token) => {
-          if (token !== "fixture-appcheck")
-            throw new Error("invalid fixture appcheck");
-          return { app_id: "1:100:web:integration" };
-        },
-      },
     }),
   });
   let passwordChanges = 0;
@@ -373,7 +363,6 @@ async function applicationFixture({
         origin,
         ...(nodeEnv==="production"?{"x-forwarded-proto":"https"}:{}),
         "x-zentra-store-client": client,
-        "x-firebase-appcheck": "fixture-appcheck",
         ...(bearer ? { authorization: `Bearer ${bearer}` } : {}),
         ...(cookie ? { cookie } : {}),
         ...(body === undefined ? {} : { "content-type": "application/json" }),

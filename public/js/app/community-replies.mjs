@@ -1,4 +1,4 @@
-import { escape as e, icon, date, modal } from "./ui.js?v=117";
+import { escape as e, date, modal } from "./ui.js?v=117";
 import { profileLabel, profileAvatar } from "./community-profile.mjs?v=117";
 
 export function createReviewThreads({ api, userId, signal, state, repaint, notify }) {

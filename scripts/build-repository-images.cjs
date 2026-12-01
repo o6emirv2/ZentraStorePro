@@ -121,6 +121,17 @@ async function build(root = path.resolve(__dirname, "..")) {
   const entries = new Map(),
     generated = new Set(),
     rejected = [];
+  // public/js/app/images.mjs declares "<optimized copy> of <original>" pairs. A copy shows
+  // the same picture, so it reuses the original's previews instead of keeping its own.
+  const variantsFile = path.join(root, "public/js/app/images.mjs");
+  const optimizedOf = new Map(
+    Object.entries(
+      fs.existsSync(variantsFile) ? require(variantsFile).imageVariants : {},
+    )
+      .filter(([source]) => fs.existsSync(path.join(root, source)))
+      .map(([source, optimized]) => [optimized, source]),
+  );
+  const aliases = new Map();
   initialized ??= Promise.all([
     M.initializeImageMagick(
       fs.readFileSync(require.resolve("@imagemagick/magick-wasm/magick.wasm")),
@@ -195,7 +206,10 @@ async function build(root = path.resolve(__dirname, "..")) {
               image.width * image.height > 25000000
             )
               throw Error();
-            if (key.startsWith("/public/assets/products/") && ["JPEG", "PNG", "WEBP"].includes(format)) {
+            if (optimizedOf.has(original) && ["JPEG", "PNG", "WEBP"].includes(format)) {
+              aliases.set(original, { width: image.width, bytes: buffer.length });
+              renditions.set(original, null);
+            } else if (key.startsWith("/public/assets/products/") && ["JPEG", "PNG", "WEBP"].includes(format)) {
               const width = image.width;
               const variants = { width };
               const digest = crypto.createHash("sha256").update(buffer).digest("hex");
@@ -251,6 +265,18 @@ async function build(root = path.resolve(__dirname, "..")) {
     }
   }
   await visit(assets);
+  for (const [optimized, { width, bytes }] of aliases) {
+    const base = renditions.get(optimizedOf.get(optimized));
+    if (!base?.thumbnail || width <= 192) {
+      renditions.delete(optimized);
+      continue;
+    }
+    renditions.set(optimized, {
+      width,
+      thumbnail: base.thumbnail,
+      ...(base.medium && width > 1000 && bytes > 120000 ? { medium: base.medium } : {}),
+    });
+  }
   if (fs.existsSync(previews))
     for (const file of fs.readdirSync(previews))
       if (/^[a-f0-9]{64}(?:\.png|-(?:192|720)-v1\.webp)$/.test(file) && !generated.has(file))

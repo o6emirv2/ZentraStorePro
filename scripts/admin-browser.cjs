@@ -7,7 +7,7 @@ const output=path.resolve(process.env.ADMIN_BROWSER_OUTPUT||'test-results/admin'
 async function main(){
  fs.mkdirSync(output,{recursive:true});let app,browser;const errors=[],cases=[],contexts=[],pages=[];
  try{
-  app=await applicationFixture({transientStore:'memory',rateLimitStore:'memory',appCheckMode:'monitor'});
+  app=await applicationFixture({transientStore:'memory',rateLimitStore:'memory'});
   browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}:{channel:'chrome'}),args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'],env:{...process.env,...(process.env.CHROMIUM_LIBRARY_PATH?{LD_LIBRARY_PATH:process.env.CHROMIUM_LIBRARY_PATH}:{})}});
   async function context(uid,mobile=false){
    const {publicLimiter,apiLimiter}=require('../server/core/security');await publicLimiter.resetKey('127.0.0.1');await apiLimiter.resetKey('127.0.0.1');
@@ -134,7 +134,7 @@ async function main(){
    await card.locator('[data-member-action="delete"]').click();await page.locator('dialog[open]').getByText('İşlemi engelleyen kayıtlar').waitFor();await page.keyboard.press('Escape');await page.locator('dialog[open]').waitFor({state:'detached'});
    await panel(page,'tools');await page.locator('.tool-group').first().waitFor();assert.equal(await page.locator('.tool-group').count(),9);
    await page.locator('[data-inspect="system"]').click();await page.locator('dialog[open] button[type=submit]').click();await approve(page);await page.locator('.tool-status').getByText(/Çalışma süresi/).waitFor();
-   await panel(page,'security');await page.locator('.security-check[data-status]').first().waitFor();assert((await page.locator('.security-check[data-status]').count())>=19);
+   await panel(page,'security');await page.locator('.security-check[data-status]').first().waitFor();assert((await page.locator('.security-check[data-status]').count())>=18);
    await page.setViewportSize({width:1440,height:1050});cases.push({name:'account-control-tools-security',widths:[320,375,390,430,768,1280],states:8,templates:13,toolGroups:9});
   }
   const owner=await context('owneruid');await gate(owner.page,'desktop');await memberTools(owner.page);await notificationPanel(owner.page);await product(owner.page,'oxide-android-magic-yeni','oxide-android-magic-yeni');

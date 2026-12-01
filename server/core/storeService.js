@@ -1189,6 +1189,13 @@ async function cancelOrderByUser({ uid = "", orderId = "", reason = "" } = {}) {
       order: current,
       orderId: safeOrderId,
     });
+    const loyaltyEffect = await require("../commerce/loyalty").readAdjustment(
+      tx,
+      db,
+      current,
+      safeOrderId,
+      "cancelled",
+    );
 
     const shouldRefund =
       channel === "wallet" &&
@@ -1255,9 +1262,9 @@ async function cancelOrderByUser({ uid = "", orderId = "", reason = "" } = {}) {
       tx,
       db,
       safeOrderId,
-      finalStatus,
+      "cancelled",
       now,
-      actorUid,
+      safeUid,
     );
     tx.set(orderRef, patch, { merge: true });
     tx.create(

@@ -57,9 +57,6 @@ function logError(error, context = {}) {
   }
   if (Array.isArray(context.missing))
     row.missing = context.missing.map((value) => safeCode(value));
-  // Variable names only; configuration values are never passed to the logger.
-  if (Array.isArray(context.obsolete))
-    row.obsolete = context.obsolete.map((value) => safeCode(value));
   if (Array.isArray(context.fields)) {
     const allowed = new Set([
       "pageSize",

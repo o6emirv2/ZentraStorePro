@@ -130,7 +130,6 @@ async function writeSupplementalAdminAudit(req, action, details = {}) {
 module.exports = {
   RECENT_AUTH_MAX_AGE_SECONDS,
   requireAdminReauth,
-  verifyAdminReauth: async (req) => verifyRecentFirebaseAuthentication(req),
   writeAdminAudit,
   writeSupplementalAdminAudit,
   sanitizeAuditValue

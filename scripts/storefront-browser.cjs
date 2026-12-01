@@ -10,7 +10,7 @@ async function main() {
   const pageErrors = [], assetFailures = [], cases = [];
   const results = { livePayments: 0, liveRefunds: 0, productsChecked: 0, plansChecked: 0, cases };
   try {
-    app = await applicationFixture({ transientStore: 'memory', rateLimitStore: 'memory', appCheckMode: 'monitor' });
+    app = await applicationFixture({ transientStore: 'memory', rateLimitStore: 'memory' });
     browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : { channel: 'chrome' }), args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'], env: { ...process.env, ...(process.env.CHROMIUM_LIBRARY_PATH ? { LD_LIBRARY_PATH: process.env.CHROMIUM_LIBRARY_PATH } : {}) } });
     const resetLimits = async () => { const { publicLimiter, apiLimiter, strictLimiter } = require('../server/core/security'); await publicLimiter.resetKey('127.0.0.1'); await apiLimiter.resetKey('127.0.0.1'); await strictLimiter.resetKey('127.0.0.1'); };
     let ctx, page;
@@ -63,7 +63,6 @@ async function main() {
     }
     cases.push({ name: 'all-products-and-plans', products: results.productsChecked, plans: results.plansChecked });
     await resetLimits();
-    const product = catalog.products.find(p => p.id === 'kingmod'), plan = product.plans[0];
     assert.deepEqual(pageErrors, []); assert.deepEqual(assetFailures, []);
     Object.assign(results, { pageErrors, assetFailures, passed: cases.length, failed: 0 });
     fs.writeFileSync(path.join(output, 'browser-results.json'), JSON.stringify(results, null, 2)); console.log(JSON.stringify(results));

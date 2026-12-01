@@ -200,24 +200,32 @@ export function installAppUI() {
   const dialogFocus = new WeakMap();
   let dialogSequence = 0;
   let activeDialog = null;
+  // Notices float in their own fixed layer like iOS banners: only their resting
+  // position is computed, never space in the page. They drop in below the page
+  // header, or below the open sheet's header bar so its title and close button
+  // stay reachable. Nothing on the page or in an open sheet/modal moves or resizes.
+  const dialogHeaderBottom = (dialog) => {
+    const top = dialog.getBoundingClientRect().top;
+    let bottom = 0;
+    for (const header of dialog.querySelectorAll('header,[class$="__header"],[class*="__header "],.client-header')) {
+      const rect = header.getBoundingClientRect();
+      if (!rect.height || rect.height > 200 || rect.top - top > 160) continue;
+      bottom = Math.max(bottom, rect.bottom);
+    }
+    return Math.max(0, Math.ceil(bottom));
+  };
+  let noticeOffset = '';
   const reserveNoticeSpace = () => {
     let chromeBottom = document.querySelector('.admin-topbar,.topbar')?.getBoundingClientRect().bottom || 76;
     const sidebar = document.querySelector('.admin-sidebar');
     if (sidebar && getComputedStyle(sidebar).position !== 'fixed') chromeBottom = Math.max(chromeBottom, sidebar.getBoundingClientRect().bottom);
-    document.documentElement.style.setProperty('--app-notice-offset', `${activeDialog ? 0 : Math.max(76, Math.ceil(chromeBottom))}px`);
-    let bottom = 0;
-    let height = 0;
-    document.querySelectorAll('.notification-center').forEach((host) => {
-      if (!host.querySelector('.zentra-notice')) return;
-      const rect = host.getBoundingClientRect();
-      bottom = Math.max(bottom, rect.bottom);
-      height = Math.max(height, rect.height);
-    });
-    const space = activeDialog && bottom ? Math.ceil(bottom + 12) : 0;
-    document.documentElement.style.setProperty('--app-notice-reserve', `${space}px`);
-    document.documentElement.style.setProperty('--app-page-notice-space', `${height ? Math.ceil(height + 24) : 0}px`);
-    document.documentElement.toggleAttribute('data-app-notice-reserved', space > 0);
+    const offset = `${activeDialog ? dialogHeaderBottom(activeDialog) : Math.max(76, Math.ceil(chromeBottom))}px`;
+    if (offset === noticeOffset) return;
+    noticeOffset = offset;
+    document.documentElement.style.setProperty('--app-notice-offset', offset);
   };
+  // Re-anchor right before a notice is shown, after any sheet opening animation.
+  document.addEventListener('zentra:notice-show', reserveNoticeSpace);
   const synchronize = () => {
     if (document.documentElement.classList.contains('maintenance-locked')) return;
     const dialogs = visibleDialogs().sort((a, b) => (openedAt.get(a) || 0) - (openedAt.get(b) || 0));

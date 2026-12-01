@@ -349,7 +349,7 @@ test("managed backups poll actual provider operations and replay without resubmi
     delete process.env.FIRESTORE_RESTORE_TEST_PROJECT;
   }
 });
-function workerFixture() {
+function workerFixture(cacheOverrides = {}) {
   const handlers = {},
     stored = new Map(),
     removed = [];
@@ -361,6 +361,7 @@ function workerFixture() {
     put: async (r, v) => stored.set(r.url, v),
     keys: async () => [],
     delete: async () => true,
+    ...cacheOverrides,
   };
   const response = {
     ok: true,
@@ -455,6 +456,29 @@ test("PWA never caches navigation responses or no-store assets and applies updat
   w.handlers.activate({ waitUntil: (p) => (activate = p) });
   await activate;
   assert.deepEqual(w.removed, ["zentra-public-v1"]);
+});
+test("PWA cache trimming keeps precached versioned assets and removes only runtime entries", async () => {
+  const deleted = [];
+  const precached = [
+    "https://store.test/public/css/recovery.css?v=113",
+    "https://store.test/public/assets/images/zentra-mark-256.webp?v=brand-v67",
+    "https://store.test/offline.html",
+  ];
+  const runtime = Array.from({ length: 101 }, (_, i) => `https://store.test/public/js/app/extra-${i}.js?v=1`);
+  const w = workerFixture({
+    keys: async () => [...precached, ...runtime].map((url) => ({ url })),
+    delete: async (key) => {
+      deleted.push(key.url);
+      return true;
+    },
+  });
+  let result;
+  w.handlers.fetch({
+    request: { url: "https://store.test/public/js/app/new.js?v=1", method: "GET", mode: "cors", headers: new Headers() },
+    respondWith: (p) => (result = p),
+  });
+  await result;
+  assert.deepEqual(deleted, [runtime[0]]);
 });
 test("account cart storage never transfers another account or legacy guest contents", () => {
   const { createCart } = require("../public/js/app/cart.mjs"),

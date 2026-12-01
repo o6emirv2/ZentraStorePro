@@ -1,5 +1,6 @@
 import { renditions } from '../../data/image-renditions.mjs?v=117';
 import { PRODUCT_IMAGE_PATTERN, productImagePath, versionedProductImage } from './product-fields.js?v=117';
+import { imageVariants } from '../app/images.mjs?v=117';
 const PRODUCT_ASSET_ROOT = '/public/assets/products';
 const MEDIA_VERSION = 'storefront-v68';
 const EMPTY_MEDIA = Object.freeze([]);
@@ -75,6 +76,14 @@ export function getProductMedia(product = {}) {
 export function productCoverSources(product = {}) {
   const sources = [product.image, ...(Array.isArray(product.galleryPaths) ? product.galleryPaths : [])];
   return [...new Set(sources.map(source => versionedProductImage(source)).filter(Boolean))];
+}
+
+// Product cards render at most ~260 CSS px wide. The declared optimized copy (up to
+// 800 px) stays sharp there at a fraction of the original's size; the original and
+// the gallery remain the fallback chain when it cannot be loaded.
+export function productCardSources(product = {}) {
+  const optimized = imageVariants[productImagePath(product.image)];
+  return [...new Set([optimized ? versionedProductImage(optimized) : '', ...productCoverSources(product)].filter(Boolean))];
 }
 
 const showcaseByImage = new Map(SHOWCASE_MEDIA.map(item => [item.src.split('?')[0], item]));

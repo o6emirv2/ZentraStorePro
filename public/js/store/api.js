@@ -8,9 +8,11 @@ import {
 
 const DEFAULT_API_BASE = "https://zentrastorepro.onrender.com";
 const DEFAULT_TIMEOUT_MS = 9000;
+// A free Render instance sleeps after 15 idle minutes and needs up to a minute to
+// wake; the first runtime request to the API must outlast that spin-up.
+const REMOTE_RUNTIME_TIMEOUT_MS = 75000;
 
 let tokenProvider = null;
-let appCheckTokenProvider = null;
 let runtimePromise = null;
 
 const USER_MESSAGES = Object.freeze({
@@ -35,8 +37,6 @@ const USER_MESSAGES = Object.freeze({
   COMMERCE_REVIEW_NOT_FOUND: "Bu yorum artık görüntülenemiyor.",
   COMMUNITY_CURSOR_INVALID:
     "Beğeni listesi yenilendi veya bağlantının süresi doldu. Listeyi baştan açın.",
-  COMMERCE_VERIFIED_PURCHASE_REQUIRED: "Bu ürün hakkında yorum yazmak için ödemenizin doğrulanması gerekiyor.",
-  COMMERCE_REVIEW_EXISTS: "Bu ürün için yorumunuz zaten kayıtlı.",
   COMMUNITY_REVISION_CONFLICT:
     "Beğenin başka bir sekmede değişti. Güncel durum yüklendi; tekrar seçebilirsin.",
   COMMUNITY_OPERATION_CONFLICT:
@@ -267,12 +267,6 @@ const USER_MESSAGES = Object.freeze({
   HILEHANEM_RESULT_UNKNOWN: "Tedarikçi yanıtı doğrulanamadı. Sipariş durumunu hesabınızdan kontrol edebilirsiniz.",
   STORE_KEY_VAULT_UNAVAILABLE:
     "Güvenli teslimat alanı hazırlanıyor. Lütfen biraz sonra yeniden deneyin.",
-  APP_CHECK_REQUIRED:
-    "Güvenli işlem doğrulaması tamamlanamadı. Lütfen sayfayı yenileyip yeniden deneyin.",
-  APP_CHECK_UNAVAILABLE:
-    "Güvenli uygulama doğrulaması başlatılamadı. Lütfen yeniden dene veya mağaza desteğine ulaş.",
-  APP_CHECK_INVALID:
-    "Güvenli işlem oturumu sona erdi. Lütfen sayfayı yenileyip yeniden deneyin.",
   STORE_ORDER_TOTAL_INVALID: "Sipariş toplamı doğrulanamadı.",
   STORE_PAYMENT_METHOD_INVALID: "Ödeme yöntemi doğrulanamadı.",
   STORE_ACCOUNT_DISABLED:
@@ -421,7 +415,7 @@ export async function loadStoreRuntimeConfig({ force = false } = {}) {
   if (runtimePromise) return runtimePromise;
   runtimePromise = (async () => {
     for (const base of runtimeCandidates()) {
-      const payload = await fetchRuntimeCandidate(base, base ? 30000 : 3200);
+      const payload = await fetchRuntimeCandidate(base, base ? REMOTE_RUNTIME_TIMEOUT_MS : 3200);
       if (!payload) continue;
       const apiBase =
         base === ""
@@ -447,10 +441,6 @@ export async function loadStoreRuntimeConfig({ force = false } = {}) {
 
 export function setStoreTokenProvider(provider) {
   tokenProvider = typeof provider === "function" ? provider : null;
-}
-
-export function setStoreAppCheckTokenProvider(provider) {
-  appCheckTokenProvider = typeof provider === "function" ? provider : null;
 }
 
 let requestSequence = 0;
@@ -658,15 +648,6 @@ export async function storeApi(path, options = {}) {
         });
       }
       if (token) headers.set("Authorization", `Bearer ${token}`);
-    }
-    if (appCheckTokenProvider) {
-      const appCheckToken = await waitForSignal(
-        Promise.resolve()
-          .then(() => appCheckTokenProvider())
-          .catch(() => ""),
-        controller.signal,
-      );
-      if (appCheckToken) headers.set("X-Firebase-AppCheck", appCheckToken);
     }
 
     if (options.auth !== false && tokenProvider !== requestTokenProvider) {

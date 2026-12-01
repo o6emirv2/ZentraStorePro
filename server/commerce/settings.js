@@ -100,8 +100,4 @@ async function assertAvailable(kind) {
     });
   return config;
 }
-function clearCache() {
-  cache = null;
-  cacheUntil = 0;
-}
-module.exports = { DEFAULT, get, save, assertAvailable, clearCache };
+module.exports = { DEFAULT, get, save, assertAvailable };

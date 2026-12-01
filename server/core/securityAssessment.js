@@ -66,8 +66,7 @@ function assessSecurity({ configuration = {}, gateSecurity = {}, inventory = {},
   add('audit', 'Kritik işlemler ve kalıcı silme denetimi', auditVerified ? true : 'unverified', 'İşlemle aynı transaction içinde kayıt, korunan silme izi ve kısmi başarısızlık testleri.');
   add('backup', 'Yedekleme ve geri yükleme tatbikatı', backup.verified === true ? true : 'unverified', backup.verified === true ? `Ayrı projeye geri yüklenen ${backup.documents} belge checksum ile eşleşti. Son doğrulama: ${new Date(backup.verifiedAt).toISOString()}` : 'Son 30 günde imzalı ve ayrı bir projede checksum eşleşmesiyle doğrulanmış gerçek geri yükleme kaydı bulunamadı.');
   add('environment', 'Üretim ve ortam ayarları', configuration.ready === true && configuration.adminTransientStore === 'firestore', 'Gerekli ayarlar ve yeniden başlatmaya dayanıklı yönetim oturum deposu.');
-  add('app-check', 'Zorunlu uygulama doğrulaması', configuration.appCheckMode === 'enforce' && configuration.appCheckConfigured === true, 'Monitor modu doğrulanmış istemci zorunluluğu sağlamaz.');
-  const liveKeys=['sessions','database','backup','app-check'];
+  const liveKeys=['sessions','database','backup'];
   for(const key of liveKeys){
     const row=rows.find(r=>r.key===key),proof=production[key];
     const local=row.status;
@@ -99,15 +98,14 @@ function assessSecurity({ configuration = {}, gateSecurity = {}, inventory = {},
     dependencies: 'npm audit --omit=dev çalıştırın ve bulunan bağımlılık açıklarını gidermeden yüksek güvenlik seviyesi bildirmeyin.',
     audit: 'Bu sürümün transaction denetimi ve korunan silme kayıtlarını doğrulayın.',
     backup: 'Gerçek yedeği ayrı projeye geri yükleyip npm run security:verify-restore ile karşılaştırın.',
-    environment: 'Eksik ortam değişkenlerini tamamlayın; ADMIN_TRANSIENT_STORE=firestore bağlantısını doğrulayın.',
-    'app-check': 'Gerçek site anahtarını ve izinli alan adlarını yapılandırıp istemci tokenlarını doğruladıktan sonra APP_CHECK_MODE=enforce yapın.'
+    environment: 'Eksik ortam değişkenlerini tamamlayın; ADMIN_TRANSIENT_STORE=firestore bağlantısını doğrulayın.'
   };
   for (const row of rows) if (!row.ok) row.remediation = remedies[row.key] || 'Kontrol ayrıntısındaki eksikliği doğrulayın.';
   const failed = rows.filter(row => row.status === 'failed'), unverified = rows.filter(row => row.status === 'unverified');
   const critical = failed.filter(row => row.critical).length;
   const calculated = Math.round(100 * rows.reduce((total, row) => total + row.earned, 0) / rows.reduce((total, row) => total + row.weight, 0));
   const score = Math.min(calculated, critical ? 60 : 100);
-  return { score, target: '98–99', criticalScore: rows.filter(r=>liveKeys.includes(r.key)).reduce((n,r)=>n+r.earned,0), criticalMax:20, ready: rows.every(r=>r.ok),
+  return { score, target: '98–99', criticalScore: rows.filter(r=>liveKeys.includes(r.key)).reduce((n,r)=>n+r.earned,0), criticalMax:liveKeys.length*5, ready: rows.every(r=>r.ok),
     level: critical ? 'kritik' : failed.length || unverified.length || score < 98 ? 'uyarı' : 'kontroller başarılı',
     checkedAt: Date.now(), controlCount: rows.length, passedCount: rows.filter(row => row.ok).length,
     failedCount: failed.length, unverifiedCount: unverified.length, criticalCount: critical,

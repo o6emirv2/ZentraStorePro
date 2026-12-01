@@ -13,7 +13,7 @@ const gallery = Array.from({ length: 7 }, (_, i) => "/public/assets/products/gal
 async function main() {
   fs.mkdirSync(output, { recursive: true });
   process.env.RESEND_API_KEY = "re_" + require("node:crypto").randomBytes(30).toString("base64url");
-  const app = await applicationFixture({ transientStore: "memory", rateLimitStore: "memory", appCheckMode: "monitor" });
+  const app = await applicationFixture({ transientStore: "memory", rateLimitStore: "memory" });
   require("../server/core/accountRecoveryService").worker.stop();
   const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : { channel: "chrome" }), args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"] });
   const cases = [], errors = [], pages = [];
@@ -190,7 +190,7 @@ async function main() {
     assert.equal(await guest.locator("[data-showcase-slide]").count(), 0);
     record("empty-selection-hides-slider-without-default-image");
     await require("../server/core/security").publicLimiter.resetKey("127.0.0.1");
-    await guest.route(url => [ultima, gallery[1]].includes(decodeURIComponent(url.pathname)), route => route.fulfill({ status: 404, contentType: "text/plain", body: "" }));
+    await guest.route(url => [ultima, ultima.replace(".jpeg", "-optimized.webp"), gallery[1]].includes(decodeURIComponent(url.pathname)), route => route.fulfill({ status: 404, contentType: "text/plain", body: "" }));
     await guest.reload();
     const ultimaCard = '[data-store-product="ios-ultima-oxide"] img[data-product-image]';
     await guest.locator(ultimaCard).scrollIntoViewIfNeeded();

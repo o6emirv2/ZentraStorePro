@@ -3,7 +3,7 @@ const { test, after } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const { mockModule } = require('./helpers/memory-firestore.cjs');
-Object.assign(process.env, { NODE_ENV: 'production', PUBLIC_BASE_URL: 'https://zentrastore.com.tr', CANONICAL_ORIGIN: 'https://zentrastore.com.tr', PUBLIC_BACKEND_ORIGIN: 'https://zentrastorepro.onrender.com', PUBLIC_API_BASE: 'https://zentrastorepro.onrender.com', ALLOWED_ORIGINS: 'https://www.zentrastore.com.tr', RATE_LIMIT_STORE: 'memory', APP_CHECK_MODE: 'monitor' });
+Object.assign(process.env, { NODE_ENV: 'production', PUBLIC_BASE_URL: 'https://zentrastore.com.tr', CANONICAL_ORIGIN: 'https://zentrastore.com.tr', PUBLIC_BACKEND_ORIGIN: 'https://zentrastorepro.onrender.com', PUBLIC_API_BASE: 'https://zentrastorepro.onrender.com', ALLOWED_ORIGINS: 'https://www.zentrastore.com.tr', RATE_LIMIT_STORE: 'memory' });
 mockModule('../../server/config/firebaseAdmin', { initFirebaseAdmin: () => ({ enabled: false, db: null, auth: null }) });
 const { app } = require('../server');
 const server = app.listen(0, '127.0.0.1');

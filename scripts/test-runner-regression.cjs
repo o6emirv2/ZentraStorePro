@@ -70,7 +70,6 @@ test("the production missing-credential security test passes with synthetic pare
       PATH: process.env.PATH,
       NODE_ENV: "production",
       FIREBASE_KEY: JSON.stringify(account),
-      APP_CHECK_MODE: "monitor",
       NEW_PROVIDER_SECRET: "parent-only",
     },
   });

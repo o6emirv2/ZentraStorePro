@@ -366,6 +366,46 @@ test("image paths support Linux case, nested galleries, SVG and PNG and reject t
   } finally { fs.rmSync(dir,{recursive:true,force:true}); }
 });
 
+test("declared optimized copies share the original's previews instead of keeping duplicates", async () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const os = require("node:os");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "zentra-variants-"));
+  try {
+    const products = path.join(dir, "public/assets/products");
+    fs.mkdirSync(products, { recursive: true });
+    fs.mkdirSync(path.join(dir, "public/js/app"), { recursive: true });
+    for (const name of ["kingmod.jpeg", "kingmod-optimized.webp", "titan.jpeg"])
+      fs.copyFileSync(path.join(__dirname, "../public/assets/products", name), path.join(products, name));
+    fs.writeFileSync(
+      path.join(dir, "public/js/app/images.mjs"),
+      'export const imageVariants = Object.freeze({"/public/assets/products/kingmod.jpeg": "/public/assets/products/kingmod-optimized.webp", "/public/assets/products/missing.jpeg": "/public/assets/products/titan.jpeg"});\n',
+    );
+    const previews = path.join(dir, "public/gallery-previews");
+    fs.mkdirSync(previews, { recursive: true });
+    const stale = "f".repeat(64) + "-192-v1.webp";
+    fs.writeFileSync(path.join(previews, stale), "stale");
+    const report = await require("./build-repository-images.cjs").build(dir);
+    const renditions = require(path.join(dir, "public/data/image-renditions.mjs")).renditions;
+    const original = renditions["/public/assets/products/kingmod.jpeg"];
+    const copy = renditions["/public/assets/products/kingmod-optimized.webp"];
+    assert.match(original.thumbnail, /^\/public\/gallery-previews\/[a-f0-9]{64}-192-v1\.webp$/);
+    assert.equal(copy.thumbnail, original.thumbnail);
+    assert.ok(copy.width > 192);
+    // An optimized copy whose original is absent keeps its own preview.
+    const orphan = renditions["/public/assets/products/titan.jpeg"];
+    assert.match(orphan.thumbnail, /-192-v1\.webp$/);
+    assert.notEqual(orphan.thumbnail, original.thumbnail);
+    const files = fs.readdirSync(previews).sort();
+    const referenced = [...new Set(Object.values(renditions).flatMap((row) => [row.thumbnail, row.medium]).filter(Boolean).map((value) => value.split("/").pop()))].sort();
+    assert.deepEqual(files, referenced);
+    assert.equal(fs.existsSync(path.join(previews, stale)), false);
+    assert.equal(report.rejected, 0);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("catalog document capacity is checked before a Firestore write", async () => {
   const previous = structuredClone(stored);
   try {

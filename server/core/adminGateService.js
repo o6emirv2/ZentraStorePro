@@ -62,7 +62,8 @@ function securityPosture() {
   const secureSessionReady = cookie.httpOnly === true && cookie.secure === true && String(cookie.sameSite || '').toLowerCase() === 'strict';
   const rateLimitReady = Number(RATE_LIMIT_POLICY?.adminAuth?.windowMs || 0) > 0
     && Number(RATE_LIMIT_POLICY?.adminAuth?.max || 0) > 0 && ['memory', 'firestore'].includes(env.security.rateLimitStore);
-  const appCheckReady = env.firebase.appCheckMode === 'enforce' && !!env.firebase.appCheckSiteKey;
+  // Brute-force counters and admin gate state survive restarts and Render spin-downs.
+  const durableStateReady = env.security.rateLimitStore === 'firestore' && env.security.adminTransientStore === 'firestore';
   const totpReady = totp.required && totp.configured;
   const checks = [
     { key: 'firebase-admin', label: 'Güvenli yönetim bağlantısı', weight: 12, earned: firebaseReady ? 12 : 0, ok: firebaseReady },
@@ -76,7 +77,7 @@ function securityPosture() {
     { key: 'strict-csp', label: 'Sıkı içerik güvenliği', weight: 4, earned: env.security.strictCsp ? 4 : 0, ok: env.security.strictCsp },
     { key: 'secure-session', label: 'Korumalı yönetici oturumu', weight: 5, earned: secureSessionReady ? 5 : 0, ok: secureSessionReady },
     { key: 'rate-limit', label: 'Giriş deneme sınırı', weight: 6, earned: rateLimitReady ? 6 : 0, ok: rateLimitReady },
-    { key: 'app-check', label: 'Zorunlu uygulama doğrulaması', weight: 7, earned: appCheckReady ? 7 : 0, ok: appCheckReady }
+    { key: 'durable-state', label: 'Kalıcı güvenlik durumu', weight: 7, earned: durableStateReady ? 7 : 0, ok: durableStateReady }
   ];
   const score = checks.reduce((total, item) => total + item.earned, 0);
   const minimum = Math.max(86, Number(env.security.adminMinimumScore || 90));
@@ -85,7 +86,7 @@ function securityPosture() {
     minimum,
     ready: firebaseReady && emailReady && uidReady && fourthReady && fifthReady && signingReady && totpReady
       && env.security.strictCsp && (env.nodeEnv !== 'production' || secureSessionReady)
-      && rateLimitReady && (env.firebase.appCheckMode !== 'enforce' || appCheckReady),
+      && rateLimitReady,
     level: score >= 96 ? 'çok güçlü' : score >= minimum ? 'güçlü' : 'yapılandırma gerekli',
     checks: checks.map(({ key, label, weight, earned, ok }) => ({ key, label, weight, earned, ok }))
   };

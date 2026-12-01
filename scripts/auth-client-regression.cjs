@@ -39,7 +39,7 @@ async function scenario(
     listeners = new Set(),
     faults = {},
     calls = [];
-  const counts = { creates: 0, changes: 0, appCheck: 0 };
+  const counts = { creates: 0, changes: 0 };
   const auth = {
     currentUser: null,
     useDeviceLanguage() {},
@@ -134,15 +134,7 @@ async function scenario(
   };
   const app = { name: "zentra-store" },
     appSdk = { getApps: () => [app], initializeApp: () => app };
-  const appCheckSdk = {
-    ReCaptchaEnterpriseProvider: class {},
-    initializeAppCheck: () => {
-      counts.appCheck++;
-      return {};
-    },
-    getToken: async () => ({ token: "fixture-appcheck" }),
-  };
-  global.__authFixture = { appSdk, sdk, appCheckSdk };
+  global.__authFixture = { appSdk, sdk };
   global.window = {
     location: {
       origin: fixture.origin,
@@ -196,11 +188,6 @@ async function scenario(
       throw new TypeError(
         "controlled response loss after real server mutation",
       );
-    if (path === "/api/public/runtime-config" && faults.noAppCheck) {
-      const body = await result.json();
-      body.appCheck = { mode: "monitor", siteKey: "" };
-      return response(body);
-    }
     if (path === "/api/store/account" && faults.holdAccount) {
       const holding = faults.holdAccount;
       delete faults.holdAccount;
@@ -219,13 +206,11 @@ async function scenario(
       "Promise.resolve(globalThis.__authFixture.appSdk)",
     "import(FIREBASE_AUTH_URL)":
       "Promise.resolve(globalThis.__authFixture.sdk)",
-    "import(FIREBASE_APP_CHECK_URL)":
-      "Promise.resolve(globalThis.__authFixture.appCheckSdk)",
-    "const INITIALIZATION_TIMEOUT_MS = 45000;":
+    "const INITIALIZATION_TIMEOUT_MS = 90000;":
       "const INITIALIZATION_TIMEOUT_MS = 15;",
   };
   setup({ faults, auth, sdk, user, adapter: global.__authFixture });
-  replacements["const INITIALIZATION_TIMEOUT_MS = 45000;"] =
+  replacements["const INITIALIZATION_TIMEOUT_MS = 90000;"] =
     `const INITIALIZATION_TIMEOUT_MS = ${faults.shortStartup ? 15 : 15000};`;
   try {
     const module = await browserModule(source, replacements);
@@ -493,7 +478,7 @@ test("switching a failed registration to another email leaves the first provider
       "switch-second@zentra.invalid",
     );
   }));
-test("startup has a deadline and a retry reuses App Check instead of initializing twice", async () =>
+test("startup has a deadline and a retry initializes authentication once the provider is ready", async () =>
   scenario(
     async ({ module, auth, counts }) => {
       assert.equal(module.getStoreAuthSnapshot().available, false);
@@ -501,7 +486,6 @@ test("startup has a deadline and a retry reuses App Check instead of initializin
       auth.authStateReady = async () => {};
       await module.initStoreAuth();
       assert.equal(module.getStoreAuthSnapshot().available, true);
-      assert.equal(counts.appCheck, 1);
     },
     "public/js/store/auth.js",
     ({ auth, faults }) => {
@@ -509,21 +493,17 @@ test("startup has a deadline and a retry reuses App Check instead of initializin
       auth.authStateReady = () => new Promise(() => {});
     },
   ));
-test("an absent optional App Check configuration never imports its failing provider module", async () =>
+test("authentication starts with only the Firebase app and auth modules; no App Check or reCAPTCHA", async () =>
   scenario(
-    async ({ module, counts }) => {
+    async ({ module }) => {
       assert.equal(module.getStoreAuthSnapshot().available, true);
-      assert.equal(counts.appCheck, 0);
+      const source = require("node:fs").readFileSync(
+        require("node:path").join(__dirname, "../public/js/store/auth.js"),
+        "utf8",
+      );
+      assert.equal(/app-?check|recaptcha/i.test(source), false);
     },
     "public/js/store/auth.js",
-    ({ faults, adapter }) => {
-      faults.noAppCheck = true;
-      Object.defineProperty(adapter, "appCheckSdk", {
-        get() {
-          throw new Error("optional module must not load");
-        },
-      });
-    },
   ));
 test("a pending provider account after reload can complete registration without another account", async () =>
   scenario(
@@ -638,8 +618,6 @@ test("a refresh restores the server-held pending challenge and the send cooldown
         "Promise.resolve(globalThis.__authFixture.appSdk)",
       "import(FIREBASE_AUTH_URL)":
         "Promise.resolve(globalThis.__authFixture.sdk)",
-      "import(FIREBASE_APP_CHECK_URL)":
-        "Promise.resolve(globalThis.__authFixture.appCheckSdk)",
     });
     await restored.initStoreAuth();
     assert.equal(restored.getStoreAuthSnapshot().user, null);

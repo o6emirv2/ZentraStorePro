@@ -44,6 +44,18 @@ test('asset reads preserve exact spelling, unique case variants, thumbnails, and
   assert.deepEqual(media.productCoverSources({ image: '', galleryPaths: [gallery[0]] }).map(url => url.split('?')[0]), [gallery[0]]);
 });
 
+test('product cards load the declared optimized copy first and keep the original and gallery as fallbacks', () => {
+  const plain = (rows) => rows.map((url) => decodeURIComponent(url.split('?')[0]));
+  assert.deepEqual(plain(media.productCardSources({ image: '/public/assets/products/h-kernel.PNG', galleryPaths: [gallery[0]] })), [
+    '/public/assets/products/h-kernel-optimized.webp', '/public/assets/products/h-kernel.PNG', gallery[0],
+  ]);
+  // A product without a declared optimized copy keeps its exact cover sequence.
+  assert.deepEqual(media.productCardSources({ image: cover, galleryPaths: [gallery[0]] }), media.productCoverSources({ image: cover, galleryPaths: [gallery[0]] }));
+  assert.deepEqual(media.productCardSources({ image: '', galleryPaths: [] }), []);
+  for (const source of media.productCardSources({ image: '/public/assets/products/h-kernel.PNG' }))
+    assert.ok(fs.existsSync(path.join(__dirname, '..', decodeURIComponent(source.split('?')[0]))), source);
+});
+
 test('a missing old gallery file cannot remove an otherwise valid stored product', () => {
   const { readCustomProducts, normalizeCreatedProduct } = require('../server/core/storeProductCreation');
   const product = { id: 'esign-legacy', name: 'ESign', categoryKey: 'gbox-iphone', description: 'Yıllık paket açıklaması.',

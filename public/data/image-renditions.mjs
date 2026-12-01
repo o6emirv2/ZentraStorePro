@@ -18,7 +18,7 @@ export const renditions = {
   },
   "/public/assets/products/aq-oxide-optimized.webp": {
     "width": 640,
-    "thumbnail": "/public/gallery-previews/b3f67ffc9760a00989fee720192566eed0b7e0049adf9ac2c349cb97046b875c-192-v1.webp"
+    "thumbnail": "/public/gallery-previews/f4ccddb3c2540492c5940cc70cdcfbd373208d6ac19c95d1f96757bee9f73142-192-v1.webp"
   },
   "/public/assets/products/aq-oxide.JPG": {
     "width": 640,
@@ -26,7 +26,7 @@ export const renditions = {
   },
   "/public/assets/products/aspect-optimized.webp": {
     "width": 711,
-    "thumbnail": "/public/gallery-previews/ed8ade3d9df8f6436b3aa45cdccaa03e9f427dcdb224967556d8ec818a66c8e3-192-v1.webp"
+    "thumbnail": "/public/gallery-previews/990f54efd5dd2c22ad7ee29429bcdc58606256b1e74e7cd8f7f8a6c4d5891508-192-v1.webp"
   },
   "/public/assets/products/aspect.jpeg": {
     "width": 1137,
@@ -35,7 +35,7 @@ export const renditions = {
   },
   "/public/assets/products/contra-hax-optimized.webp": {
     "width": 800,
-    "thumbnail": "/public/gallery-previews/b4bfa9859b0a27d55b81a0a3434a5e18d42ce709efa01a74a42bfc016a88b3df-192-v1.webp"
+    "thumbnail": "/public/gallery-previews/7f1d951bef5467b05d3666e18d799b3ae00e263ea0f5093bfe244bba8b3d4bd7-192-v1.webp"
   },
   "/public/assets/products/contra-hax.jpeg": {
     "width": 1254,
@@ -43,11 +43,11 @@ export const renditions = {
   },
   "/public/assets/products/cry4me-optimized.webp": {
     "width": 600,
-    "thumbnail": "/public/gallery-previews/b9862c9dfc16bfae8dde9353904361accf080abc234e8abd65f97ba5b43a4ec1-192-v1.webp"
+    "thumbnail": "/public/gallery-previews/34b43908dbe10b49a3d4f1d713cd8dc4cbb833c132ce8a0492c9902a572c485d-192-v1.webp"
   },
   "/public/assets/products/dolphin-optimized.webp": {
     "width": 640,
-    "thumbnail": "/public/gallery-previews/d82a2bcf7127dca55287a2c2b6f335102a960535fbda6509d3cc9ab300d61f43-192-v1.webp"
+    "thumbnail": "/public/gallery-previews/aa8cc9cc1d732f9d24f776d5aff218c59cc1644dc9d27a7d3b05c0dc4e7fa136-192-v1.webp"
   },
   "/public/assets/products/dolphin.jpeg": {
     "width": 640,
@@ -55,7 +55,7 @@ export const renditions = {
   },
   "/public/assets/products/eta-oxide-optimized.webp": {
     "width": 640,
-    "thumbnail": "/public/gallery-previews/563c52353e31638115f860024c257fc5dc46dc71cb4701534fa6367f4fc3eaa0-192-v1.webp"
+    "thumbnail": "/public/gallery-previews/21b03b13d237f772b94046f60eced8ce39f9f34086d938bfe74a7c9d4122640e-192-v1.webp"
   },
   "/public/assets/products/eta-oxide.JPG": {
     "width": 640,
@@ -573,7 +573,7 @@ export const renditions = {
   },
   "/public/assets/products/h-kernel-optimized.webp": {
     "width": 800,
-    "thumbnail": "/public/gallery-previews/5c8472ad154725d14193ad807a990e8c6ecfb353b017f5fd2949d2fd68930c82-192-v1.webp"
+    "thumbnail": "/public/gallery-previews/523202d3d737b942b3fed873bfd8a8aaabb35ff9fbc64b4111642ee05e19f7c0-192-v1.webp"
   },
   "/public/assets/products/h-kernel.PNG": {
     "width": 1280,
@@ -582,7 +582,7 @@ export const renditions = {
   },
   "/public/assets/products/kingmod-optimized.webp": {
     "width": 640,
-    "thumbnail": "/public/gallery-previews/5b431a001aa6358eefb17af0b2d3b1668dafec5ade389dbaa22a01e66fcdf1ff-192-v1.webp"
+    "thumbnail": "/public/gallery-previews/5118a89409a90af7db07d685607cb1d65416143cac0dd48c8fb2c95157700592-192-v1.webp"
   },
   "/public/assets/products/kingmod.jpeg": {
     "width": 640,
@@ -590,7 +590,7 @@ export const renditions = {
   },
   "/public/assets/products/lebro-oxide-optimized.webp": {
     "width": 800,
-    "thumbnail": "/public/gallery-previews/27c82c0e66fae8efce4551b4fe5c25e6777cd9e7d16a38105115814d30ff791c-192-v1.webp"
+    "thumbnail": "/public/gallery-previews/0e6e5afbaeed47b3252ac3a6c2dae2b34591676de48ac381f1610288bfa6bb45-192-v1.webp"
   },
   "/public/assets/products/lebro-oxide.JPG": {
     "width": 1254,
@@ -599,7 +599,7 @@ export const renditions = {
   },
   "/public/assets/products/magic-optimized.webp": {
     "width": 600,
-    "thumbnail": "/public/gallery-previews/c96bba3ba6f41febec73719ad037d645e0e8af6d7cb07833fc1fb430c36093bf-192-v1.webp"
+    "thumbnail": "/public/gallery-previews/5bb08b4ba8ba8670a9bf9fab6df697991587c71af4ec3d344500b6de83ee8ca9-192-v1.webp"
   },
   "/public/assets/products/magic.JPG": {
     "width": 600,
@@ -607,7 +607,7 @@ export const renditions = {
   },
   "/public/assets/products/moon-optimized.webp": {
     "width": 800,
-    "thumbnail": "/public/gallery-previews/0388c7428fc1f98ab88a650f051fd0657ad77cd4794895f9622594593177301a-192-v1.webp"
+    "thumbnail": "/public/gallery-previews/f88a48440d4bbcfa03a63c58df259cc13c458e8d8c342c27373d68c2c3759726-192-v1.webp"
   },
   "/public/assets/products/moon.jpeg": {
     "width": 1254,
@@ -616,7 +616,7 @@ export const renditions = {
   },
   "/public/assets/products/oasis-optimized.webp": {
     "width": 800,
-    "thumbnail": "/public/gallery-previews/8a326a7870ac7ef32a74459ef39490081b2419fef24aef5e5ee8dafa36a454f9-192-v1.webp"
+    "thumbnail": "/public/gallery-previews/fdceb21eb2f15743404b87a270ccd1575810e82ca897796b5d26d737cd27b94b-192-v1.webp"
   },
   "/public/assets/products/oasis.jpeg": {
     "width": 1254,
@@ -624,7 +624,7 @@ export const renditions = {
   },
   "/public/assets/products/obsidian-optimized.webp": {
     "width": 640,
-    "thumbnail": "/public/gallery-previews/a3dbda405f672cd0ac3e234917e2290e795b7cf3672833d19e3e9ffcbbf57779-192-v1.webp"
+    "thumbnail": "/public/gallery-previews/6bac90f61258278964283613c38ffa1740d710df0925569a84a6fff1383ee8d3-192-v1.webp"
   },
   "/public/assets/products/obsidian.jpeg": {
     "width": 640,
@@ -632,7 +632,7 @@ export const renditions = {
   },
   "/public/assets/products/oxide-optimized.webp": {
     "width": 640,
-    "thumbnail": "/public/gallery-previews/5eb42020be697e40964aafc3725e06eac4dc508866c6217709ccd878e419cacb-192-v1.webp"
+    "thumbnail": "/public/gallery-previews/92613462bdafdc6f51370d0f2524fbb631790b7d29be56780b513ecc838b433f-192-v1.webp"
   },
   "/public/assets/products/oxide.jpeg": {
     "width": 640,
@@ -640,7 +640,7 @@ export const renditions = {
   },
   "/public/assets/products/sapphire-optimized.webp": {
     "width": 600,
-    "thumbnail": "/public/gallery-previews/6b2a2c5d18932cbf18650a12e40e3be8aca59c4588333856772db64780c0839c-192-v1.webp"
+    "thumbnail": "/public/gallery-previews/e2cb6b0309c930a0bf81eed5075fb5d7516a1289fde5c4dbaa88793f0e0cb41e-192-v1.webp"
   },
   "/public/assets/products/sapphire.JPG": {
     "width": 600,
@@ -648,7 +648,7 @@ export const renditions = {
   },
   "/public/assets/products/shield-optimized.webp": {
     "width": 800,
-    "thumbnail": "/public/gallery-previews/3d4ed3843791a14693071aad3efc516319ffcb77bbce0f7397906ec0b640e3d3-192-v1.webp"
+    "thumbnail": "/public/gallery-previews/86ac35aeea0d9eeecfdda1b0a1ad716f600143096085a6ee0dfbdbfd314ab970-192-v1.webp"
   },
   "/public/assets/products/shield.jpeg": {
     "width": 1024,
@@ -657,7 +657,7 @@ export const renditions = {
   },
   "/public/assets/products/star-optimized.webp": {
     "width": 640,
-    "thumbnail": "/public/gallery-previews/b85ed0b4e4df24763deebdb2c103adc6e8c8937420596f89730b8b2c60b156ac-192-v1.webp"
+    "thumbnail": "/public/gallery-previews/8212a149ea0d8eed7d6ce8fd3ff66fb1138114097256b4914cb7da1a15b12b41-192-v1.webp"
   },
   "/public/assets/products/star.jpeg": {
     "width": 640,
@@ -665,7 +665,7 @@ export const renditions = {
   },
   "/public/assets/products/titan-optimized.webp": {
     "width": 640,
-    "thumbnail": "/public/gallery-previews/705efe9d336df2356b873a0fc1d7a74a036102c6d4a9ef70f8a0120b9e454f02-192-v1.webp"
+    "thumbnail": "/public/gallery-previews/d8525dc1c7c9fcdcbeca053cd2ebfb35a08de9e746c5b9b196022990eb56c85d-192-v1.webp"
   },
   "/public/assets/products/titan.jpeg": {
     "width": 640,
@@ -673,7 +673,7 @@ export const renditions = {
   },
   "/public/assets/products/tracex-optimized.webp": {
     "width": 800,
-    "thumbnail": "/public/gallery-previews/7d0a111bd348c9ef9317411bf68988fa227d90d6b56324d530ea0e7c757d28fa-192-v1.webp"
+    "thumbnail": "/public/gallery-previews/c7218f63e5095dd924c9c690f9cb37b89ecd880b5f48ea7f93c7c241471b37ec-192-v1.webp"
   },
   "/public/assets/products/tracex.jpeg": {
     "width": 1024,
@@ -681,7 +681,7 @@ export const renditions = {
   },
   "/public/assets/products/ultima-oxide-optimized.webp": {
     "width": 640,
-    "thumbnail": "/public/gallery-previews/4e17c504b1bbadd5b08170ae250e02f47c647adc8c6f7386df279f8d17abbe89-192-v1.webp"
+    "thumbnail": "/public/gallery-previews/b5c340d474b85975754973314fd6a6c7c05193e5990b2673956ed1db00a1d7d1-192-v1.webp"
   },
   "/public/assets/products/ultima-oxide.jpeg": {
     "width": 640,
@@ -693,7 +693,7 @@ export const renditions = {
   },
   "/public/assets/products/vn-hax-optimized.webp": {
     "width": 800,
-    "thumbnail": "/public/gallery-previews/ecde3d225c1e829bd17e879d7ff17f4eade191317639ad84fd8e1070af1c9e90-192-v1.webp"
+    "thumbnail": "/public/gallery-previews/7d97e120dc7032ae3134b482a1b12de302d538d3bf845ceb7726dee04066c82c-192-v1.webp"
   },
   "/public/assets/products/vn-hax.jpeg": {
     "width": 1254,
@@ -701,7 +701,7 @@ export const renditions = {
   },
   "/public/assets/products/zolo-optimized.webp": {
     "width": 640,
-    "thumbnail": "/public/gallery-previews/0f5ae20cd659d1448fb37f2760f59c71f97c91a724700d24b90041aa72076e46-192-v1.webp"
+    "thumbnail": "/public/gallery-previews/e41058cce7f2ecc8d24eea13192a3e43043b9a3dc00bdf123b54e5a5c683003d-192-v1.webp"
   },
   "/public/assets/products/zolo.jpeg": {
     "width": 640,

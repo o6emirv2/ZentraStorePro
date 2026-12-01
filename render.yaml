@@ -35,10 +35,6 @@ services:
         sync: false
       - key: PUBLIC_FIREBASE_CONFIG
         sync: false
-      - key: APP_CHECK_MODE
-        sync: false
-      - key: PUBLIC_FIREBASE_APP_CHECK_SITE_KEY
-        sync: false
       # --- Six-stage admin gate ----------------------------------------------
       - key: ADMIN_EMAILS
         sync: false

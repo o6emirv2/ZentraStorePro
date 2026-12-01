@@ -1,5 +1,5 @@
 "use strict";
-const VERSION = "zentra-public-v117";
+const VERSION = "zentra-public-v118";
 const OFFLINE = "/offline.html";
 const UNAVAILABLE = "/unavailable.html";
 const PRECACHE = [
@@ -9,7 +9,7 @@ const PRECACHE = [
   OFFLINE,
   UNAVAILABLE,
   "/public/assets/images/apple-touch-icon.png",
-  "/public/assets/images/zentra-mark.webp",
+  "/public/assets/images/zentra-mark-256.webp?v=brand-v67",
   "/public/assets/images/logo.png",
   "/public/css/recovery.css?v=113",
   "/public/css/design-tokens.css?v=113",
@@ -99,10 +99,13 @@ self.addEventListener("fetch", (event) => {
       ) {
         await cache.put(request, response.clone());
         const keys = await cache.keys();
-        if (keys.length > 100)
+        if (keys.length > 100) {
+          const precached = new Set(
+            PRECACHE.map((entry) => new URL(entry, self.location.origin).href),
+          );
           for (const key of keys.slice(0, keys.length - 100))
-            if (!PRECACHE.includes(new URL(key.url).pathname))
-              await cache.delete(key);
+            if (!precached.has(key.url)) await cache.delete(key);
+        }
       }
       return response;
     })(),

@@ -43,7 +43,7 @@ const input = () => ({
   requestKey: randomUUID(),
 });
 test("all 30 verified signups receive a visible notice and one accepted and delivered email even without campaign preferences", async (t) => {
-  const { auth, db } = f,
+  const { db } = f,
     service = require("../server/core/systemAnnouncements"),
     email = require("../server/email/service"),
     inbox = require("../server/core/customerNotificationService");

@@ -547,7 +547,7 @@ async function loadOverview() {
     ['Şifreli stok kasası', system.keyVault, 'fa-vault'],
     ['Otomatik teslimat', system.automaticDelivery, 'fa-bolt'],
     ['Telegram sipariş', system.telegram, 'fa-paper-plane'],
-    ['Zorunlu uygulama doğrulaması', system.appCheckConfigured && system.appCheckMode === 'enforce', 'fa-shield']
+    ['Kalıcı güvenlik durumu', system.durableSecurityState, 'fa-shield']
   ];
   $('#overviewSystem').innerHTML = checks.map(([label, ok, icon]) => '<article><i class="fa-solid ' + icon + '"></i><span><strong>' + escapeHtml(label) + '</strong><small>' + (ok ? 'Yapılandırma hazır' : 'Kontrol edilmeli') + '</small></span></article>').join('');
   $('#sidebarServiceText').textContent = overview.system ? (system.configurationReady ? 'Mağaza ayarları hazır' : 'Yapılandırmayı kontrol edin') : 'Rolünüze uygun erişim';
@@ -1620,10 +1620,9 @@ async function loadSecurity() {
   const runtime = state.securityRuntime;
   const inventoryReady = runtime.inventory?.ready === true;
   const expires = runtime.adminAccessExpiresAt ? formatDate(runtime.adminAccessExpiresAt) : 'Oturum süresi güvenli biçimde yönetiliyor';
-  const requestProtection = { off: 'kapalı', monitor: 'izleniyor', enforce: 'zorunlu' }[String(runtime.appCheckMode || '').toLowerCase()] || 'denetleniyor';
   const accessMode = { 'httpOnly-cookie': 'korumalı HttpOnly oturumu', 'browser-key': 'tarayıcı anahtarına bağlı imzalı oturum' }[String(runtime.adminAccessMode || '').toLowerCase()] || 'denetleniyor';
   const assessment = payload.security || {};
-  renderLiveStatus('#securityRuntime', { icon: 'fa-shield-halved', title: `İstek koruması ${requestProtection} · Stok kasası ${inventoryReady ? 'hazır' : 'kontrol'}`, detail: `Yönetici erişimi: ${accessMode} · ${expires}`, tone: assessment.ready === true ? 'ok' : 'warning', meta: assessment.criticalCount > 0 ? 'KRİTİK KONTROL EKSİĞİ' : assessment.ready === true ? 'KONTROLLER DOĞRULANDI' : 'DOĞRULAMA BEKLENİYOR' });
+  renderLiveStatus('#securityRuntime', { icon: 'fa-shield-halved', title: `Güvenlik katmanları ${assessment.ready === true ? 'doğrulandı' : 'denetleniyor'} · Stok kasası ${inventoryReady ? 'hazır' : 'kontrol'}`, detail: `Yönetici erişimi: ${accessMode} · ${expires}`, tone: assessment.ready === true ? 'ok' : 'warning', meta: assessment.criticalCount > 0 ? 'KRİTİK KONTROL EKSİĞİ' : assessment.ready === true ? 'KONTROLLER DOĞRULANDI' : 'DOĞRULAMA BEKLENİYOR' });
 }
 
 function renderPanelFailure(name, error) {

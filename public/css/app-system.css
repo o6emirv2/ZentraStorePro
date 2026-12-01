@@ -81,7 +81,6 @@ button,.button,.primary-action,.secondary-action,.primary-btn,.icon-action{min-h
 .catalog-loading>.activity-indicator{border:0!important;background:none!important;animation:none!important}
 .catalog-loading>.activity-indicator>span{animation:activity-fade 1s linear infinite;animation-delay:calc(var(--spoke)*-83.333ms)}
 .catalog-loading.is-initial-loading{display:grid;grid-template-columns:1fr;width:100%;padding:16px}.catalog-loading .app-skeleton-group{margin-top:12px}
-main.page-shell,main.admin-content{margin-top:var(--app-page-notice-space,0px)}
 .customer-view.is-active,.admin-panel.is-active,.gate-step.is-active{animation:none}
 .store-skeleton,.admin-skeleton-group>span{animation-duration:1.8s}
 @media(max-width:899px){
@@ -120,8 +119,3 @@ main.page-shell,main.admin-content{margin-top:var(--app-page-notice-space,0px)}
 .app-confirm-layer [data-confirm-accept]{background:var(--app-primary-solid)}
 .app-confirm-layer [data-discard-confirm]{color:var(--app-danger)}
 @media(max-width:899px){.app-confirm-layer{padding:0;align-items:end}.app-confirm-layer>.reauth-card{width:100%;border-radius:24px 24px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom))}}
-[data-app-notice-reserved] .reauth-layer[data-app-dialog-active]{padding-top:var(--app-notice-reserve);align-items:end}
-[data-app-notice-reserved] .reauth-layer[data-app-dialog-active]>.reauth-card{max-height:calc(100dvh - var(--app-notice-reserve) - 16px)}
-[data-app-notice-reserved] .side-sheet[data-app-dialog-active]{align-self:end;max-height:calc(var(--visual-viewport-height,100dvh) - var(--app-notice-reserve) - 8px)}
-[data-app-notice-reserved] .customer-action[data-app-dialog-active],[data-app-notice-reserved] .customer-delivery-access[data-app-dialog-active]{padding-top:var(--app-notice-reserve);align-items:end}
-[data-app-notice-reserved] .customer-action[data-app-dialog-active]>.customer-action__card,[data-app-notice-reserved] .customer-delivery-access[data-app-dialog-active]>.customer-delivery-access__card{max-height:calc(var(--visual-viewport-height,100dvh) - var(--app-notice-reserve) - 8px);overflow-y:auto}

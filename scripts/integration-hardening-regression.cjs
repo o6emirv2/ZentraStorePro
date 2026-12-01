@@ -1,7 +1,7 @@
 "use strict";
 const {test,before,after}=require("node:test"),assert=require("node:assert/strict"),crypto=require("node:crypto");
 const {applicationFixture}=require("./helpers/application-fixture.cjs");
-let f,adminSession;before(async()=>{f=await applicationFixture({appCheckMode:"off"});});after(async()=>{await f?.close();});
+let f,adminSession;before(async()=>{f=await applicationFixture({});});after(async()=>{await f?.close();});
 test("selected session revocation rejects its previous bearer even without a device marker",async()=>{
   const token=f.idToken("member"),decoded=await f.auth.verifyIdToken(token,true);
   f.db.records.set("storeCustomerSessions/revoke-test",{uid:"member",deviceId:"test",label:"Test",authTime:decoded.auth_time*1000,lastSeenAt:Date.now(),createdAt:Date.now(),revokedAt:0});
@@ -94,7 +94,7 @@ test("notification pages preserve same-time records across both sources and bind
 });
 
 test("revoking a device covers its earlier tokens while another same-second login stays valid",async()=>{
-  const service=require('../server/commerce/account'),access=require('../server/core/customerSessionAccess'),time=Math.floor(Date.now()/1000);
+  const service=require('../server/commerce/account'),time=Math.floor(Date.now()/1000);
   const a='a'.repeat(32),b='b'.repeat(32),c='c'.repeat(32),phone=f.idToken('member',time,{zentraSessionId:a}),desktop=f.idToken('member',time,{zentraSessionId:b}),prior=f.idToken('member',time-20,{zentraSessionId:c});
   const desktopUser=await f.auth.verifyIdToken(desktop,true);
   f.db.records.set('storeCustomerSessions/phone-current',{uid:'member',deviceId:'phone',sessionKey:'s:'+a,authTime:time*1000,lastSeenAt:Date.now(),revokedAt:0});

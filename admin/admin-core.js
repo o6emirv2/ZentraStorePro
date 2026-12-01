@@ -313,8 +313,6 @@ function errorMessage(payload = {}, status = 0) {
       "Hesap hizmetine ulaşılamadı. Bu durum hesap bulunamadı anlamına gelmez; kısa süre sonra yeniden dene.",
     STORE_USER_IDENTIFIER_INVALID:
       "Geçerli bir kullanıcı adı, e-posta veya UID yaz.",
-    STORE_USER_IDENTIFIER_AMBIGUOUS:
-      "Birden fazla hesap eşleşti. Tam e-posta adresiyle yeniden ara.",
     STORE_WALLET_PREVIEW_INVALID:
       "Hesap önizlemesi doğrulanamadı. Hesabı yeniden bul.",
     STORE_WALLET_PREVIEW_EXPIRED:
@@ -347,8 +345,6 @@ function errorMessage(payload = {}, status = 0) {
     STORE_TARGET_UID_REQUIRED: "Hedef kullanıcı UID bilgisi bulunamadı.",
     STORE_USER_IDENTIFIER_REQUIRED:
       "Kullanıcı aramak için e-posta, UID veya kullanıcı adı yazın.",
-    APP_CHECK_REQUIRED: "Güvenli istek doğrulaması gerekli. Sayfayı yenileyin.",
-    APP_CHECK_INVALID: "Güvenli istek doğrulaması geçersiz veya süresi dolmuş.",
     STORE_TELEGRAM_ONLY_PRODUCT:
       "Bu ürün yalnızca Telegram üzerinden sipariş edilebilir; otomatik teslimat ve bakiye ile otomatik satın alma kullanılamaz.",
     STORE_PRODUCT_FULFILLMENT_REQUIRED:
@@ -545,13 +541,6 @@ export async function adminFetch(path, options = {}) {
       );
       if (token) headers.set("Authorization", `Bearer ${token}`);
     }
-    const appCheckToken = await waitForSignal(
-      Promise.resolve()
-        .then(() => window.ZENTRA_ADMIN_AUTH?.appCheckToken?.())
-        .catch(() => ""),
-      controller.signal,
-    );
-    if (appCheckToken) headers.set("X-Firebase-AppCheck", appCheckToken);
     let body = options.body;
     if (body && typeof body !== "string") {
       headers.set("Content-Type", "application/json");

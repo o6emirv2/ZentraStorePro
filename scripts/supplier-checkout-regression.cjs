@@ -7,7 +7,6 @@ const assert = require("node:assert/strict"),
   path = require("node:path"),
   crypto = require("node:crypto");
 const { applicationFixture } = require("./helpers/application-fixture.cjs");
-const supplier = require("../server/suppliers/hilehanem-contract");
 const nativeFetch = global.fetch,
   host = "offline-test.hilehanem.com";
 const contract = {

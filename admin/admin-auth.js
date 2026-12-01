@@ -9,8 +9,6 @@ window.ZENTRA_ADMIN_AUTH = (() => {
   let user = null;
   let initialization = null;
   let runtime = null;
-  let appCheck = null;
-  let appCheckSdk = null;
   let authStateUnsubscribe = null;
   let transportBase = null;
   let serverSession = null;
@@ -93,7 +91,8 @@ window.ZENTRA_ADMIN_AUTH = (() => {
     ];
     for (const base of bases) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), base ? 30000 : 3200);
+      // The remote API may be waking from Render free-plan sleep (up to a minute).
+      const timer = setTimeout(() => controller.abort(), base ? 75000 : 3200);
       try {
         const response = await fetch(`${base}/api/public/runtime-config`, {
           headers: {
@@ -187,12 +186,6 @@ window.ZENTRA_ADMIN_AUTH = (() => {
     const endpoint = new URL(apiUrl("/api/auth/session"), window.location.href);
     if (endpoint.origin !== window.location.origin) return null;
     const headers = new Headers({ Accept: "application/json" });
-    if (appCheck && appCheckSdk) {
-      try {
-        const verified = await appCheckSdk.getToken(appCheck, false);
-        if (verified?.token) headers.set("X-Firebase-AppCheck", verified.token);
-      } catch (_) {}
-    }
     const response = await fetch(endpoint.href, {
       method: "GET",
       headers,
@@ -234,24 +227,6 @@ window.ZENTRA_ADMIN_AUTH = (() => {
         resolvedRuntime.firebase,
         STOREFRONT_APP_NAME,
       );
-      const siteKey = String(resolvedRuntime?.appCheck?.siteKey || "").trim();
-      if (siteKey) {
-        try {
-          appCheckSdk = await import(
-            `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/firebase-app-check.js`
-          );
-          appCheck = appCheckSdk.initializeAppCheck(storefrontApp, {
-            provider: new appCheckSdk.ReCaptchaEnterpriseProvider(siteKey),
-            isTokenAutoRefreshEnabled: true,
-          });
-        } catch (error) {
-          appCheck = null;
-          if (resolvedRuntime.appCheck?.mode === "enforce") throw error;
-        }
-      } else if (resolvedRuntime.appCheck?.mode === "enforce") {
-        throw new Error("APP_CHECK_UNAVAILABLE");
-      }
-
       auth = sdk.getAuth(storefrontApp);
       auth.useDeviceLanguage();
       await waitForAuthState(
@@ -387,12 +362,6 @@ window.ZENTRA_ADMIN_AUTH = (() => {
     return activeSession();
   }
 
-  async function appCheckToken(force = false) {
-    await init();
-    if (!appCheck || !appCheckSdk) return "";
-    return (await appCheckSdk.getToken(appCheck, force)).token || "";
-  }
-
   function activeSession() {
     if (sessionInvalid) return null;
     const current = user?.uid ? user : serverSession;
@@ -447,7 +416,6 @@ window.ZENTRA_ADMIN_AUTH = (() => {
       ) || "",
     clearBrowserSession: () => window.ZENTRA_ADMIN_BROWSER?.clear(),
     token,
-    appCheckToken,
     apiUrl,
     loadRuntime,
     currentUser: () => user,

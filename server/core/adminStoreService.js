@@ -1,7 +1,6 @@
 "use strict";
 const { readStoredBalance, checkedBalance } = require("./storeMoney");
 
-const crypto = require("crypto");
 const { resolveIdentity } = require("./walletRecipientService");
 const env = require("../config/env");
 const { initFirebaseAdmin } = require("../config/firebaseAdmin");
@@ -113,15 +112,6 @@ function safeText(value = "", max = 200) {
     .replace(/[\u0000-\u001f\u007f<>]/g, "")
     .trim()
     .slice(0, max);
-}
-
-function maskEmail(value = "") {
-  const email = safeText(value, 254).toLowerCase();
-  const separator = email.lastIndexOf("@");
-  if (separator < 1) return "";
-  const local = email.slice(0, separator);
-  const domain = email.slice(separator + 1);
-  return `${local.slice(0, Math.min(2, local.length))}${"•".repeat(Math.max(3, Math.min(7, local.length - 1)))}@${domain}`;
 }
 
 function firebaseStore() {
@@ -751,8 +741,9 @@ async function getAdminOverview(policy = null) {
           catalog.storefront?.services?.automaticDelivery !== false &&
           inventory.ready === true,
         telegram: catalog.storefront?.services?.telegramSupport !== false,
-        appCheckMode: configuration.appCheckMode,
-        appCheckConfigured: configuration.appCheckConfigured === true,
+        durableSecurityState:
+          configuration.rateLimitStore === "firestore" &&
+          configuration.adminTransientStore === "firestore",
         configurationReady: configuration.ready,
         missingConfigurationCount: Array.isArray(configuration.missing)
           ? configuration.missing.length
@@ -1025,10 +1016,6 @@ async function upsertStaff({
   });
 }
 
-function walletLedgerId(scope = "wallet") {
-  return `${scope}_${Date.now()}_${crypto.randomBytes(7).toString("hex")}`;
-}
-
 let userSummaryLoad = null;
 let walletSummaryLoad = null;
 let adminCacheGeneration = 0;
@@ -1081,7 +1068,6 @@ module.exports = {
   upsertStaff,
   resolveStaffPolicy,
   staffHasPermission,
-  walletLedgerId,
   invalidateAdminStoreCaches,
   serviceError,
 };

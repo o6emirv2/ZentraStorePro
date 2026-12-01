@@ -7,7 +7,6 @@ const {
   meta,
   productMarkup,
   listingMarkup,
-  loadingMarkup,
 } = require("../server/core/storefrontSeo");
 const root = path.resolve(__dirname, "..");
 const output = path.join(root, "dist-pages");

@@ -5,7 +5,7 @@ const output=path.resolve(process.env.ZENTRA_BROWSER_OUTPUT || "test-results/int
 async function main(){
   fs.mkdirSync(output,{recursive:true});
   process.env.RESEND_API_KEY="re_"+crypto.randomBytes(30).toString("base64url");
-  const f=await applicationFixture({appCheckMode:"off",rateLimitStore:"memory",transientStore:"memory"});
+  const f=await applicationFixture({ rateLimitStore:"memory",transientStore:"memory"});
   const cases=[],errors=[];let browser;
   const record=(name,detail={})=>{cases.push({name,result:"PASS",...detail});};
   try {

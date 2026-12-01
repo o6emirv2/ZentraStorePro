@@ -25,7 +25,7 @@
   <main class="gate-stage">
     <section class="gate-shell" aria-labelledby="gateTitle">
       <header class="gate-brandbar">
-        <div class="gate-brand"><img src="/public/assets/images/zentra-mark.webp?v=brand-v67" alt="" /><div><span>ZENTRA STORE</span><strong>YÖNETİM MERKEZİ</strong></div></div>
+        <div class="gate-brand"><img src="/public/assets/images/zentra-mark-256.webp?v=brand-v67" alt="" /><div><span>ZENTRA STORE</span><strong>YÖNETİM MERKEZİ</strong></div></div>
         <span class="gate-chip"><i class="fa-solid fa-lock" aria-hidden="true"></i> GOOGLE AUTHENTICATOR</span>
       </header>
 
@@ -62,7 +62,7 @@
           <h2 id="firebaseTitle">Aktif hesabını doğrula.</h2>
           <p>E-posta ve UID yetki politikasıyla eşleşti. Şimdi aynı hesabın güncel şifresini girin.</p>
           <form id="firebasePasswordForm" novalidate>
-            <label><span>Aktif hesap şifresi</span><div class="field-shell"><i class="fa-solid fa-key" aria-hidden="true"></i><input id="firebasePassword" type="password" autocomplete="current-password" maxlength="256" placeholder="Aktif hesap şifreniz" required /><button class="field-toggle" type="button" data-password-toggle="firebasePassword" aria-label="Şifreyi göster"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></div></label>
+            <label><span>Aktif hesap şifresi</span><div class="field-shell"><i class="fa-solid fa-key" aria-hidden="true"></i><input id="firebasePassword" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="current-password" maxlength="256" placeholder="Aktif hesap şifreniz" required /><button class="field-toggle" type="button" data-password-toggle="firebasePassword" aria-label="Şifreyi göster"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></div></label>
             <div class="gate-status" id="firebaseStatus" role="status" aria-live="polite"></div>
             <button class="primary-btn" type="submit"><span>Hesap Şifresini Doğrula</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
             <button class="ghost-btn" type="button" data-reset-gate>Baştan Başla</button>
@@ -74,7 +74,7 @@
           <h2 id="fourthTitle">Dördüncü güvenlik katmanı.</h2>
           <p>Yalnızca güvenli özeti saklanan bağımsız yönetici güvenlik şifresini girin.</p>
           <form id="fourthFactorForm" novalidate>
-            <label><span>Yönetici güvenlik şifresi</span><div class="field-shell"><i class="fa-solid fa-shield" aria-hidden="true"></i><input id="fourthFactor" type="password" autocomplete="off" maxlength="256" placeholder="Dördüncü adım şifresi" required /><button class="field-toggle" type="button" data-password-toggle="fourthFactor" aria-label="Şifreyi göster"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></div></label>
+            <label><span>Yönetici güvenlik şifresi</span><div class="field-shell"><i class="fa-solid fa-shield" aria-hidden="true"></i><input id="fourthFactor" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="256" placeholder="Dördüncü adım şifresi" required /><button class="field-toggle" type="button" data-password-toggle="fourthFactor" aria-label="Şifreyi göster"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></div></label>
             <div class="gate-status" id="fourthStatus" role="status" aria-live="polite"></div>
             <button class="primary-btn" type="submit"><span>Dördüncü Adımı Doğrula</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
             <button class="ghost-btn" type="button" data-reset-gate>Baştan Başla</button>
@@ -85,7 +85,7 @@
           <span class="step-kicker">ADIM 05 · ERİŞİM ŞİFRESİ</span><h2 id="fifthTitle">Beşinci güvenlik katmanı.</h2>
           <p>Bağımsız erişim şifresini girin. Ardından Google Authenticator kodu istenir.</p>
           <form id="fifthFactorForm" novalidate>
-            <label><span>Erişim şifresi</span><div class="field-shell"><i class="fa-solid fa-user-lock" aria-hidden="true"></i><input id="fifthFactor" type="password" autocomplete="off" maxlength="256" placeholder="Beşinci adım şifresi" required /><button class="field-toggle" type="button" data-password-toggle="fifthFactor" aria-label="Şifreyi göster"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></div></label>
+            <label><span>Erişim şifresi</span><div class="field-shell"><i class="fa-solid fa-user-lock" aria-hidden="true"></i><input id="fifthFactor" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="256" placeholder="Beşinci adım şifresi" required /><button class="field-toggle" type="button" data-password-toggle="fifthFactor" aria-label="Şifreyi göster"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></div></label>
             <div class="gate-status" id="fifthStatus" role="status" aria-live="polite"></div>
             <button class="primary-btn" type="submit"><span>Beşinci Adımı Doğrula</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
             <button class="ghost-btn" type="button" data-reset-gate>Baştan Başla</button>

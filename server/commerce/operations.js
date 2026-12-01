@@ -242,9 +242,7 @@ async function approve(jobId, actor) {
 async function execute(jobId, input, actor) {
   C.object(input, ["confirmation"]);
   if (input.confirmation !== "UYGULA") C.fail("COMMERCE_CONFIRMATION_REQUIRED");
-  const database = C.db(),
-    ref = database.collection("storeBulkCatalogJobs").doc(C.id(jobId)),
-    row = await getJob(jobId),
+  const row = await getJob(jobId),
     config = await settings.get({ fresh: true });
   if (row.state === "completed")
     return { jobId, state: "completed", count: row.updates.length };

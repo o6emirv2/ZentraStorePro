@@ -87,10 +87,4 @@ function findProduct(productId = '') {
   return PRODUCT_BY_ID.get(String(productId || '').trim().toLowerCase()) || null;
 }
 
-function findPlan(product, planKey = '') {
-  if (!product) return null;
-  const key = String(planKey || '').trim().toLowerCase();
-  return product.plans.find((plan) => plan.key === key) || null;
-}
-
-module.exports = { STORE_CATALOG, findProduct, findPlan };
+module.exports = { STORE_CATALOG, findProduct };

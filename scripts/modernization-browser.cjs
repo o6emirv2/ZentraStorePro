@@ -8,7 +8,7 @@ async function main() {
   fs.mkdirSync(output, { recursive: true });
   let app, browser, maintenance; const contexts = [], pages = [], errors = [], assetFailures = [], cases = [];
   try {
-    app = await applicationFixture({ transientStore: 'memory', rateLimitStore: 'memory', appCheckMode: 'monitor' });
+    app = await applicationFixture({ transientStore: 'memory', rateLimitStore: 'memory' });
     maintenance = require('../server/core/orderMaintenanceService'); maintenance.startMaintenanceWorker();
     const store = require('../server/core/storeService'), catalog = await require('../server/core/storeCatalogService').getEffectiveCatalog();
     const product = catalog.products.find(row => row.telegramEnabled), plan = product.plans[0];
@@ -115,7 +115,7 @@ async function main() {
     assert(!app.db.records.has('audit/expired-operational')); assert(app.db.records.has('audit/long-operation'));
     cases.push({ name: 'audit-cards-search-and-retention-aware-purge', typedSecondConfirmation: true, protectedFinancialRecordPreserved: true });
     await panel(page, 'security'); await page.locator('#securityChecks .security-check').first().waitFor();
-    assert.equal(await page.locator('#securityChecks .security-check').count(), 19); assert.match(await page.locator('#securityEvidence').textContent(), /Doğrulanmamış/);
+    assert.equal(await page.locator('#securityChecks .security-check').count(), 18); assert.match(await page.locator('#securityEvidence').textContent(), /Doğrulanmamış/);
     assert(Number(await page.locator('#securityScore').textContent()) < 98); cases.push({ name: 'evidence-based-security', noInventedHighScore: true, unknownControlsVisible: true });
     assert(!/KORUMA HAZIR/.test(await page.locator('#securityRuntime').textContent()));
     assert.match(await page.locator('#securityChecks').textContent(), /Gerekli işlem:/);

@@ -10,5 +10,4 @@ export async function setPersistence(){} export const browserLocalPersistence={}
 export const EmailAuthProvider={credential:(email,password)=>({email,password})};
 export async function reauthenticateWithCredential(user,credential){if(credential.password!==globalThis.__qaPassword||credential.email!==user.email)throw Object.assign(new Error('fixture password invalid'),{code:'auth/invalid-credential'});return {user};}
 export async function signOut(auth){auth.currentUser=null;}
-export class ReCaptchaEnterpriseProvider{} export function initializeAppCheck(){return{};} export async function getToken(){return{token:'fixture-appcheck'};}
 `;

@@ -5,7 +5,6 @@ const { applicationFixture } = require("./helpers/application-fixture.cjs");
 const firebaseSdk = require("./helpers/browser-firebase.cjs");
 async function main() {
   const fixture = await applicationFixture({
-    appCheckMode: "off",
     transientStore: "memory",
     rateLimitStore: "memory",
   });

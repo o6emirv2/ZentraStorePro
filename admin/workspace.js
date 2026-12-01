@@ -2,7 +2,6 @@ import { createActivity } from "../public/js/app/activity.mjs?v=113";
 import { inventoryView, bindInventory } from "./inventory-view.mjs?v=117";
 import { initPasswordFields } from "../public/js/app/ui.js?v=117";
 import {
-  adminViews,
   adminLayout,
   adminNavigation,
   resolveView,
@@ -26,13 +25,11 @@ import {
   busy,
   status,
   statusNames,
-  empty,
 } from "../public/js/app/ui.js?v=117";
 import { productCards } from "./product-view.mjs?v=117";
 import { openProductEditor } from "./product-editor.mjs?v=117";
 import { isProductSettingsUpdate } from "./product-policy.mjs?v=113";
 import { supplierView } from "./supplier-view.mjs?v=117";
-const views = adminViews;
 let workspaceActivity, embeddedView;
 let disposeInventory = () => {};
 let disposeWallet = () => {};

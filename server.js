@@ -23,7 +23,6 @@ const {
 const {
   publicLimiter,
   apiLimiter,
-  appCheckGuard,
 } = require("./server/core/security");
 const {
   requestEnvelopeGuard,
@@ -74,11 +73,6 @@ function contentSecurityPolicy() {
     "https://identitytoolkit.googleapis.com",
     "https://securetoken.googleapis.com",
     "https://www.googleapis.com",
-    "https://www.google.com",
-    "https://www.recaptcha.net",
-    "https://firebaseappcheck.googleapis.com",
-    "https://firebaseinstallations.googleapis.com",
-    "https://recaptchaenterprise.googleapis.com",
   ].filter(Boolean);
   return {
     useDefaults: true,
@@ -91,9 +85,6 @@ function contentSecurityPolicy() {
       "script-src": [
         "'self'",
         "https://www.gstatic.com/firebasejs/12.17.1/",
-        "https://www.gstatic.com/recaptcha/",
-        "https://www.google.com/recaptcha/",
-        "https://www.recaptcha.net/recaptcha/",
       ],
       "script-src-attr": ["'none'"],
       "style-src": ["'self'"],
@@ -109,12 +100,7 @@ function contentSecurityPolicy() {
       "connect-src": [...new Set(connect)],
       "media-src": ["'self'"],
       "worker-src": ["'self'", "blob:"],
-      "frame-src": [
-        "'self'",
-        "https://www.google.com/recaptcha/",
-        "https://www.recaptcha.net/recaptcha/",
-        ...(authOrigin ? [authOrigin] : []),
-      ],
+      "frame-src": ["'self'", ...(authOrigin ? [authOrigin] : [])],
       "manifest-src": ["'self'"],
     },
   };
@@ -161,7 +147,6 @@ app.use("/api", cors(corsOptions));
 app.options("/api/*", cors(corsOptions));
 app.use("/api", apiLimiter);
 app.use("/api", apiRequestGuard);
-app.use("/api", appCheckGuard);
 app.use("/api/store/commerce/tickets/:id/attachments", express.json({limit:"3mb", strict:true, inflate:false}));
 app.use(
   "/api/admin/store/products/bulk",
@@ -484,12 +469,19 @@ function startServer() {
           code: "CONFIGURATION_INCOMPLETE",
           missing: report.missing,
         });
+      // Leftover variables are harmless: report their names (never values) as a
+      // warning so they can be deleted from the Render dashboard.
       if (report.obsoleteVariables.length)
-        logError(null, {
-          event: "configuration",
-          code: "CONFIGURATION_OBSOLETE_VARIABLES",
-          obsolete: report.obsoleteVariables,
-        });
+        process.stdout.write(
+          JSON.stringify({
+            timestamp: new Date().toISOString(),
+            level: "warn",
+            service: "zentra-store",
+            event: "configuration",
+            code: "CONFIGURATION_OBSOLETE_VARIABLES",
+            obsolete: report.obsoleteVariables,
+          }) + "\n",
+        );
     }),
   );
 

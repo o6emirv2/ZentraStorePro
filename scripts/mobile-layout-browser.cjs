@@ -28,7 +28,7 @@ async function main() {
   let app, browser;
   const errors = [], failedAssets = [], cases = [], metrics = new Map();
   try {
-    app = await applicationFixture({ transientStore: 'memory', rateLimitStore: 'memory', appCheckMode: 'monitor' });
+    app = await applicationFixture({ transientStore: 'memory', rateLimitStore: 'memory' });
     browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : { channel: 'chrome' }), args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'], env: { ...process.env, ...(process.env.CHROMIUM_LIBRARY_PATH ? { LD_LIBRARY_PATH: process.env.CHROMIUM_LIBRARY_PATH } : {}) } });
     const resetLimits = async () => { const { publicLimiter, apiLimiter, adminBootstrapLimiter, strictLimiter } = require('../server/core/security'); await publicLimiter.resetKey('127.0.0.1'); await apiLimiter.resetKey('127.0.0.1'); await adminBootstrapLimiter.resetKey('127.0.0.1'); await strictLimiter.resetKey('127.0.0.1'); };
     const contextFor = async (profile, width, { member = false, height = 844 } = {}) => {
@@ -107,6 +107,23 @@ async function main() {
       const wideBalance = await bounds(page, ['.brand', '#topBalanceButton', '#accountButton']);
       assert(wideBalance[0].right <= wideBalance[1].x - 4 && wideBalance[1].right <= wideBalance[2].x - 4, 'Large balance overlaps the header controls');
       await page.locator('#topBalanceValue').evaluate((el, value) => { el.textContent = value; }, originalBalance);
+      // Without an open sheet the page content also stays put; module toasts use the same layer.
+      const pageBefore = await page.evaluate(() => { const main = document.querySelector('main'); return { top: main.getBoundingClientRect().top, scroll: scrollY }; });
+      await page.evaluate(async () => (await import('/public/js/app/ui.js?v=117')).toast('Düzen kayması denetimi'));
+      const layoutNotice = page.locator('#toastStack .zentra-notice[aria-label*="Düzen kayması denetimi"]');
+      await layoutNotice.and(page.locator('.is-visible')).waitFor();
+      await page.waitForTimeout(600);
+      const pageWithNotice = await page.evaluate(() => { const main = document.querySelector('main'); return { top: main.getBoundingClientRect().top, scroll: scrollY }; });
+      assert.deepEqual(pageWithNotice, pageBefore, 'Notice shifted the storefront page');
+      // Swiping the banner upwards dismisses it, as on iOS.
+      await layoutNotice.scrollIntoViewIfNeeded();
+      await layoutNotice.hover({ position: { x: 60, y: 24 } });
+      const noticeBox = await layoutNotice.boundingBox(), swipeX = noticeBox.x + 60, swipeY = noticeBox.y + 24;
+      await page.mouse.down();
+      await page.mouse.move(swipeX, swipeY - 90, { steps: 6 }); await page.mouse.up();
+      await layoutNotice.waitFor({ state: 'detached', timeout: 2000 });
+      const pageAfterNotice = await page.evaluate(() => { const main = document.querySelector('main'); return { top: main.getBoundingClientRect().top, scroll: scrollY }; });
+      assert.deepEqual(pageAfterNotice, pageBefore, 'Dismissing a notice shifted the storefront page');
       await page.locator('#accountButton').click(); await page.locator('#customerViewProfile').waitFor({ state: 'visible' });
       await bounds(page, ['.client-shell', '.client-header', '.client-nav', '.client-header__actions', '.account-page__wallet']);
       await bounds(page, ['.client-nav button', '.screen-icon-button'], { tapTargets: true });
@@ -119,8 +136,14 @@ async function main() {
       const footer = await page.locator('.product-detail__footer').boundingBox(), visualBottom = await page.evaluate(() => visualViewport.offsetTop + visualViewport.height); assert(footer.y >= 0 && footer.y + footer.height <= visualBottom + 1);
       await bounds(page, ['.product-gallery__arrow', '#addToCartButton'], { tapTargets: true });
       if (width === 390) await page.screenshot({ path: path.join(output, 'member-product-390.png') });
+      // A notice floats over the open sheet like an iOS banner: the sheet never moves or resizes.
+      const sheetBefore = await page.locator('.product-detail').boundingBox();
       await page.locator('#addToCartButton').click();
       await page.locator('.zentra-notice.is-visible').waitFor();
+      await page.waitForTimeout(600);
+      const sheetWithNotice = await page.locator('.product-detail').boundingBox();
+      for (const key of ['x', 'y', 'width', 'height']) assert(Math.abs(sheetWithNotice[key] - sheetBefore[key]) < 0.5, `Notice shifted the open product sheet (${key})`);
+      assert.equal(await page.locator('.zentra-notice.is-visible').first().evaluate(el => { const t = getComputedStyle(el).transform; return t === 'none' || /^matrix\(1, 0, 0, 1, 0, 0\)$/.test(t); }), true, 'Notice did not settle after its drop-in animation');
       await bounds(page, ['.zentra-notice', '.zentra-notice__close'], { tapTargets: true });
       await page.evaluate(() => { location.hash = '#account/cart'; }); await page.locator('.customer-cart-item').waitFor({ state: 'visible' });
       await bounds(page, ['.customer-cart-item', '.customer-cart-item__controls', '.customer-cart-item__remove', '.customer-quantity']);

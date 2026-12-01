@@ -2,6 +2,7 @@ import {repositoryImagePath} from '../store/image-path.mjs?v=117';
 import { isUncertainMutationError } from "../request-utils.js?v=113";
 import { installTooltips } from "./tooltips.mjs?v=113";
 import { createToastCenter } from "./toast-center.mjs?v=113";
+import { createNotificationCenter } from "../ui/notification-center.js?v=113";
 import { translate } from "./preferences.mjs?v=113";
 import { imageVariants } from "./images.mjs?v=113";
 export const escape = (value = "") =>
@@ -104,13 +105,40 @@ export async function copyText(value) {
   await navigator.clipboard.writeText(String(value));
 }
 let toastCenter;
+const NOTICE_TYPES = Object.freeze({
+  success: "success",
+  error: "error",
+  warning: "warning",
+  uncertain: "warning",
+  info: "info",
+  pending: "info",
+});
 export function toast(message, kind = "success") {
   if (typeof document === "undefined") return;
-  toastCenter ||= createToastCenter({ document, icon, escape });
   const input =
     typeof message === "object" && message
       ? message
       : { message: String(message || ""), type: kind };
+  // Pages with the shared notification layer show these as the same banners as
+  // every other store/admin notice (the legacy #toasts region is not on any page).
+  const host =
+    document.getElementById("toastStack") ||
+    document.getElementById("adminToasts");
+  if (host) {
+    const action =
+      input.action && typeof input.action.run === "function" ? input.action : null;
+    const type = String(input.type || kind || "info");
+    return createNotificationCenter({
+      host,
+      brand: host.id === "adminToasts" ? "ZENTRA STORE · YÖNETİM" : "ZENTRA STORE",
+    }).notify(NOTICE_TYPES[type] || "info", input.title || "", input.message, {
+      ...(input.persistent !== undefined ? { persistent: input.persistent === true } : {}),
+      ...(type === "uncertain" || type === "pending" ? { persistent: true } : {}),
+      ...(input.duration ? { duration: input.duration } : {}),
+      ...(action ? { actionLabel: action.label, onAction: action.run } : {}),
+    });
+  }
+  toastCenter ||= createToastCenter({ document, icon, escape });
   return toastCenter.push(input);
 }
 export function raiseToasts() {

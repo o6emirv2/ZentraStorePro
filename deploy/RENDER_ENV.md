@@ -40,15 +40,13 @@ yönetici kapısı / şifreli teslimat güvenli biçimde kapalı kalır.
 | Değişken | Görev | Format | Değer / temin yöntemi |
 |---|---|---|---|
 | `NODE_ENV` | Üretim modu: HTTPS zorunluluğu, `__Host-` çerezleri, HSTS, Host izin listesi | `production` | Sabit |
-| `FIREBASE_KEY` | Firebase Admin SDK hizmet hesabı (Firestore, Auth, App Check doğrulama) | Hizmet hesabı JSON'u (tek satır) veya base64 | Firebase Console → Proje ayarları → Hizmet hesapları → *Yeni özel anahtar oluştur*. `project_id`, `PUBLIC_FIREBASE_CONFIG.projectId` ile aynı olmalı |
+| `FIREBASE_KEY` | Firebase Admin SDK hizmet hesabı (Firestore, Auth) | Hizmet hesabı JSON'u (tek satır) veya base64 | Firebase Console → Proje ayarları → Hizmet hesapları → *Yeni özel anahtar oluştur*. `project_id`, `PUBLIC_FIREBASE_CONFIG.projectId` ile aynı olmalı |
 | `PUBLIC_FIREBASE_CONFIG` | Tarayıcıya verilen web yapılandırması; 3. aşamada şifre doğrulaması için `apiKey` | Tek satır JSON: `apiKey, authDomain, projectId, storageBucket, messagingSenderId, appId, measurementId` | Firebase Console → Proje ayarları → Genel → Web uygulaması. Gizli değildir |
 | `PUBLIC_BACKEND_ORIGIN` | API servisinin kendi adresi: Host izin listesi, CORS, CSP, e-posta abonelik bağlantıları | https kökeni (yol yok) | `https://zentrastorepro.onrender.com` |
 | `PUBLIC_API_BASE` | İstemcilere bildirilen API tabanı | https kökeni | `https://zentrastorepro.onrender.com` |
 | `PUBLIC_BASE_URL` | Mağazanın genel adresi (e-posta bağlantıları, SEO) | https kökeni | `https://zentrastore.com.tr` |
 | `CANONICAL_ORIGIN` | Kanonik adres; Render'daki `/admin/` buraya yönlendirilir | https kökeni | `https://zentrastore.com.tr` |
 | `ALLOWED_ORIGINS` | Ek izinli kökenler (yukarıdaki dört adres otomatik eklenir) | Virgülle ayrılmış https kökenleri | `https://www.zentrastore.com.tr` |
-| `APP_CHECK_MODE` | Firebase App Check zorlaması | `enforce` \| `monitor` \| `off` (üretim varsayılanı `enforce`) | `enforce` |
-| `PUBLIC_FIREBASE_APP_CHECK_SITE_KEY` | reCAPTCHA Enterprise site anahtarı; `enforce` modunda zorunlu | Site anahtarı | Firebase Console → App Check → web uygulaması → reCAPTCHA Enterprise. Anahtarın izinli alanlarına `zentrastore.com.tr`, `www.zentrastore.com.tr`, `zentrastorepro.onrender.com` eklenmeli |
 | `ADMIN_EMAILS` | **1. aşama**: sistem sahibi yönetici e-postası | Tam olarak 1 e-posta | Firebase Auth'taki yönetici hesabının doğrulanmış e-postası |
 | `ADMIN_UIDS` | **2. aşama**: sistem sahibi Firebase UID | Tam olarak 1 UID | Firebase Console → Authentication → Kullanıcılar |
 | `ADMIN_GATE_FOUR_SALT_HEX` | **4. aşama** anahtarının scrypt tuzu | 64 hex | `npm run security:generate` |
@@ -163,7 +161,8 @@ Bu sürüm aşağıdakileri **yok sayar**; Render'da varsa silin. Sunucu açıl�
 `FIREBASE_WEB_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_STORAGE_BUCKET`,
 `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_APP_ID`, `FIREBASE_MEASUREMENT_ID` (→ `PUBLIC_FIREBASE_*`),
 `FIREBASE_AUTH_API_KEY` (→ `FIREBASE_SERVER_API_KEY`),
-`RESEND_FROM`, `RESEND_SENDING_DOMAIN` (gönderici sabit: `ZENTRA STORE <bildirim@zentrastore.com.tr>`).
+`RESEND_FROM`, `RESEND_SENDING_DOMAIN` (gönderici sabit: `ZENTRA STORE <bildirim@zentrastore.com.tr>`),
+`APP_CHECK_MODE`, `PUBLIC_FIREBASE_APP_CHECK_SITE_KEY` (Firebase App Check / reCAPTCHA bu sistemden tamamen kaldırıldı).
 
 ---
 
@@ -202,7 +201,7 @@ Kişisel doğrulayıcı rotasyonu/kurtarma: `node scripts/manage-admin-factor.cj
 |---|---|
 | Resend | Webhook endpoint: `https://zentrastorepro.onrender.com/api/webhooks/resend`; olaylar: `email.sent`, `email.delivered`, `email.delivery_delayed`, `email.failed`, `email.bounced`, `email.suppressed`, `email.complained`. Gönderim alanı `zentrastore.com.tr` doğrulanmış olmalı |
 | Firebase Authentication | *Authorized domains*: `zentrastore.com.tr`, `www.zentrastore.com.tr`, `zentrastorepro.onrender.com` |
-| Firebase App Check / reCAPTCHA Enterprise | Site anahtarı alan adları: aynı üç alan |
+| Firebase App Check | **Kullanılmıyor.** Uygulama kaydı gerekmez. App Check > *APIs* sekmesinde Authentication ve Cloud Firestore **Enforced** olmamalıdır (Enforced ise Firebase girişleri reddeder) |
 | Harici zamanlayıcı (isteğe bağlı) | `POST https://zentrastorepro.onrender.com/internal/notifications/dispatch`, başlık `Authorization: Bearer <NOTIFICATION_DISPATCH_SECRET>` |
 | Firestore | `firestore.rules` ve `firestore.indexes.json` dosyalarını `firebase deploy --only firestore` ile yayımlayın |
 | Render özel alan adı (ileride) | Eklenen alanı `ALLOWED_ORIGINS` listesine ekleyin |
