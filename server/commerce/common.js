@@ -9,6 +9,19 @@ function error(code, statusCode = 400, details = {}) {
 function fail(code, status = 400, details = {}) {
   throw error(code, status, details);
 }
+// Reads a Firebase Auth account. An unknown or malformed UID becomes the given
+// client error; any other identity-provider failure is a retryable 503.
+async function authUser(uid, code = "STORE_ACCOUNT_NOT_FOUND", status = 404) {
+  const { auth } = initFirebaseAdmin();
+  if (!auth) fail("AUTH_UNAVAILABLE", 503);
+  try {
+    return await auth.getUser(uid);
+  } catch (error) {
+    if (["auth/user-not-found", "auth/invalid-uid", "auth/argument-error"].includes(error?.code))
+      fail(code, status);
+    fail("AUTH_UNAVAILABLE", 503);
+  }
+}
 function db() {
   const firebase = initFirebaseAdmin();
   if (!firebase.db) fail("STORE_STORAGE_UNAVAILABLE", 503);
@@ -175,6 +188,7 @@ function notification(
 module.exports = {
   error,
   fail,
+  authUser,
   db,
   text,
   id,

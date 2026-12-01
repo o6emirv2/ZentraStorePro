@@ -22,7 +22,7 @@ async function protectTarget(uid, actor) {
   C.uid(uid);
   if (uid === actor.uid || env.adminUids.includes(uid))
     C.fail("ADMIN_OWNER_IMMUTABLE", 403);
-  const target = await initFirebaseAdmin().auth.getUser(uid);
+  const target = await C.authUser(uid);
   if (env.adminEmails.includes(String(target.email || "").toLowerCase()))
     C.fail("ADMIN_OWNER_IMMUTABLE", 403);
   const staff = await C.db().collection("adminUsers").doc(uid).get();
@@ -53,7 +53,7 @@ async function save({
   if (!Object.hasOwn(accountStates, status))
     C.fail("STORE_ACCOUNT_STATUS_INVALID", 400);
   const note = field(adminNote, 1000),
-    account = await auth.getUser(uid);
+    account = await C.authUser(uid);
   const ref = db.collection("users").doc(uid),
     noteRef = db.collection("storeInternalUserNotes").doc(uid);
   const pendingRef = db.collection("storeMemberModerationIntents").doc(uid);

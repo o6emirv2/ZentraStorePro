@@ -1214,7 +1214,8 @@ body[data-authenticated="true"] [data-guest-only] {
   outline:0;
   background:transparent;
   color:#fff;
-  font-size:1rem
+  font-size:1rem;
+  font-weight:500
 }
 .form-field__input button {
   position:absolute;

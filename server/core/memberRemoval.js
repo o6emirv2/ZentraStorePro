@@ -188,8 +188,8 @@ async function providerReady() {
 async function preview(uid, mode, actor, session) {
   C.choice(mode, ["delete", "ban"]);
   await protectTarget(uid, actor);
-  const { auth, db } = initFirebaseAdmin(),
-    user = await auth.getUser(uid);
+  const { db } = initFirebaseAdmin(),
+    user = await C.authUser(uid);
   const [blockers, personal, financial] = await Promise.all([
     obligations(db, uid),
     Promise.all(
@@ -253,7 +253,7 @@ async function start(uid, input, actor, session) {
     reason = field(input.reason, 350);
   if (reason.length < 5) C.fail("MEMBER_REASON_REQUIRED", 400);
   await protectTarget(uid, actor);
-  const { db, auth } = initFirebaseAdmin();
+  const { db } = initFirebaseAdmin();
   const confirmation = db
       .collection("storeRemovalConfirmations")
       .doc(idHash(confirmationToken(input.token))),
@@ -267,7 +267,7 @@ async function start(uid, input, actor, session) {
     c.mode === mode &&
     c.expiresAt > Date.now();
   if (!valid(claim)) C.fail("MEMBER_CONFIRMATION_INVALID", 409);
-  const user = await auth.getUser(uid);
+  const user = await C.authUser(uid);
   if (require("../email/config").addressHash(user.email) !== claim.emailHash)
     C.fail("MEMBER_CONFIRMATION_INVALID", 409);
   if (mode === "ban") {

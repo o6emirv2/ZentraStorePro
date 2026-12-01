@@ -1,4 +1,4 @@
-import { rememberForms, confirmDiscard, animateView, clearFieldError } from '../ui/app-ui.js?v=113';
+import { rememberForms, confirmDiscard, clearFieldError } from '../ui/app-ui.js?v=113';
 const CUSTOMER_VIEWS = Object.freeze(['cart', 'orders', 'deliveries', 'coupons', 'profile']);
 const ORDER_FILTERS = Object.freeze(['all', 'pending', 'approved', 'delivered', 'closed']);
 const COUPON_FILTERS = Object.freeze(['available', 'scheduled', 'used', 'expired']);
@@ -203,6 +203,7 @@ function createCustomerAppController({
   let action = '';
   let actionFocus = null;
   let focusSequence = 0;
+  let closingTimer = 0;
 
   function setView(next = 'profile', { focus = false } = {}) {
     const safe = normalizedCustomerView(next, { deliveryAvailable: deliveryAvailable() });
@@ -250,7 +251,17 @@ function createCustomerAppController({
     actionFocus = null;
     focusSequence += 1;
     actionDialog.classList.remove('is-open');
-    actionDialog.hidden = true;
+    // The sheet slides away (CSS, ~200ms) before it is removed from layout; it is
+    // already inert and hidden from assistive technology at this point.
+    window.clearTimeout(closingTimer);
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) actionDialog.hidden = true;
+    else {
+      actionDialog.classList.add('is-closing');
+      closingTimer = window.setTimeout(() => {
+        actionDialog.classList.remove('is-closing');
+        if (!action) actionDialog.hidden = true;
+      }, 200);
+    }
     actionDialog.inert = true;
     actionDialog.setAttribute('aria-hidden', 'true');
     actionDialog.removeAttribute('data-account-action');
@@ -288,13 +299,14 @@ function createCustomerAppController({
     if (description) description.textContent = configuration.description;
     if (icon) icon.className = `fa-solid ${configuration.icon}`;
     actionDialog.dataset.accountAction = requested;
+    window.clearTimeout(closingTimer);
+    actionDialog.classList.remove('is-closing');
     actionDialog.hidden = false;
     actionDialog.inert = false;
     actionDialog.setAttribute('aria-hidden', 'false');
     actionDialog.classList.add('is-open');
     onActionOpen(requested);
     rememberForms(actionDialog);
-    animateView(actionDialog);
     const sequence = ++focusSequence;
     const focusTarget = () => {
       if (sequence !== focusSequence || actionDialog.hidden || action !== requested) return;

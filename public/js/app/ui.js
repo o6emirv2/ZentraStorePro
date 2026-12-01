@@ -219,7 +219,7 @@ export function modal({
       history.back();
     };
     if (!storeSheet || window.matchMedia("(prefers-reduced-motion: reduce)").matches) finish();
-    else { dlg.classList.add("sheet-closing"); window.setTimeout(finish,145); }
+    else { dlg.classList.add("sheet-closing"); window.setTimeout(finish,180); }
   }
   dlg
     .querySelectorAll("[data-close]")

@@ -63,3 +63,31 @@
 @media(prefers-reduced-motion:reduce) { .hub-spinner { animation:none; border-top-color:#93c5fd; } }
 
 @media(max-width:640px){.hub-toolbar>.screen-button{flex:1 1 calc(50% - 10px);min-width:130px;word-break:normal}}
+
+/* V118: hub sheets and app dialogs share one form and action system. */
+/* Fields built with ui.js field(): the leading icon sits inside the input. */
+.account-hub .input-shell, .app-dialog .input-shell { position:relative; display:flex; align-items:center; min-width:0; }
+.account-hub .input-shell > .icon, .app-dialog .input-shell > .icon { position:absolute; left:14px; top:50%; width:18px; height:18px; margin-top:-9px; color:#8fa8c8; pointer-events:none; }
+.account-hub .input-shell > input, .app-dialog .input-shell > input { padding-left:44px; }
+.account-hub .input-shell > .password-toggle, .app-dialog .input-shell > .password-toggle { position:absolute; right:3px; top:50%; width:40px; height:40px; min-width:0; min-height:0; margin-top:-20px; padding:0; display:grid; place-items:center; border:0; border-radius:9px; background:transparent; color:#b8c6dc; }
+.account-hub .input-shell:has(> .password-toggle) > input, .app-dialog .input-shell:has(> .password-toggle) > input { padding-right:48px; }
+/* One primary colour across the store. */
+.account-hub .screen-button--primary, .account-hub .button.primary, .app-dialog .button.primary { border-color:#8090ED; background:#4356C4; color:#fff; }
+.account-hub .screen-button--primary:hover:not(:disabled), .app-dialog .button.primary:hover:not(:disabled) { background:#4A5FD0; }
+/* Forms: stacked fields with a full-width primary action. */
+.account-hub .hub-card form, #hubPreferences { display:grid; gap:12px; }
+.account-hub .hub-card form > .field { margin:0; }
+.account-hub form > button[type=submit], .account-hub .hub-card > .screen-button, .account-hub__content > .screen-button { width:100%; }
+/* Toolbars: equal-width actions; a filter takes its own row. */
+.account-hub .hub-toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:stretch; }
+.account-hub .hub-toolbar > label { flex:1 1 100%; margin:0; }
+.account-hub .hub-toolbar > .screen-button { flex:1 1 150px; min-width:0; text-align:center; line-height:1.25; }
+.account-hub .hub-toolbar > .hub-note { flex:1 1 150px; display:flex; align-items:center; justify-content:center; min-height:44px; border:1px dashed var(--hub-line); border-radius:11px; }
+.hub-notification { display:grid; gap:12px; }
+.hub-notification h3 { margin:6px 0; font-size:16px; }
+.hub-notification p { margin:0; }
+.hub-notification .hub-toolbar { margin:0; }
+/* Preference matrix: readable rows and comfortable checkboxes. */
+.account-hub thead th { color:var(--hub-muted); font-size:12px; font-weight:600; }
+.account-hub tbody th[scope=row] { font-weight:600; color:#dbe8fa; }
+.account-hub input[type=checkbox] { width:24px; height:24px; cursor:pointer; }

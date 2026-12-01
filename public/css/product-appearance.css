@@ -194,21 +194,33 @@
     linear-gradient(115deg, #a68d5621, transparent 42%),
     linear-gradient(158deg, #202937, #131820 75%);
 }
-@property --zentra-edge-angle { syntax:"<angle>"; inherits:false; initial-value:0deg }
+/* Featured edge: a static 2px ring mask over a conic gradient that only rotates.
+   The rotation is a transform, so it runs on the compositor without repainting
+   the card on every frame; it stops off-screen, in background tabs, with reduced
+   motion and on low-power devices (see storefront.js). */
+.product-card__edge { display:none }
 @supports (mask-composite: exclude) {
-  .product-card.product-card--featured::after {
-    content:""; position:absolute; inset:0; z-index:2; padding:2px; border-radius:inherit; pointer-events:none;
-    background:conic-gradient(from var(--zentra-edge-angle),#ad8036 0turn,#edc77f .32turn,#fff2ba .39turn,#d4a94e .47turn,#987035 .78turn,#ad8036 1turn);
+  .product-card.product-card--featured > .product-card__edge {
+    display:block; position:absolute; inset:0; z-index:2; padding:2px; border-radius:inherit; pointer-events:none;
+    overflow:hidden; container-type:size; contain:strict;
     mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); mask-composite:exclude;
   }
+  .product-card__edge > span {
+    position:absolute; top:50%; left:50%; width:300%; width:calc(hypot(100cqw, 100cqh) + 8px); aspect-ratio:1;
+    background:conic-gradient(#ad8036 0turn,#edc77f .32turn,#fff2ba .39turn,#d4a94e .47turn,#987035 .78turn,#ad8036 1turn);
+    transform:translate(-50%,-50%);
+  }
   @media (prefers-reduced-motion:no-preference) {
-    .product-card.product-card--featured[data-premium-animation="on"]::after {animation:zentra-edge-orbit 5s linear infinite}
+    .product-card.product-card--featured[data-premium-animation="on"] > .product-card__edge > span {
+      will-change:transform; animation:zentra-edge-spin 5s linear infinite;
+    }
   }
 }
-@keyframes zentra-edge-orbit {to {--zentra-edge-angle:360deg}}
+@keyframes zentra-edge-spin { to { transform:translate(-50%,-50%) rotate(1turn) } }
+html[data-low-power="true"] .product-card__edge > span { animation:none !important; will-change:auto }
 .product-card[data-card-style="enhanced"]{box-shadow:0 8px 26px #06132655;transition:transform .2s ease,border-color .2s ease}.product-card[data-card-style="enhanced"]:hover{transform:translateY(-3px);border-color:#60a5fa}
 .product-card[data-premium-animation="off"],.product-card[data-premium-animation="off"] *,.product-card[data-premium-animation="off"]::before,.product-card[data-premium-animation="off"]::after,.product-card[data-premium-animation="off"] *::before,.product-card[data-premium-animation="off"] *::after{animation:none!important;transition:none!important}
-.product-card[data-card-visible="false"] *::after,.product-card[data-card-visible="false"]::after,html[data-effects-paused="true"] .product-card *::after,html[data-effects-paused="true"] .product-card::after{animation-play-state:paused!important}
+.product-card[data-card-visible="false"] *::after,.product-card[data-card-visible="false"]::after,.product-card[data-card-visible="false"] .product-card__edge>span,html[data-effects-paused="true"] .product-card *::after,html[data-effects-paused="true"] .product-card::after,html[data-effects-paused="true"] .product-card__edge>span{animation-play-state:paused!important}
 
 @media(prefers-reduced-motion:reduce){.product-card[data-card-style="enhanced"]{transition:none}.product-card[data-card-style="enhanced"]:hover{transform:none}}
 

@@ -243,9 +243,7 @@ async function assign(kind, targetId, input, actor) {
       kind === "ticket" ? "storeSupportTickets" : "storeOrderExperience",
     )
     .doc(C.id(targetId));
-  const identity = await require("../config/firebaseAdmin")
-    .initFirebaseAdmin()
-    .auth.getUser(assigneeUid);
+  const identity = await C.authUser(assigneeUid, "COMMERCE_ASSIGNEE_INVALID", 403);
   if (identity.disabled || !identity.emailVerified)
     C.fail("COMMERCE_ASSIGNEE_INVALID", 403);
   return database.runTransaction(async (tx) => {

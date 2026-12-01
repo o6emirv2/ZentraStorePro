@@ -428,7 +428,7 @@ function productCard(product) {
       : channel.deliveryLabel;
   const routeIcon = channel.automaticReady ? 'fa-bolt' : channel.telegramOpen ? 'fa-paper-plane' : 'fa-circle-xmark';
   return `<article class="product-card product-card--${platformClass} product-card--stock-${stock.state}${featured ? ' product-card--featured' : ''}" data-card-style="${product.cardStyle}" data-premium-animation="${product.premiumAnimation===false ? 'off' : 'on'}" data-store-product="${escapeHtml(product.id)}" style="--product-accent:${escapeHtml(product.accent)}">
-    ${featured ? `<span class="featured-ribbon">${escapeHtml(product.featuredBadgeText || 'ÖNE ÇIKAN ÜRÜN')}</span>` : ''}
+    ${featured ? `<span class="product-card__edge" aria-hidden="true"><span></span></span><span class="featured-ribbon">${escapeHtml(product.featuredBadgeText || 'ÖNE ÇIKAN ÜRÜN')}</span>` : ''}
     <div class="product-card__media">
       ${productImage(product)}
       <button class="product-card__favorite${favorite ? ' is-active' : ''}" type="button" data-store-favorite="${escapeHtml(product.id)}" aria-pressed="${String(favorite)}" aria-label="${escapeHtml(product.name)} ürününü ${favorite ? 'favorilerden çıkar' : 'favorilere ekle'}">${iconMarkup('fa-heart', favorite ? 'fa-solid' : 'fa-regular')}</button>
@@ -3083,3 +3083,13 @@ function syncCardVisibility() {
 }
 document.addEventListener('visibilitychange', syncCardVisibility);
 syncCardVisibility();
+
+// Weak devices and data-saver mode keep decorative motion static.
+function syncLowPowerMode() {
+  const nav = window.navigator || {};
+  const cores = Number(nav.hardwareConcurrency) || 0, memory = Number(nav.deviceMemory) || 0;
+  const low = nav.connection?.saveData === true || (cores > 0 && cores <= 2) || (memory > 0 && memory <= 2);
+  document.documentElement.dataset.lowPower = String(low);
+}
+syncLowPowerMode();
+window.navigator?.connection?.addEventListener?.('change', syncLowPowerMode);

@@ -2,7 +2,6 @@
 const crypto = require("node:crypto");
 const C = require("../commerce/common");
 const K = require("./config");
-const { initFirebaseAdmin } = require("../config/firebaseAdmin");
 const { field, audit } = require("../core/memberControl");
 const { stateLabel } = require("../../public/js/store/account-states.mjs");
 const { storeEntryUrl } = require("../../public/js/app/routes.mjs");
@@ -94,8 +93,7 @@ const list = () =>
 const verifiedAddress = (u) =>
   u?.emailVerified === true && K.validEmail(u.email);
 async function identity(uid) {
-  const { auth } = initFirebaseAdmin();
-  const u = await auth.getUser(C.uid(uid));
+  const u = await C.authUser(C.uid(uid));
   if (!verifiedAddress(u)) C.fail("MEMBER_NOTICE_ADDRESS_UNVERIFIED", 409);
   return u;
 }

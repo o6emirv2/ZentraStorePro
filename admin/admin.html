@@ -87,7 +87,7 @@
       </section>
 
       <section class="admin-panel" data-admin-panel="users" hidden inert>
-        <header class="panel-title"><div><h1>Kullanıcı yönetimi</h1></div></header>
+        <header class="panel-title"><div><span>HESAP YÖNETİMİ</span><h1>Kullanıcı yönetimi</h1><p>Hesapları kullanıcı adı, e-posta veya UID ile bulun; durum ve erişim işlemleri denetim kaydıyla uygulanır.</p></div></header>
         <div id="memberCenter"></div>
       </section>
 
@@ -205,8 +205,8 @@
         </div>
       </section>
 
-      <section class="admin-panel" data-admin-panel="templates" hidden inert><header class="panel-title"><div><h1>Bildirim şablonları</h1><p>E-posta ve hesap bildirimlerinin içeriklerini düzenleyin.</p></div></header><div id="templateEditor"></div></section>
-      <section class="admin-panel advanced-tools" data-admin-panel="tools" hidden inert><header class="panel-title"><div><h1>Gelişmiş araçlar</h1></div></header><div class="tool-groups" id="advancedToolsMenu"></div><div data-tool-result></div></section>
+      <section class="admin-panel" data-admin-panel="templates" hidden inert><header class="panel-title"><div><span>İLETİŞİM İÇERİKLERİ</span><h1>Bildirim şablonları</h1><p>E-posta ve hesap bildirimlerinin içeriklerini düzenleyin.</p></div></header><div id="templateEditor"></div></section>
+      <section class="admin-panel advanced-tools" data-admin-panel="tools" hidden inert><header class="panel-title"><div><span>BAKIM VE DENETİM</span><h1>Gelişmiş araçlar</h1><p>Kullanıcı, veritabanı, güvenlik, yedekleme ve entegrasyon kontrollerini yetkinize göre çalıştırın.</p></div></header><div class="tool-groups" id="advancedToolsMenu"></div><div data-tool-result></div></section>
       <section class="admin-panel" data-admin-panel="staff" hidden inert>
         <header class="panel-title"><div><span>ERİŞİM YÖNETİMİ</span><h1>Rol ve yetkilendirme</h1><p>Tam yetkili yönetici tüm yönetim bölümlerini ve yetkilendirmeyi kullanır. Korunan mağaza sahibi ve kendi rolünüz bu formdan değiştirilemez.</p></div><button class="primary-action" type="button" data-refresh="staff"><i class="fa-solid fa-rotate"></i> Listeyi Yenile</button></header>
         <div class="panel-live-status" id="staffMetrics" aria-live="polite"></div><div class="dashboard-columns"><form class="admin-card admin-form" id="staffForm"><header><div><small>PERSONEL KAYDI</small><h2>Rol tanımla</h2></div><i class="fa-solid fa-user-lock"></i></header><label><span>Hesap UID’si</span><input id="staffUid" maxlength="160" required /></label><label><span>Hesap e-postası</span><input id="staffEmail" type="email" maxlength="254" required /></label><label><span>Rol</span><select id="staffRole"><option value="admin">Tam yetkili yönetici (tüm izinler)</option><option value="finance">Finans</option><option value="inventory">Stok</option><option value="orders">Sipariş</option><option value="support">Destek</option><option value="viewer" selected>Sadece görüntüleme</option></select></label><label class="toggle-row"><input id="staffActive" type="checkbox" checked /><span><strong>Yetki aktif</strong><small>Rol veya aktiflik değişince mevcut yönetim oturumları geçersiz kalır. Yeniden altı adımlı giriş gerekir.</small></span></label><button class="primary-action" type="submit">Parolayla Kaydet</button></form><article class="admin-card"><header><div><small>AKTİF POLİTİKALAR</small><h2>Yetkili hesaplar</h2></div><i class="fa-solid fa-users-gear"></i></header><div id="staffList" class="compact-list"></div></article></div>

@@ -135,8 +135,7 @@ async function prepare(uid, input) {
       )
     )
       C.fail("COMMERCE_GIFT_NOT_ELIGIBLE", 409);
-    const { auth } = require("../config/firebaseAdmin").initFirebaseAdmin(),
-      recipient = await auth.getUser(giftRecipientUid);
+    const recipient = await C.authUser(giftRecipientUid, "COMMERCE_RECIPIENT_NOT_FOUND", 404);
     if (recipient.disabled || !recipient.emailVerified)
       C.fail("COMMERCE_RECIPIENT_NOT_FOUND", 404);
     await C.activeUser(giftRecipientUid);

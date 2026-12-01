@@ -92,18 +92,23 @@ async function main() {
     await guest.emulateMedia({ reducedMotion: "no-preference" });
     await guest.waitForFunction(() => document.querySelector('[data-store-product="esign-gbox"]')?.dataset.cardVisible === "true");
     const frame = await featured.evaluate(card => {
-      const edge = getComputedStyle(card, "::after");
+      const edge = getComputedStyle(card.querySelector(".product-card__edge > span"));
       const media = card.querySelector(".product-card__media").getBoundingClientRect();
       const image = card.querySelector("img[data-product-image]").getBoundingClientRect();
       return { name: edge.animationName, play: edge.animationPlayState, loop: edge.animationIterationCount,
         padding: getComputedStyle(card).paddingTop, fills: Math.abs(media.width-image.width) <= 2 && Math.abs(media.height-image.height) <= 2 };
     });
-    assert.deepEqual(frame, { name: "zentra-edge-orbit", play: "running", loop: "infinite", padding: "0px", fills: true });
+    assert.deepEqual(frame, { name: "zentra-edge-spin", play: "running", loop: "infinite", padding: "0px", fills: true });
+    // The ring rotates with a transform only, so it never repaints the card on every frame.
+    assert.deepEqual(await featured.evaluate(card => card.querySelector(".product-card__edge > span").getAnimations().map(a => Object.keys(a.effect.getKeyframes()[0]).filter(k => !["offset", "easing", "composite", "computedOffset"].includes(k)))), [["transform"]]);
+    await guest.evaluate(() => { document.documentElement.dataset.lowPower = "true"; });
+    assert.equal(await featured.evaluate(card => getComputedStyle(card.querySelector(".product-card__edge > span")).animationName), "none");
+    await guest.evaluate(() => { document.documentElement.dataset.lowPower = "false"; });
     await guest.evaluate(() => scrollTo({top: 0, behavior: "instant"}));
-    await guest.waitForFunction(() => getComputedStyle(document.querySelector('[data-store-product="esign-gbox"]'), "::after").animationPlayState === "paused");
+    await guest.waitForFunction(() => getComputedStyle(document.querySelector('[data-store-product="esign-gbox"] .product-card__edge > span')).animationPlayState === "paused");
     await guest.emulateMedia({ reducedMotion: "reduce" });
-    assert.equal(await featured.evaluate(node => getComputedStyle(node, "::after").animationName), "none");
-    record("featured-frame-runs-in-view-pauses-offscreen-and-respects-reduced-motion");
+    assert.equal(await featured.evaluate(card => getComputedStyle(card.querySelector(".product-card__edge > span")).animationName), "none");
+    record("featured-frame-runs-in-view-pauses-offscreen-and-respects-reduced-motion-and-low-power");
     await guest.locator('[data-store-buy="ios-ultima-oxide"]').first().click();
     const root = '[data-product-gallery="ios-ultima-oxide"]';
     for (const [index, image] of [ultima, ...gallery].entries()) {

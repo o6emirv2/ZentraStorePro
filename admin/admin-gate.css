@@ -689,9 +689,12 @@ button {
     grid-column:1/-1
   }
 }
-@media(max-width:420px) {
+/* Phones render at 0.85 scale (≈460–520 CSS px wide): keep the full brand name and
+   show the authenticator chip as its icon only. */
+@media(max-width:520px) {
   .gate-chip {
     width:34px;
+    flex:none;
     padding:0;
     justify-content:center;
     font-size:0
@@ -699,6 +702,8 @@ button {
   .gate-chip i {
     font-size:0.875rem
   }
+}
+@media(max-width:420px) {
   .gate-viewport {
     min-height:405px
   }

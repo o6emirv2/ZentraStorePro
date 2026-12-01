@@ -1448,8 +1448,7 @@ img {
 }
 @keyframes live-pulse {
   50% {
-    opacity:.52;
-    box-shadow:0 0 0 7px rgba(77,222,157,0),0 0 9px rgba(77,222,157,.32)
+    opacity:.52
   }
 }
 @keyframes shimmer {

@@ -16,9 +16,11 @@ body[data-zentra-page="store"] dialog.store-sheet {
   border-radius: 24px 24px 0 0;
   box-shadow: 0 -12px 60px #02071466;
 }
-dialog.store-sheet[open] { display: flex; flex-direction: column; animation: zentra-sheet-enter 215ms cubic-bezier(.2,.75,.25,1) both; }
-dialog.store-sheet[open].sheet-closing { animation: zentra-sheet-exit 145ms ease-in both; }
+dialog.store-sheet[open] { display: flex; flex-direction: column; animation: zentra-sheet-enter 320ms cubic-bezier(.32,.72,0,1) both; }
+dialog.store-sheet[open].sheet-closing { animation: zentra-sheet-exit 180ms cubic-bezier(.4,0,1,1) both; }
 dialog.store-sheet::backdrop { background: #030815a8; }
+dialog.store-sheet[open]::backdrop { animation: zentra-backdrop-in 260ms ease-out both; }
+dialog.store-sheet[open].sheet-closing::backdrop { animation: zentra-backdrop-out 180ms ease-in both; }
 dialog.store-sheet::before { content: ''; width: 38px; height: 4px; flex: none; margin: 8px auto 0; border-radius: 8px; background: #6b7e99; }
 .store-sheet .account-hub__header, .store-sheet .dialog-form > header { display: flex; flex: none; flex-wrap: nowrap; align-items: center; gap: 12px; padding: 12px 20px 15px; background: transparent; }
 .store-sheet .account-hub__header h2, .store-sheet .dialog-form > header > div { flex: 1; min-width: 0; }
@@ -45,6 +47,8 @@ dialog.store-sheet::before { content: ''; width: 38px; height: 4px; flex: none; 
 .coupon-actions button { min-height: 44px; }
 @keyframes zentra-sheet-enter { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @keyframes zentra-sheet-exit { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@keyframes zentra-backdrop-in { from { opacity: 0; } }
+@keyframes zentra-backdrop-out { to { opacity: 0; } }
 @media (max-width: 899px) {
   body[data-authenticated=true] .store-header .topbar__inner { grid-template-columns: minmax(0,1fr) 44px auto 44px; }
   .store-header #notificationBell { grid-column: 2; grid-row: 1; }
@@ -72,8 +76,8 @@ dialog.store-sheet::before { content: ''; width: 38px; height: 4px; flex: none; 
 @media(min-width:900px){
   body[data-zentra-page="store"] dialog.store-sheet {inset:0;margin:auto;width:min(560px,calc(100% - 48px));max-height:min(84dvh,var(--visual-viewport-height,84dvh));border:1px solid #344766;border-radius:18px}
   dialog.store-sheet::before {display:none}
-  dialog.store-sheet[open] {animation:zentra-dialog-enter .16s ease-out both}
-  dialog.store-sheet[open].sheet-closing {animation:zentra-dialog-enter .14s ease-in reverse both}
+  dialog.store-sheet[open] {animation:zentra-dialog-enter 220ms cubic-bezier(.2,.8,.2,1) both}
+  dialog.store-sheet[open].sheet-closing {animation:zentra-dialog-enter 160ms cubic-bezier(.4,0,1,1) reverse both}
 }
-@keyframes zentra-dialog-enter {from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){body[data-zentra-page="store"] dialog.store-sheet[open]{animation:none}}
+@keyframes zentra-dialog-enter {from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){body[data-zentra-page="store"] dialog.store-sheet[open],dialog.store-sheet[open]::backdrop{animation:none}}

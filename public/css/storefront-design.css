@@ -102,3 +102,7 @@
 .showcase-slider__controls button {width:44px;height:44px;border:0;background:transparent;color:#cad8ed;cursor:pointer;border-radius:50%}
 .showcase-slider button:focus-visible,.showcase-slider__viewport:focus-visible {outline:2px solid #90b6ff;outline-offset:-3px}
 @media (prefers-reduced-motion: reduce) { .showcase-slide {transition:none} }
+
+/* A lone card on the last row spans the row instead of leaving a gap (link count is admin-defined). */
+@media(min-width:900px){.showcase-socials>.showcase-social:last-child:nth-child(3n+1){grid-column:1/-1}}
+@media(max-width:899px){.showcase-socials>.showcase-social:last-child:nth-child(odd){grid-column:1/-1}}
