@@ -201,6 +201,30 @@ export function deviceMarker() {
     return /^[a-f0-9]{32}\.[a-f0-9]{64}$/.test(marker || "") ? {deviceMarker:marker} : {};
   } catch { return {}; }
 }
+// The server mints a cookie session only within five minutes of a password sign-in
+// (Firebase auth_time). An older sign-in keeps working with per-request ID tokens,
+// so the exchange is skipped instead of being rejected on every visit.
+const COOKIE_SESSION_WINDOW_SECONDS = 270;
+async function recentSignIn(user) {
+  try {
+    if (typeof user?.getIdTokenResult !== "function") return true;
+    const age = async (refresh) => {
+      const claims = (await user.getIdTokenResult(refresh))?.claims || {};
+      const authTime = Number(claims.auth_time || 0), issuedAt = Number(claims.iat || 0);
+      // "server" uses only token times (server clock); "device" uses this device's clock.
+      return authTime && issuedAt ? { server: issuedAt - authTime, device: Math.floor(Date.now() / 1000) - authTime } : null;
+    };
+    let value = await age(false);
+    if (!value) return true;
+    if (value.server >= COOKIE_SESSION_WINDOW_SECONDS) return false;
+    if (value.device >= 0 && value.device < COOKIE_SESSION_WINDOW_SECONDS) return true;
+    // The device clock disagrees with the cached token: a fresh token dates the sign-in by server time.
+    value = await age(true);
+    return !value || value.server < COOKIE_SESSION_WINDOW_SECONDS;
+  } catch {
+    return true;
+  }
+}
 async function syncServerSession(user, remember = rememberPreference()) {
   requireUnchangedUser(user);
   const idToken = await user.getIdToken(true);
@@ -239,7 +263,7 @@ async function finishIdentity(
         timeoutMs: 4500,
       }).catch(() => null);
     requireUnchangedUser(user);
-    if (!session?.authenticated || uid(session.user) !== uid(user))
+    if ((!session?.authenticated || uid(session.user) !== uid(user)) && (await recentSignIn(user)))
       await syncServerSession(user, remember);
   } catch (error) {
     requireUnchangedUser(user);

@@ -46,6 +46,7 @@ const {
   revokeInventory,
   migrateSharedInventoryPool,
   rotateInventoryEncryption,
+  vaultKeyCoverage,
   readDeliverySecrets,
   subscribeRestock,
 } = require("../core/storeInventoryService");
@@ -1027,6 +1028,15 @@ router.get(
   }),
 );
 
+router.get(
+  "/admin/store/inventory/key-coverage",
+  ...adminChain,
+  requireStorePermission("store.inventory.read"),
+  asyncRoute(async (_req, res) => {
+    noStore(res);
+    res.json({ ok: true, coverage: await vaultKeyCoverage() });
+  }),
+);
 router.get(
   "/admin/store/inventory-readiness",
   ...adminChain,

@@ -49,3 +49,17 @@ test('an actually revoked cookie still clears and cannot authenticate', async ()
     assert.equal(result.status, 200); assert.equal(result.body.authenticated, false); assert.match(result.headers.get('set-cookie'), /Max-Age=0/);
   } finally { fixture.auth.verifySessionCookie = saved; }
 });
+test('an old sign-in cannot mint a cookie, keeps the same account cookie and clears a foreign one', async () => {
+  const old = Math.floor(Date.now() / 1000) - 3 * 86400;
+  const rejected = await fixture.request('/api/auth/session', { cookie, method: 'POST', body: { idToken: fixture.idToken('member', old) } });
+  assert.equal(rejected.status, 401);
+  assert.equal(rejected.body.error, 'AUTH_RECENT_LOGIN_REQUIRED');
+  assert.equal(rejected.headers.get('set-cookie'), null);
+  assert.equal((await fixture.request('/api/auth/session', { cookie })).body.authenticated, true);
+  const foreign = await fixture.request('/api/auth/session', { cookie, method: 'POST', body: { idToken: fixture.idToken('owneruid', old) } });
+  assert.equal(foreign.status, 401);
+  assert.equal(foreign.body.error, 'AUTH_RECENT_LOGIN_REQUIRED');
+  assert.match(foreign.headers.get('set-cookie') || '', /Max-Age=0/);
+  const fresh = await fixture.request('/api/auth/session', { method: 'POST', body: { idToken: fixture.idToken('member') } });
+  assert.equal(fresh.status, 200);
+});

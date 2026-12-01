@@ -28,10 +28,14 @@ function errorDetails(error) {
   };
 }
 
+// Server faults are errors on stderr. Expected client outcomes (a signed-out visitor,
+// a rejected form, a missing record) are warnings on stdout, so the error view of the
+// hosting log only shows what needs attention.
 function logError(error, context = {}) {
+  const level = context.level === "warn" ? "warn" : "error";
   const row = {
     timestamp: new Date().toISOString(),
-    level: "error",
+    level,
     service: "zentra-store",
     code: safeCode(context.code || error?.code),
     ...errorDetails(error),
@@ -70,7 +74,7 @@ function logError(error, context = {}) {
     ];
     if (fields.length) row.fields = fields;
   }
-  process.stderr.write(`${JSON.stringify(row)}\n`);
+  (level === "error" ? process.stderr : process.stdout).write(`${JSON.stringify(row)}\n`);
 }
 
 function requestErrorObserver(req, res, next) {
@@ -93,6 +97,7 @@ function requestErrorObserver(req, res, next) {
     finished = true;
     if (res.statusCode < 400 && !res.locals.errorCode) return;
     logError(res.locals.requestError, {
+      level: res.statusCode >= 500 ? "error" : "warn",
       event: "http.error",
       code: res.locals.errorCode || `HTTP_${res.statusCode}`,
       method: req.method,
@@ -107,6 +112,7 @@ function requestErrorObserver(req, res, next) {
   res.once("close", () => {
     if (!finished && !res.writableFinished)
       logError(null, {
+        level: "warn",
         event: "http.aborted",
         code: "RESPONSE_ABORTED",
         method: req.method,

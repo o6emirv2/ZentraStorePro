@@ -539,9 +539,42 @@ function normalizeImportKeys(values = [], type = "license") {
   return keys.map((value, index) => ({
     value,
     fingerprint: fingerprints[index],
+    candidates: keyVault.fingerprintCandidates(value),
     inventoryType: safeType,
     masked: maskInventorySecret(value, safeType),
   }));
+}
+
+// The normalized value a stock record was fingerprinted from (decrypts the record).
+function stockFingerprintValue(data, recordId, sku, fallbackType) {
+  const type = inventoryType(data.inventoryType || fallbackType);
+  const decoded = decodeInventorySecret(
+    { ...data, inventoryType: type },
+    { recordType: "inventory", recordId, sku },
+  );
+  return type === "account" ? encodeInventorySecret(decoded.account, type) : decoded.key;
+}
+
+// Registry documents for every fingerprint a key may already be registered under
+// (current and retained previous fingerprint secrets), read in one call. Returns the
+// first existing automatic-stock and manual-delivery record per entry.
+async function readFingerprintRegistry(db, entries, read) {
+  const groups = entries.map((entry) => ({
+    inventory: entry.candidates.map((value) => db.collection("storeInventoryFingerprints").doc(value)),
+    manual: entry.candidates.map((value) => db.collection("storeManualDeliveryFingerprints").doc(value)),
+  }));
+  const snapshots = await read(groups.flatMap((group) => [...group.inventory, ...group.manual]));
+  let offset = 0;
+  return groups.map((group) => {
+    const inventory = snapshots.slice(offset, offset + group.inventory.length);
+    offset += group.inventory.length;
+    const manual = snapshots.slice(offset, offset + group.manual.length);
+    offset += group.manual.length;
+    return {
+      inventory: inventory.find((snapshot) => snapshot?.exists) || null,
+      manual: manual.find((snapshot) => snapshot?.exists) || null,
+    };
+  });
 }
 
 async function inspectInventoryImport({
@@ -557,24 +590,13 @@ async function inspectInventoryImport({
   const type = inventoryType(product.inventoryType);
   const input = normalizeImportKeys(keys, type);
   const { db } = firebaseStore();
-  const inventoryRefs = input.map((entry) =>
-    db.collection("storeInventoryFingerprints").doc(entry.fingerprint),
+  const registry = await readFingerprintRegistry(db, input, (refs) =>
+    typeof db.getAll === "function" ? db.getAll(...refs) : Promise.all(refs.map((ref) => ref.get())),
   );
-  const manualRefs = input.map((entry) =>
-    db.collection("storeManualDeliveryFingerprints").doc(entry.fingerprint),
-  );
-  const snapshots =
-    typeof db.getAll === "function"
-      ? await db.getAll(...inventoryRefs, ...manualRefs)
-      : await Promise.all(
-          [...inventoryRefs, ...manualRefs].map((ref) => ref.get()),
-        );
-  const inventorySnapshots = snapshots.slice(0, input.length);
-  const manualSnapshots = snapshots.slice(input.length);
   const duplicates = [];
   input.forEach((entry, index) => {
-    const automatic = inventorySnapshots[index];
-    const manual = manualSnapshots[index];
+    const automatic = registry[index].inventory;
+    const manual = registry[index].manual;
     if (manual?.exists) {
       const row = manual.data() || {};
       duplicates.push({
@@ -690,9 +712,6 @@ async function importInventory({
       registryRef: db
         .collection("storeInventoryFingerprints")
         .doc(entry.fingerprint),
-      manualRegistryRef: db
-        .collection("storeManualDeliveryFingerprints")
-        .doc(entry.fingerprint),
       encrypted: keyVault.encryptSecret(entry.value, {
         recordType: "inventory",
         recordId: itemRef.id,
@@ -713,20 +732,10 @@ async function importInventory({
 
   await db.runTransaction(async (tx) => {
     await require("./productDeletion").assertLive(tx, db, product.id);
-    const fingerprintRefs = prepared.flatMap((entry) => [
-      entry.registryRef,
-      entry.manualRegistryRef,
-    ]);
-    const snapshots =
+    const [receiptSnapshot, summarySnapshot] =
       typeof tx.getAll === "function"
-        ? await tx.getAll(receiptRef, summaryRef, ...fingerprintRefs)
-        : await Promise.all(
-            [receiptRef, summaryRef, ...fingerprintRefs].map((ref) =>
-              tx.get(ref),
-            ),
-          );
-    const [receiptSnapshot, summarySnapshot, ...fingerprintSnapshots] =
-      snapshots;
+        ? await tx.getAll(receiptRef, summaryRef)
+        : await Promise.all([receiptRef, summaryRef].map((ref) => tx.get(ref)));
     if (receiptSnapshot.exists) {
       const receipt = receiptSnapshot.data() || {};
       if (receipt.requestHash !== requestHash || receipt.sku !== sku)
@@ -748,18 +757,12 @@ async function importInventory({
       return;
     }
 
-    const registrySnapshots = [];
-    const manualSnapshots = [];
-    for (let index = 0; index < prepared.length; index += 1) {
-      registrySnapshots.push(fingerprintSnapshots[index * 2]);
-      manualSnapshots.push(fingerprintSnapshots[index * 2 + 1]);
-    }
-    if (manualSnapshots.some((snapshot) => snapshot?.exists))
+    const registry = await readFingerprintRegistry(db, prepared, (refs) =>
+      typeof tx.getAll === "function" ? tx.getAll(...refs) : Promise.all(refs.map((ref) => tx.get(ref))),
+    );
+    if (registry.some((entry) => entry.manual))
       throw serviceError("STORE_INVENTORY_DUPLICATE_MANUAL_DELIVERY", 409);
-    const duplicateIndexes = registrySnapshots
-      .map((snapshot, index) => (snapshot?.exists ? index : -1))
-      .filter((index) => index >= 0);
-    if (duplicateIndexes.length)
+    if (registry.some((entry) => entry.inventory))
       throw serviceError("STORE_INVENTORY_DUPLICATE_KEY", 409);
 
     const targetState = summarySnapshot.exists
@@ -1095,22 +1098,13 @@ async function allocateInventoryInTransaction({
         inventoryType(allocation.item.inventoryType)
     )
       throw serviceError("STORE_STOCK_CONFLICT", 409);
-    const type = inventoryType(
-      data.inventoryType || allocation.item.inventoryType,
+    const encoded = stockFingerprintValue(
+      data,
+      allocation.doc.id,
+      allocation.sourceSku,
+      allocation.item.inventoryType,
     );
-    const decoded = decodeInventorySecret(
-      { ...data, inventoryType: type },
-      {
-        recordType: "inventory",
-        recordId: allocation.doc.id,
-        sku: allocation.sourceSku,
-      },
-    );
-    const encoded =
-      type === "account"
-        ? encodeInventorySecret(decoded.account, type)
-        : decoded.key;
-    if (keyVault.fingerprintSecret(encoded) !== data.fingerprint)
+    if (!keyVault.fingerprintMatches(encoded, data.fingerprint))
       throw serviceError("STORE_STOCK_CONFLICT", 409);
   }
   for (const [sourceSku, quantity] of summaryDeltas) {
@@ -1321,20 +1315,16 @@ async function attachManualDeliveryInTransaction({
       manualFingerprintRef: db
         .collection("storeManualDeliveryFingerprints")
         .doc(fingerprint),
-      inventoryFingerprintRef: db
-        .collection("storeInventoryFingerprints")
-        .doc(fingerprint),
     };
   });
 
-  for (const entry of prepared) {
-    const [manualFingerprint, inventoryFingerprint] = await Promise.all([
-      tx.get(entry.manualFingerprintRef),
-      tx.get(entry.inventoryFingerprintRef),
-    ]);
-    if (manualFingerprint.exists || inventoryFingerprint.exists)
-      throw serviceError("STORE_INVENTORY_DUPLICATE_KEY", 409);
-  }
+  const registry = await readFingerprintRegistry(
+    db,
+    prepared.map((entry) => ({ candidates: keyVault.fingerprintCandidates(entry.encoded) })),
+    (refs) => Promise.all(refs.map((ref) => tx.get(ref))),
+  );
+  if (registry.some((entry) => entry.manual || entry.inventory))
+    throw serviceError("STORE_INVENTORY_DUPLICATE_KEY", 409);
 
   for (const entry of prepared) {
     tx.create(entry.deliveryRef, {
@@ -2133,6 +2123,106 @@ async function migrateSharedInventoryPool({
   };
 }
 
+// Lists, per encryption key id, how many delivered and stocked secrets depend on
+// it and whether the server holds that key. A delivery or stock item whose key is
+// missing cannot be opened until the old key is added to
+// STORE_KEY_DECRYPTION_KEYS_JSON. Only ids and counts are returned, never secrets.
+async function vaultKeyCoverage({ maxOrders = 2000, maxItems = 10000, maxFingerprintChecks = 2000 } = {}) {
+  if (!keyVault.configured()) throw serviceError("STORE_KEY_VAULT_UNAVAILABLE", 503);
+  const { db } = firebaseStore();
+  const available = new Set(keyVault.keyIds());
+  const rows = new Map();
+  const bucket = (payload) => {
+    const keyId = keyVault.payloadKeyId(payload);
+    if (!rows.has(keyId))
+      rows.set(keyId, {
+        keyId,
+        available: keyId === "v1" ? available.size > 0 : available.has(keyId),
+        deliveries: 0,
+        orders: new Set(),
+        stockAvailable: 0,
+        stockOther: 0,
+      });
+    return rows.get(keyId);
+  };
+  let truncated = false,
+    deliveries = 0,
+    items = 0;
+  // Sellable stock must match a retained fingerprint secret, or the sale stops with
+  // STORE_STOCK_CONFLICT. Values are decrypted in memory only to recompute the HMAC.
+  const fingerprints = { secrets: keyVault.fingerprintSecretCount(), checked: 0, mismatched: 0, unreadable: 0, truncated: false };
+  const orderRefs = (await db.collection("storeDeliveries").listDocuments()).sort((a, b) => (a.id < b.id ? -1 : 1));
+  if (orderRefs.length > maxOrders) truncated = true;
+  for (const orderRef of orderRefs.slice(0, maxOrders)) {
+    const snapshot = await orderRef.collection("items").limit(100).get();
+    for (const doc of snapshot.docs) {
+      const row = doc.data() || {};
+      if (!row.secret) continue;
+      const entry = bucket(row.secret);
+      entry.deliveries += 1;
+      entry.orders.add(orderRef.id);
+      deliveries += 1;
+    }
+  }
+  const skuRefs = (await db.collection("storeInventory").listDocuments()).sort((a, b) => (a.id < b.id ? -1 : 1));
+  for (const skuRef of skuRefs) {
+    if (items >= maxItems) {
+      truncated = true;
+      break;
+    }
+    const snapshot = await skuRef.collection("items").limit(Math.min(2000, maxItems - items)).get();
+    for (const doc of snapshot.docs) {
+      const row = doc.data() || {};
+      if (!row.secret) continue;
+      items += 1;
+      const entry = bucket(row.secret);
+      if (row.status === "available") entry.stockAvailable += 1;
+      else entry.stockOther += 1;
+      if (["available", "reserved"].includes(row.status) && entry.available) {
+        if (fingerprints.checked >= maxFingerprintChecks) fingerprints.truncated = true;
+        else {
+          fingerprints.checked += 1;
+          // Older records may not name their type; either encoding may have been registered.
+          let outcome = "unreadable";
+          for (const type of row.inventoryType ? [row.inventoryType] : ["license", "account"]) {
+            try {
+              const value = stockFingerprintValue({ ...row, inventoryType: type }, doc.id, safeText(row.sku, 130) || skuRef.id, type);
+              outcome = keyVault.fingerprintMatches(value, row.fingerprint) ? "matched" : "mismatched";
+              if (outcome === "matched") break;
+            } catch {
+              // An undecodable value under this type; the other type may still apply.
+            }
+          }
+          if (outcome !== "matched") fingerprints[outcome] += 1;
+        }
+      }
+      if (row.status === "delivered" && safeText(row.orderId, 160)) entry.orders.add(safeText(row.orderId, 160));
+    }
+  }
+  const keys = [...rows.values()]
+    .map((row) => ({
+      keyId: row.keyId,
+      available: row.available,
+      deliveries: row.deliveries,
+      affectedOrders: row.available ? 0 : row.orders.size,
+      affectedOrderIds: row.available ? [] : [...row.orders].sort().slice(0, 25),
+      stockAvailable: row.stockAvailable,
+      stockOther: row.stockOther,
+    }))
+    .sort((a, b) => Number(a.available) - Number(b.available) || (a.keyId < b.keyId ? -1 : 1));
+  const missing = keys.filter((row) => !row.available).map((row) => row.keyId);
+  return {
+    ready: missing.length === 0 && fingerprints.mismatched === 0 && fingerprints.unreadable === 0,
+    activeKeyId: keyVault.activeKeyId(),
+    configuredKeyIds: [...available].sort(),
+    missing,
+    keys,
+    fingerprints,
+    scanned: { deliveries, items },
+    truncated,
+  };
+}
+
 async function rotateInventoryEncryption({
   productId = "",
   planKey = "",
@@ -2375,6 +2465,7 @@ module.exports = {
   revokeInventory,
   migrateSharedInventoryPool,
   rotateInventoryEncryption,
+  vaultKeyCoverage,
   readDeliverySecrets,
   subscribeRestock,
   invalidateStockCache,

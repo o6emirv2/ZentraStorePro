@@ -58,10 +58,15 @@ test("Express async failures reach the error handler and error-only logs exclude
   });
   const server = app.listen(0, "127.0.0.1");
   await new Promise((resolve) => server.once("listening", resolve));
-  const output = [];
-  const original = process.stderr.write;
+  const output = [], warnings = [];
+  const original = process.stderr.write, originalOut = process.stdout.write;
   process.stderr.write = function (chunk) {
     output.push(String(chunk));
+    return true;
+  };
+  process.stdout.write = function (chunk) {
+    if (String(chunk).startsWith('{"timestamp"')) warnings.push(String(chunk));
+    else originalOut.call(process.stdout, chunk);
     return true;
   };
   try {
@@ -80,11 +85,18 @@ test("Express async failures reach the error handler and error-only logs exclude
     assert.ok(row.frames.length > 0);
     assert.equal(output[0].includes("private-password-and-token"), false);
     assert(Number.isSafeInteger(row.durationMs));
+    // An expected client outcome is a warning on stdout, never an error line.
     assert.equal((await fetch(origin + "/nested")).status, 409);
-    assert.equal(JSON.parse(output[1]).code, "TEST_NESTED");
-    assert.equal(output[1].includes("private-delivery-token"), false);
+    assert.equal(output.length, 1);
+    assert.equal(warnings.length, 1);
+    const warning = JSON.parse(warnings[0]);
+    assert.equal(warning.level, "warn");
+    assert.equal(warning.code, "TEST_NESTED");
+    assert.equal(warning.status, 409);
+    assert.equal(warnings[0].includes("private-delivery-token"), false);
   } finally {
     process.stderr.write = original;
+    process.stdout.write = originalOut;
     await new Promise((resolve) => server.close(resolve));
   }
 });

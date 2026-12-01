@@ -107,6 +107,7 @@ async function createUserSession(idToken, remember = false) {
     throw Object.assign(new Error("AUTH_RECENT_LOGIN_REQUIRED"), {
       code: "AUTH_RECENT_LOGIN_REQUIRED",
       statusCode: 401,
+      uid: decoded.uid || decoded.sub,
     });
   const sessionCookie = await providerRequest(() =>
     auth.createSessionCookie(token, { expiresIn }),

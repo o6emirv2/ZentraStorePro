@@ -699,6 +699,37 @@ function renderInventoryReadiness(readiness = state.inventoryReadiness) {
   }
 }
 
+function renderKeyCoverage(coverage) {
+  const host = $('#inventoryKeyCoverage');
+  if (!host) return;
+  if (!coverage) { host.hidden = true; return; }
+  host.hidden = false;
+  const fingerprints = coverage.fingerprints || {};
+  const scanned = `${Number(coverage.scanned?.deliveries || 0)} teslimat · ${Number(coverage.scanned?.items || 0)} stok kaydı denetlendi${coverage.truncated ? ' (ilk bölüm)' : ''}`;
+  if (coverage.ready) {
+    host.className = 'inventory-readiness is-ready';
+    host.innerHTML = `<i class="fa-solid fa-key"></i><span><strong>Teslimat ve stok anahtarları eksiksiz</strong><small>Tüm şifreli teslimatlar açılabilir, satılabilir stokların parmak izi doğrulandı · etkin anahtar ${escapeHtml(coverage.activeKeyId)} · ${escapeHtml(scanned)}</small></span><b>TAMAM</b>`;
+    return;
+  }
+  const missing = (coverage.keys || []).filter((row) => !row.available);
+  const sections = [];
+  if (missing.length) {
+    const totals = missing.reduce((acc, row) => ({ deliveries: acc.deliveries + Number(row.deliveries || 0), orders: acc.orders + Number(row.affectedOrders || 0), stock: acc.stock + Number(row.stockAvailable || 0) }), { deliveries: 0, orders: 0, stock: 0 });
+    const example = `STORE_KEY_DECRYPTION_KEYS_JSON={${missing.map((row) => `"${row.keyId}":"ESKİ_STORE_KEY_ENCRYPTION_SECRET"`).join(',')}}`;
+    const orders = missing.flatMap((row) => row.affectedOrderIds || []).slice(0, 8);
+    sections.push(`<small>${escapeHtml(totals.deliveries)} teslimat (${escapeHtml(totals.orders)} sipariş) ve ${escapeHtml(totals.stock)} kullanılabilir stok bu anahtarla şifreli; müşteriler bunları açamaz.</small><small>Çözüm: eski sunucudaki STORE_KEY_ENCRYPTION_SECRET değerini Render ortam değişkenlerine şu biçimde ekleyin:</small><code>${escapeHtml(example)}</code>${orders.length ? `<small>Etkilenen siparişler: ${escapeHtml(orders.join(', '))}</small>` : ''}`);
+  }
+  if (Number(fingerprints.mismatched) > 0)
+    sections.push(`<small>${escapeHtml(fingerprints.mismatched)} satılabilir stok kaydının parmak izi sunucudaki anahtarlarla eşleşmiyor; bu stoklar satışta durdurulur ve mükerrer kontrolüne katılmaz.</small><small>Çözüm: eski sunucudaki STORE_KEY_FINGERPRINT_SECRET değerini ekleyin (birden fazlaysa virgülle ayırın):</small><code>STORE_KEY_PREVIOUS_FINGERPRINT_SECRETS=ESKİ_STORE_KEY_FINGERPRINT_SECRET</code>`);
+  if (Number(fingerprints.unreadable) > 0)
+    sections.push(`<small>${escapeHtml(fingerprints.unreadable)} satılabilir stok kaydı doğrulanamadı; ilgili paketin maskeli kayıtlarını inceleyin.</small>`);
+  const title = missing.length
+    ? `Eski teslimat anahtarı sunucuda yok: ${missing.map((row) => row.keyId).join(', ')}`
+    : Number(fingerprints.mismatched) > 0 ? 'Eski parmak izi anahtarı sunucuda yok' : 'Bazı stok kayıtları doğrulanamadı';
+  host.className = 'inventory-readiness is-blocked';
+  host.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i><span><strong>${escapeHtml(title)}</strong>${sections.join('')}<small class="inventory-readiness__meta">${escapeHtml(scanned)}${Number(fingerprints.checked) > 0 ? ` · ${escapeHtml(fingerprints.checked)} stok parmak izi denetlendi` : ''}</small></span><b>EYLEM GEREKLİ</b>`;
+}
+
 function renderInventorySummary() {
   const rows = state.inventory;
   $('#inventorySummary').innerHTML = rows.length ? rows.map((row) => `<button type="button" data-stock-select="${escapeHtml(row.productId)}:${escapeHtml(row.planKey)}"><span><strong>${escapeHtml(row.productName)} · ${escapeHtml(row.planLabel)}</strong><small>${escapeHtml(row.platformLabel || String(row.platform || '').toUpperCase())} · ${row.inventoryType === 'account' ? 'Hesap' : 'Lisans key'} · Rezerve ${escapeHtml(row.reserved || 0)} · Teslim ${escapeHtml(row.delivered || 0)} · İptal ${escapeHtml(row.revoked || 0)} · Toplam ${escapeHtml(row.total || 0)}</small><em>Son ekleme: ${escapeHtml(formatDate(row.lastImportAt))} · Son teslimat: ${escapeHtml(formatDate(row.lastDeliveryAt))}</em></span><b class="stock-count ${row.available < 1 ? 'is-empty' : row.available <= 3 ? 'is-low' : ''}">${escapeHtml(row.available)}</b></button>`).join('') : emptyMarkup('Stok kaydı yok', 'İlk key veya hesap grubunu güvenli kasaya ekleyin.', 'fa-vault');
@@ -708,11 +739,13 @@ async function loadInventory() {
   $('#inventorySummary').innerHTML = loadingMarkup('Stoklar yükleniyor');
   state.inventoryReadiness = null;
   renderInventoryReadiness();
-  const [catalogResult, readinessResult, summaryResult] = await Promise.allSettled([
+  const [catalogResult, readinessResult, summaryResult, coverageResult] = await Promise.allSettled([
     adminFetch('/api/admin/store/catalog?stock=0'),
     adminFetch('/api/admin/store/inventory-readiness'),
-    adminFetch('/api/admin/store/inventory-summary', { timeoutMs: 30_000 })
+    adminFetch('/api/admin/store/inventory-summary', { timeoutMs: 30_000 }),
+    adminFetch('/api/admin/store/inventory/key-coverage', { timeoutMs: 30_000 })
   ]);
+  renderKeyCoverage(coverageResult.status === 'fulfilled' ? coverageResult.value.coverage : null);
   if (catalogResult.status === 'rejected') throw catalogResult.reason;
   state.catalog = catalogResult.value.catalog || { products: [] };
   state.inventoryReadiness = readinessResult.status === 'fulfilled'

@@ -108,6 +108,7 @@ Yalnızca ilgili özellik kullanılacaksa ekleyin; boş bırakılması güvenli 
 | `FIREBASE_SERVER_API_KEY` | 3. aşama şifre doğrulamasında ayrı sunucu API anahtarı (web anahtarı HTTP referrer ile kısıtlıysa zorunlu) | Google API anahtarı | GCP Console → API'ler → Kimlik bilgileri; yalnızca *Identity Toolkit API* ile sınırlayın |
 | `PUBLIC_FIREBASE_API_KEY`, `PUBLIC_FIREBASE_AUTH_DOMAIN`, `PUBLIC_FIREBASE_PROJECT_ID`, `PUBLIC_FIREBASE_STORAGE_BUCKET`, `PUBLIC_FIREBASE_MESSAGING_SENDER_ID`, `PUBLIC_FIREBASE_APP_ID`, `PUBLIC_FIREBASE_MEASUREMENT_ID` | `PUBLIC_FIREBASE_CONFIG` alanlarını tek tek ezer | Metin | Gerekmez (JSON kullanılıyorsa) |
 | `STORE_KEY_DECRYPTION_KEYS_JSON` | Anahtar rotasyonunda eski stok anahtarları (yalnızca çözme) | JSON: `{"eski-kimlik":"eski-sir"}` | Eski `STORE_KEY_*` değerleri |
+| `STORE_KEY_PREVIOUS_FINGERPRINT_SECRETS` | Parmak izi anahtarı değiştiyse eski anahtar(lar): eski stok satılabilir kalır ve mükerrer kontrolüne katılır | ≥ 64 karakter; birden fazlaysa virgülle ayrılır | Önceki `STORE_KEY_FINGERPRINT_SECRET` |
 | `ADMIN_TOTP_PREVIOUS_ENCRYPTION_KEY` | Kasa anahtarı rotasyonunda önceki anahtar | 64 hex | Önceki `ADMIN_TOTP_ENCRYPTION_KEY` |
 | `ADMIN_TOTP_PERSONAL_ONLY` | Yalnızca kişisel doğrulayıcı kabul edilir (ENV anahtarı devre dışı) | `true` \| `false` | Varsayılan `false` |
 | `ADMIN_GATE_PREVIOUS_SIGNING_SECRET` | İmza anahtarı rotasyonunda geçiş süresince eski anahtar | ≥ 64 karakter | Önceki `ADMIN_GATE_SIGNING_SECRET` |
@@ -186,8 +187,10 @@ Kişisel doğrulayıcı rotasyonu/kurtarma: `node scripts/manage-admin-factor.cj
 
 * **`STORE_KEY_*`**: Firestore'da şifreli stok varken yeni bir şifreleme anahtarı, eski kayıtları
   açamaz (`STORE_KEY_DECRYPTION_KEY_MISSING`). Eski değerleri kullanın veya eski anahtarı
-  `STORE_KEY_DECRYPTION_KEYS_JSON` içinde tutun. Parmak izi anahtarı değişirse eski stokla
-  mükerrer kontrolü yapılamaz.
+  `STORE_KEY_DECRYPTION_KEYS_JSON` içinde kalıcı olarak tutun (teslim edilmiş kayıtlar yeniden
+  şifrelenmez). Parmak izi anahtarı değişirse eskisini `STORE_KEY_PREVIOUS_FINGERPRINT_SECRETS`
+  içinde tutun; aksi halde eski stok satışta `STORE_STOCK_CONFLICT` ile durur ve mükerrer kontrolü
+  eski stoğu görmez. Admin → Stok Kasası'ndaki anahtar kartı eksik anahtarı adıyla gösterir.
 * **`ADMIN_GATE_SIGNING_SECRET`**: Değişirse yönetici oturumları, işlem onayları, gönderilmiş
   e-postalardaki abonelik iptal bağlantıları ve cihaz çerezleri geçersiz olur (müşteriler bir
   kez "yeni cihaz" bildirimi alabilir).

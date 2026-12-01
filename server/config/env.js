@@ -281,6 +281,16 @@ const env = {
     const encryptionReady = strongSecret(encryptionSecret);
     const fingerprintReady = strongSecret(fingerprintSecret);
     const distinct = encryptionSecret !== fingerprintSecret;
+    // Fingerprint secrets used before a rotation (comma separated). Stock registered
+    // with them stays sellable and still counts in duplicate checks.
+    const previousFingerprintSecrets = Object.freeze([
+      ...new Set(
+        String(process.env.STORE_KEY_PREVIOUS_FINGERPRINT_SECRETS || "")
+          .split(/[\s,]+/)
+          .map((secret) => secret.trim())
+          .filter((secret) => strongSecret(secret) && secret !== fingerprintSecret),
+      ),
+    ]);
     if (encryptionReady) {
       decryptionSecrets[activeKeyId] = encryptionSecret;
       // Legacy decrypt keys must be explicitly retained during rotation; never alias them to a new key.
@@ -290,6 +300,7 @@ const env = {
       fingerprintSecret,
       activeKeyId,
       decryptionSecrets: Object.freeze({ ...decryptionSecrets }),
+      previousFingerprintSecrets,
       encryptionReady,
       fingerprintReady,
       distinct,

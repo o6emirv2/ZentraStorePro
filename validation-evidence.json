@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "checkedAt": 1796138918774,
-  "sourceDigest": "14e606bf546c4c37e5335bd3bb041f017fa389d4581b6991ab946078bf2eee2f",
+  "checkedAt": 1796151569402,
+  "sourceDigest": "6e1adf4f331f5d79a0af545c83ab6261af4d2fb711a1729bf18533c38596f56d",
   "source": {
     "exitCode": 0
   },
@@ -13,9 +13,9 @@
   },
   "regression": {
     "exitCode": 0,
-    "passed": 745,
+    "passed": 754,
     "failed": 0,
-    "total": 745,
+    "total": 754,
     "skipped": 0,
     "suites": {
       "accessibility-contrast-regression.cjs": {
@@ -184,13 +184,13 @@
         "verified": true
       },
       "auth-client-regression.cjs": {
-        "tests": 24,
+        "tests": 28,
         "failed": 0,
-        "passed": 24,
+        "passed": 28,
         "cancelled": 0,
         "skipped": 0,
         "todo": 0,
-        "topLevel": 24,
+        "topLevel": 28,
         "suites": 0,
         "verified": true
       },
@@ -844,13 +844,13 @@
         "verified": true
       },
       "session-availability-regression.cjs": {
-        "tests": 5,
+        "tests": 6,
         "failed": 0,
-        "passed": 5,
+        "passed": 6,
         "cancelled": 0,
         "skipped": 0,
         "todo": 0,
-        "topLevel": 5,
+        "topLevel": 6,
         "suites": 0,
         "verified": true
       },
@@ -975,6 +975,17 @@
         "suites": 0,
         "verified": true
       },
+      "vault-key-coverage-regression.cjs": {
+        "tests": 4,
+        "failed": 0,
+        "passed": 4,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "topLevel": 4,
+        "suites": 0,
+        "verified": true
+      },
       "verification-ui-regression.cjs": {
         "tests": 4,
         "failed": 0,
@@ -1035,7 +1046,7 @@
   },
   "dependencies": {
     "verified": true,
-    "checkedAt": 1796138959936,
+    "checkedAt": 1796151608330,
     "scopes": {
       "server": {
         "verified": true,

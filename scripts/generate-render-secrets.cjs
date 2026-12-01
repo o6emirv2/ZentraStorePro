@@ -13,7 +13,9 @@
 //   every open admin session.
 // - Keep the existing STORE_KEY_* values while encrypted stock exists; a new
 //   STORE_KEY_ENCRYPTION_SECRET cannot open stock sealed with the old one unless the
-//   old secret stays in STORE_KEY_DECRYPTION_KEYS_JSON.
+//   old secret stays in STORE_KEY_DECRYPTION_KEYS_JSON, and a new
+//   STORE_KEY_FINGERPRINT_SECRET needs the old one in
+//   STORE_KEY_PREVIOUS_FINGERPRINT_SECRETS.
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');

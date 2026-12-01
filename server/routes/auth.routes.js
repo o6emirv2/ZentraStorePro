@@ -118,6 +118,19 @@ router.post("/auth/session", strictLimiter, async (req, res) => {
       expiresIn: result.expiresIn,
     });
   } catch (error) {
+    if (error?.code === "AUTH_RECENT_LOGIN_REQUIRED") {
+      // A valid token whose sign-in is too old to mint a cookie. A cookie session that
+      // already belongs to the same account stays (also while the provider cannot
+      // confirm it); any other cookie is cleared.
+      let keep = false;
+      try {
+        keep = (await verifyUserSession(req, { checkRevoked: true }))?.uid === error.uid;
+      } catch (failure) {
+        keep = failure?.statusCode === 503;
+      }
+      if (!keep) res.setHeader("Set-Cookie", clearSessionCookieHeader());
+      return res.status(401).json({ ok: false, error: "AUTH_RECENT_LOGIN_REQUIRED" });
+    }
     const unavailable = error?.code === "AUTH_UNAVAILABLE";
     if (!unavailable) res.setHeader("Set-Cookie", clearSessionCookieHeader());
     if (

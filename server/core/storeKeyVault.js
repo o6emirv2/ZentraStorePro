@@ -186,6 +186,20 @@ function decryptSecret(payload = {}, context = {}) {
   }
 }
 
+// Key ids the server can currently decrypt with (ids only, never secrets).
+function keyIds() {
+  return configured() ? [...keyring().keys()] : [];
+}
+
+// The key id a stored payload needs: "v1" payloads predate key ids and can be
+// opened with any configured secret.
+function payloadKeyId(payload = {}) {
+  const version = Number(payload?.version);
+  if (version === 1) return 'v1';
+  const id = String(payload?.keyId || '').trim().toLowerCase();
+  return SAFE_KEY_ID.test(id) ? id : 'invalid';
+}
+
 function needsRotation(payload = {}) {
   return Number(payload?.version) !== 3 || String(payload?.keyId || '').trim().toLowerCase() !== activeKeyId();
 }
@@ -200,13 +214,34 @@ function rotationStatus() {
   };
 }
 
-function fingerprintSecret(value = '') {
-  assertConfigured();
-  return crypto.createHmac('sha256', env.storeKeys.fingerprintSecret)
+function fingerprintWith(secret, value) {
+  return crypto.createHmac('sha256', secret)
     .update(`${LEGACY_CRYPTO_PREFIX}-key-fingerprint:v1\u0000`)
     // Preserve the historical duplicate registry while retaining exact secret bytes in encryption.
     .update(normalizeSecret(value).normalize('NFKC'))
     .digest('hex');
+}
+
+// The fingerprint new records are registered with.
+function fingerprintSecret(value = '') {
+  assertConfigured();
+  return fingerprintWith(env.storeKeys.fingerprintSecret, value);
+}
+
+// Every fingerprint the value may already be registered under: the current one first,
+// then one per secret kept in STORE_KEY_PREVIOUS_FINGERPRINT_SECRETS.
+function fingerprintCandidates(value = '') {
+  assertConfigured();
+  const previous = Array.isArray(env.storeKeys.previousFingerprintSecrets) ? env.storeKeys.previousFingerprintSecrets : [];
+  return [...new Set([env.storeKeys.fingerprintSecret, ...previous].map((secret) => fingerprintWith(secret, value)))];
+}
+
+function fingerprintMatches(value = '', stored = '') {
+  return /^[a-f0-9]{64}$/.test(String(stored || '')) && fingerprintCandidates(value).includes(stored);
+}
+
+function fingerprintSecretCount() {
+  return configured() ? 1 + (env.storeKeys.previousFingerprintSecrets || []).length : 0;
 }
 
 function maskSecret(value = '') {
@@ -218,12 +253,17 @@ module.exports = {
   assertConfigured,
   configured,
   activeKeyId,
+  keyIds,
+  payloadKeyId,
   rotationStatus,
   needsRotation,
   normalizeSecret,
   encryptSecret,
   decryptSecret,
   fingerprintSecret,
+  fingerprintCandidates,
+  fingerprintMatches,
+  fingerprintSecretCount,
   maskSecret,
   vaultError
 };

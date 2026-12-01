@@ -160,7 +160,7 @@ function configureHttpServer(server) {
   server.maxRequestsPerSocket = 100;
   server.setTimeout(45_000);
   server.on('clientError', (error, socket) => {
-    logError(error, { event: 'http.clientError', code: error.code || 'HTTP_PARSE_ERROR' });
+    logError(error, { level: 'warn', event: 'http.clientError', code: error.code || 'HTTP_PARSE_ERROR' });
     if (!socket || !socket.writable) return;
     socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
   });

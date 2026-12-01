@@ -14,10 +14,12 @@ before(async () => {
 after(async () => {
   await fixture?.close();
 });
-beforeEach(() => {
+beforeEach(async () => {
   for (const key of fixture.db.records.keys())
     if (key.startsWith("storeSecurityRateLimits/"))
       fixture.db.records.delete(key);
+  // The general API limiter is kept in memory; every test starts with a fresh budget.
+  await require("../server/core/security").apiLimiter.resetKey("127.0.0.1");
 });
 const response = (body, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -626,3 +628,36 @@ test("a refresh restores the server-held pending challenge and the send cooldown
     await restored.verifyStoreEmailCode(counts.lastCode);
     assert.equal(restored.getStoreAuthSnapshot().user.emailVerified, true);
   }));
+// A restored sign-in keeps working through per-request ID tokens; the cookie exchange is
+// attempted only while the server would accept it, judged by server time where the
+// device clock disagrees. Each case is its own test so rate limits reset between them.
+for (const [label, serverAge, claims, exchanged, expectedRefreshes] of [
+  ["signed in days ago", 3 * 86400, (now) => ({ auth_time: now - 3 * 86400, iat: now }), false, 0],
+  ["signed in seconds ago", 30, (now) => ({ auth_time: now - 30, iat: now - 30 }), true, 0],
+  ["cached token from a sign-in 30 minutes ago", 1800, (now, refresh) => ({ auth_time: now - 1800, iat: refresh ? now : now - 1800 }), false, 1],
+  ["fresh sign-in on a device clock 10 minutes ahead", 0, (now, refresh) => ({ auth_time: now - 600, iat: refresh ? now - 590 : now - 600 }), true, 1],
+])
+  test(`restored session without a rejected cookie exchange: ${label}`, async () => {
+    const now = Math.floor(Date.now() / 1000);
+    let refreshes = 0;
+    await scenario(
+      async ({ module, calls }) => {
+        const snapshot = module.getStoreAuthSnapshot();
+        assert.equal(snapshot.user?.uid, "member");
+        assert.equal(snapshot.account?.uid, "member");
+        assert.equal(snapshot.warning, "");
+        assert.equal(calls.some((call) => call.path === "/api/auth/session" && call.method === "POST"), exchanged);
+        assert.equal(refreshes, expectedRefreshes);
+      },
+      "public/js/store/auth.js",
+      ({ auth, user }) => {
+        auth.currentUser = Object.assign(user("member"), {
+          getIdToken: async () => fixture.idToken("member", now - serverAge),
+          getIdTokenResult: async (refresh = false) => {
+            if (refresh) refreshes++;
+            return { claims: claims(now, refresh) };
+          },
+        });
+      },
+    );
+  });
