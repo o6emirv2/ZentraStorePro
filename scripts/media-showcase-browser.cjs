@@ -48,7 +48,7 @@ async function main() {
     await page.waitForFunction(({ selector, sources }) => {
       const img = document.querySelector(selector);
       return img?.complete && img.naturalWidth > 0 && sources.includes(decodeURIComponent(new URL(img.currentSrc).pathname));
-    }, { selector, sources: [expected, renditions[expected]?.medium].filter(Boolean) }).catch(async error => {
+    }, { selector, sources: [expected, renditions[expected]?.medium, renditions[expected]?.large].filter(Boolean) }).catch(async error => {
       const actual = await page.locator(selector).first().evaluate(img => ({ src: img.getAttribute("src"), current: img.currentSrc, width: img.naturalWidth })).catch(() => null);
       throw new Error("Görsel doğrulanamadı. " + JSON.stringify({ selector, expected, actual }), { cause: error });
     });
@@ -195,7 +195,10 @@ async function main() {
     assert.equal(await guest.locator("[data-showcase-slide]").count(), 0);
     record("empty-selection-hides-slider-without-default-image");
     await require("../server/core/security").publicLimiter.resetKey("127.0.0.1");
-    await guest.route(url => [ultima, ultima.replace(".jpeg", "-optimized.webp"), gallery[1]].includes(decodeURIComponent(url.pathname)), route => route.fulfill({ status: 404, contentType: "text/plain", body: "" }));
+    // An unavailable original has no renditions either (they are generated from it), so the
+    // slide's WebP candidates are missing too; its 192 px thumbnail stays reachable.
+    const unavailable = [ultima, ultima.replace(".jpeg", "-optimized.webp"), gallery[1], renditions[gallery[1]]?.medium, renditions[gallery[1]]?.large].filter(Boolean);
+    await guest.route(url => unavailable.includes(decodeURIComponent(url.pathname)), route => route.fulfill({ status: 404, contentType: "text/plain", body: "" }));
     await guest.reload();
     const ultimaCard = '[data-store-product="ios-ultima-oxide"] img[data-product-image]';
     await guest.locator(ultimaCard).scrollIntoViewIfNeeded();
@@ -210,6 +213,27 @@ async function main() {
     const remaining = await guest.locator(root + " [data-product-gallery-thumbnail] img").evaluateAll(images => images.map(img => decodeURIComponent(new URL(img.src).pathname)));
     assert.deepEqual(remaining, gallery.filter(src => src !== gallery[1]));
     record("two-unavailable-files-use-a-real-card-cover-and-six-distinct-gallery-images");
+    // A rendition that cannot be served falls back to the original file instead of
+    // dropping the image.
+    const fallback = gallery[3];
+    const missingRenditions = [renditions[fallback]?.medium, renditions[fallback]?.large].filter(Boolean);
+    assert.equal(missingRenditions.length, 2);
+    await guest.route(url => missingRenditions.includes(decodeURIComponent(url.pathname)), route => route.fulfill({ status: 404, contentType: "text/plain", body: "" }));
+    await guest.goto(app.origin + "/");
+    await guest.locator("[data-store-product]").first().waitFor();
+    await guest.evaluate(() => { location.hash = "#product/ios-ultima-oxide"; });
+    await guest.locator(root + " [data-product-gallery-thumbnail]").first().waitFor();
+    const fallbackIndex = await guest.locator(root + " [data-product-gallery-thumbnail] img").evaluateAll((images, source) => {
+      const image = images.find(img => decodeURIComponent(new URL(img.src).pathname) === source);
+      return image?.closest("[data-product-gallery-thumbnail]")?.dataset.productGalleryThumbnail ?? "";
+    }, fallback);
+    assert.notEqual(fallbackIndex, "");
+    await guest.locator(root + ` [data-product-gallery-thumbnail="${fallbackIndex}"]`).click();
+    await guest.waitForFunction(({ selector, source }) => {
+      const img = document.querySelector(selector);
+      return img?.complete && img.naturalWidth > 0 && decodeURIComponent(new URL(img.currentSrc).pathname) === source;
+    }, { selector: root + " .product-gallery__slide.is-active img", source: fallback });
+    record("missing-rendition-falls-back-to-original");
     assert.deepEqual(errors, []);
     fs.writeFileSync(path.join(output, "browser-results.json"), JSON.stringify({ passed: cases.length, failed: 0, browser: await browser.version(), physicalDevices: false, liveEmails: 0, pageErrors: errors, cases }, null, 2));
   } catch (error) {

@@ -214,17 +214,19 @@ async function build(root = path.resolve(__dirname, "..")) {
               const variants = { width };
               const digest = crypto.createHash("sha256").update(buffer).digest("hex");
               const sizes = [[192, "thumbnail"]];
-              if (width > 1000 && buffer.length > 120000) sizes.push([720, "medium"]);
+              // "large" keeps the original resolution (capped at 1600 px) as WebP, so a
+              // full-width gallery never has to download a multi-megabyte original.
+              if (width > 1000 && buffer.length > 120000) sizes.push([720, "medium"], [1600, "large"]);
               for (const [size, field] of sizes) {
-                if (width <= size) continue;
-                const name = digest + "-" + size + "-v1.webp";
+                if (width <= size && field !== "large") continue;
+                const name = digest + "-" + (field === "large" ? "large" : size) + "-v1.webp";
                 const destination = path.join(previews, name);
                 if (!fs.existsSync(destination)) {
                   image.clone(copy => {
                     copy.autoOrient();
                     copy.thumbnail(new M.MagickGeometry(String(size) + "x>"));
                     copy.strip();
-                    copy.quality = size === 192 ? 78 : 86;
+                    copy.quality = size === 192 ? 78 : field === "large" ? 84 : 86;
                     copy.write(M.MagickFormat.WebP, bytes => {
                       fs.mkdirSync(previews, { recursive: true });
                       fs.writeFileSync(destination, bytes);
@@ -233,6 +235,7 @@ async function build(root = path.resolve(__dirname, "..")) {
                 }
                 generated.add(name);
                 variants[field] = "/public/gallery-previews/" + name;
+                if (field === "large") variants.largeWidth = Math.min(width, size);
               }
               if (variants.thumbnail) renditions.set(original, variants);
             }
@@ -275,11 +278,12 @@ async function build(root = path.resolve(__dirname, "..")) {
       width,
       thumbnail: base.thumbnail,
       ...(base.medium && width > 1000 && bytes > 120000 ? { medium: base.medium } : {}),
+      ...(base.large && width > 1000 && bytes > 120000 ? { large: base.large, largeWidth: base.largeWidth } : {}),
     });
   }
   if (fs.existsSync(previews))
     for (const file of fs.readdirSync(previews))
-      if (/^[a-f0-9]{64}(?:\.png|-(?:192|720)-v1\.webp)$/.test(file) && !generated.has(file))
+      if (/^[a-f0-9]{64}(?:\.png|-(?:192|720|large)-v1\.webp)$/.test(file) && !generated.has(file))
         fs.unlinkSync(path.join(previews, file));
   const dataDir = path.join(root, "public/data");
   fs.mkdirSync(dataDir, { recursive: true });

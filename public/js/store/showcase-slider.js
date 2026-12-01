@@ -1,4 +1,4 @@
-import { SHOWCASE_MEDIA, imageRenditions } from './product-media.js?v=117';
+import { SHOWCASE_MEDIA, responsiveImageSet } from './product-media.js?v=117';
 
 const instances = new WeakMap();
 const interval = 5000;
@@ -52,10 +52,10 @@ export function installShowcaseSlider(root, { media = SHOWCASE_MEDIA, resolvePro
     const image = slides[index].querySelector('img');
     if (!image.hasAttribute('src')) {
       const source = media[index].src;
-      const variant = imageRenditions(source);
-      if (variant?.medium) {
-        image.sizes = '100vw';
-        image.srcset = variant.medium + ' 720w, ' + encodeURI(source).replaceAll(',', '%2C') + ' ' + variant.width + 'w';
+      const set = responsiveImageSet(source);
+      if (set) {
+        image.sizes = set.sizes;
+        image.srcset = set.srcset;
       }
       image.src = source;
     }

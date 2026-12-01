@@ -397,7 +397,7 @@ test("declared optimized copies share the original's previews instead of keeping
     assert.match(orphan.thumbnail, /-192-v1\.webp$/);
     assert.notEqual(orphan.thumbnail, original.thumbnail);
     const files = fs.readdirSync(previews).sort();
-    const referenced = [...new Set(Object.values(renditions).flatMap((row) => [row.thumbnail, row.medium]).filter(Boolean).map((value) => value.split("/").pop()))].sort();
+    const referenced = [...new Set(Object.values(renditions).flatMap((row) => [row.thumbnail, row.medium, row.large]).filter(Boolean).map((value) => value.split("/").pop()))].sort();
     assert.deepEqual(files, referenced);
     assert.equal(fs.existsSync(path.join(previews, stale)), false);
     assert.equal(report.rejected, 0);

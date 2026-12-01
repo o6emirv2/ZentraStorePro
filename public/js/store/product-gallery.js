@@ -1,5 +1,5 @@
 import {versionedProductImage} from './product-fields.js?v=117';
-import { getProductMedia, imageRenditions, PRODUCT_MEDIA_SOURCE_PATTERN } from './product-media.js?v=117';
+import { getProductMedia, imageRenditions, responsiveImageSet, PRODUCT_MEDIA_SOURCE_PATTERN } from './product-media.js?v=117';
 
 const SWIPE_THRESHOLD_PX = 38;
 const instances = new WeakMap();
@@ -8,10 +8,18 @@ function normalizeIndex(index, total) {
   return ((Math.trunc(Number(index) || 0) % total) + total) % total;
 }
 
+function applyResponsiveSources(image, source) {
+  const set = responsiveImageSet(source);
+  if (!set) return;
+  image.sizes = set.sizes;
+  image.srcset = set.srcset;
+}
+
 function hydrateSlide(slide) {
   const image = slide?.querySelector('img[data-src]');
   const source = image?.getAttribute('data-src') || '';
   if (!image || !PRODUCT_MEDIA_SOURCE_PATTERN.test(source)) return;
+  applyResponsiveSources(image, source);
   image.src = source;
   image.removeAttribute('data-src');
 }
@@ -140,8 +148,10 @@ export function installProductGallery(root, product = {}) {
     slide.toggleAttribute('inert', index !== 0);
 
     const image = document.createElement('img');
-    if (index === 0) image.src = item.src;
-    else image.dataset.src = item.src;
+    if (index === 0) {
+      applyResponsiveSources(image, item.src);
+      image.src = item.src;
+    } else image.dataset.src = item.src;
     image.alt = item.alt;
     image.loading = index === 0 ? 'eager' : 'lazy';
     image.decoding = 'async';

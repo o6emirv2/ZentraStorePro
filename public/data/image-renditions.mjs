@@ -31,7 +31,9 @@ export const renditions = {
   "/public/assets/products/aspect.jpeg": {
     "width": 1137,
     "thumbnail": "/public/gallery-previews/990f54efd5dd2c22ad7ee29429bcdc58606256b1e74e7cd8f7f8a6c4d5891508-192-v1.webp",
-    "medium": "/public/gallery-previews/990f54efd5dd2c22ad7ee29429bcdc58606256b1e74e7cd8f7f8a6c4d5891508-720-v1.webp"
+    "medium": "/public/gallery-previews/990f54efd5dd2c22ad7ee29429bcdc58606256b1e74e7cd8f7f8a6c4d5891508-720-v1.webp",
+    "large": "/public/gallery-previews/990f54efd5dd2c22ad7ee29429bcdc58606256b1e74e7cd8f7f8a6c4d5891508-large-v1.webp",
+    "largeWidth": 1137
   },
   "/public/assets/products/contra-hax-optimized.webp": {
     "width": 800,
@@ -64,87 +66,121 @@ export const renditions = {
   "/public/assets/products/gallery/anibus/game-01.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/2e946f72386557920b6742149c520e84b8dfee3496c7d19242e1623d4b3e9085-192-v1.webp",
-    "medium": "/public/gallery-previews/2e946f72386557920b6742149c520e84b8dfee3496c7d19242e1623d4b3e9085-720-v1.webp"
+    "medium": "/public/gallery-previews/2e946f72386557920b6742149c520e84b8dfee3496c7d19242e1623d4b3e9085-720-v1.webp",
+    "large": "/public/gallery-previews/2e946f72386557920b6742149c520e84b8dfee3496c7d19242e1623d4b3e9085-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/anibus/game-02.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/53fa74b449f82d902811e794f93f63945f7e57a3a8e77fc297ae9e6bcf8c94cc-192-v1.webp",
-    "medium": "/public/gallery-previews/53fa74b449f82d902811e794f93f63945f7e57a3a8e77fc297ae9e6bcf8c94cc-720-v1.webp"
+    "medium": "/public/gallery-previews/53fa74b449f82d902811e794f93f63945f7e57a3a8e77fc297ae9e6bcf8c94cc-720-v1.webp",
+    "large": "/public/gallery-previews/53fa74b449f82d902811e794f93f63945f7e57a3a8e77fc297ae9e6bcf8c94cc-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/anibus/game-03.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/d24316ec29b141030e4fdce6c88070571b54a7e63de1ea56be790c9ee0300376-192-v1.webp",
-    "medium": "/public/gallery-previews/d24316ec29b141030e4fdce6c88070571b54a7e63de1ea56be790c9ee0300376-720-v1.webp"
+    "medium": "/public/gallery-previews/d24316ec29b141030e4fdce6c88070571b54a7e63de1ea56be790c9ee0300376-720-v1.webp",
+    "large": "/public/gallery-previews/d24316ec29b141030e4fdce6c88070571b54a7e63de1ea56be790c9ee0300376-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/anibus/game-04.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/c50f62d6da40aac3020a17f19adc08e8613f2e28b592c295d9968d06b95e3dc7-192-v1.webp",
-    "medium": "/public/gallery-previews/c50f62d6da40aac3020a17f19adc08e8613f2e28b592c295d9968d06b95e3dc7-720-v1.webp"
+    "medium": "/public/gallery-previews/c50f62d6da40aac3020a17f19adc08e8613f2e28b592c295d9968d06b95e3dc7-720-v1.webp",
+    "large": "/public/gallery-previews/c50f62d6da40aac3020a17f19adc08e8613f2e28b592c295d9968d06b95e3dc7-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/anibus/game-05.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/eb87a9651cf8f04c94f1914b7b8ca0ecb122ef7850812f661eddd34f5b08e627-192-v1.webp",
-    "medium": "/public/gallery-previews/eb87a9651cf8f04c94f1914b7b8ca0ecb122ef7850812f661eddd34f5b08e627-720-v1.webp"
+    "medium": "/public/gallery-previews/eb87a9651cf8f04c94f1914b7b8ca0ecb122ef7850812f661eddd34f5b08e627-720-v1.webp",
+    "large": "/public/gallery-previews/eb87a9651cf8f04c94f1914b7b8ca0ecb122ef7850812f661eddd34f5b08e627-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/anibus/game-06.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/5d49e2aad3dbfa97bcfd4fee150f2403422c223c3d3c8dfa6d507ba84d0c3e84-192-v1.webp",
-    "medium": "/public/gallery-previews/5d49e2aad3dbfa97bcfd4fee150f2403422c223c3d3c8dfa6d507ba84d0c3e84-720-v1.webp"
+    "medium": "/public/gallery-previews/5d49e2aad3dbfa97bcfd4fee150f2403422c223c3d3c8dfa6d507ba84d0c3e84-720-v1.webp",
+    "large": "/public/gallery-previews/5d49e2aad3dbfa97bcfd4fee150f2403422c223c3d3c8dfa6d507ba84d0c3e84-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/anibus/game-07.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/bad6045683aa9c52fa1279c71a358b5862ff84fa18bdb86e5f2ebcf446ddecde-192-v1.webp",
-    "medium": "/public/gallery-previews/bad6045683aa9c52fa1279c71a358b5862ff84fa18bdb86e5f2ebcf446ddecde-720-v1.webp"
+    "medium": "/public/gallery-previews/bad6045683aa9c52fa1279c71a358b5862ff84fa18bdb86e5f2ebcf446ddecde-720-v1.webp",
+    "large": "/public/gallery-previews/bad6045683aa9c52fa1279c71a358b5862ff84fa18bdb86e5f2ebcf446ddecde-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/aspec/game-01.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/612dc07602bdc5dc43dcd4c45d1f0205824bc2876f02a19b93ca19917e9836f3-192-v1.webp",
-    "medium": "/public/gallery-previews/612dc07602bdc5dc43dcd4c45d1f0205824bc2876f02a19b93ca19917e9836f3-720-v1.webp"
+    "medium": "/public/gallery-previews/612dc07602bdc5dc43dcd4c45d1f0205824bc2876f02a19b93ca19917e9836f3-720-v1.webp",
+    "large": "/public/gallery-previews/612dc07602bdc5dc43dcd4c45d1f0205824bc2876f02a19b93ca19917e9836f3-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/aspec/game-02.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/a399f18db42201184a09f3831a5f0d87e598af8e3d32c3097c3f4503d869382a-192-v1.webp",
-    "medium": "/public/gallery-previews/a399f18db42201184a09f3831a5f0d87e598af8e3d32c3097c3f4503d869382a-720-v1.webp"
+    "medium": "/public/gallery-previews/a399f18db42201184a09f3831a5f0d87e598af8e3d32c3097c3f4503d869382a-720-v1.webp",
+    "large": "/public/gallery-previews/a399f18db42201184a09f3831a5f0d87e598af8e3d32c3097c3f4503d869382a-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/aspec/game-03.png": {
     "width": 2400,
     "thumbnail": "/public/gallery-previews/45ff2e63ee5f750899bab6a8fa928a1a8b17dd38f2f79d58ef313e940ff73fd1-192-v1.webp",
-    "medium": "/public/gallery-previews/45ff2e63ee5f750899bab6a8fa928a1a8b17dd38f2f79d58ef313e940ff73fd1-720-v1.webp"
+    "medium": "/public/gallery-previews/45ff2e63ee5f750899bab6a8fa928a1a8b17dd38f2f79d58ef313e940ff73fd1-720-v1.webp",
+    "large": "/public/gallery-previews/45ff2e63ee5f750899bab6a8fa928a1a8b17dd38f2f79d58ef313e940ff73fd1-large-v1.webp",
+    "largeWidth": 1600
   },
   "/public/assets/products/gallery/aspec/game-04.png": {
     "width": 2400,
     "thumbnail": "/public/gallery-previews/c0f31858e5038db2494edc8665723ec06281eabb0647a417a8273a5c38a0c70e-192-v1.webp",
-    "medium": "/public/gallery-previews/c0f31858e5038db2494edc8665723ec06281eabb0647a417a8273a5c38a0c70e-720-v1.webp"
+    "medium": "/public/gallery-previews/c0f31858e5038db2494edc8665723ec06281eabb0647a417a8273a5c38a0c70e-720-v1.webp",
+    "large": "/public/gallery-previews/c0f31858e5038db2494edc8665723ec06281eabb0647a417a8273a5c38a0c70e-large-v1.webp",
+    "largeWidth": 1600
   },
   "/public/assets/products/gallery/aspec/game-05.png": {
     "width": 2400,
     "thumbnail": "/public/gallery-previews/df1128b6d46559ca12af67f8e720571fdfef81e7fe1345fedebfc8c9f9091fc8-192-v1.webp",
-    "medium": "/public/gallery-previews/df1128b6d46559ca12af67f8e720571fdfef81e7fe1345fedebfc8c9f9091fc8-720-v1.webp"
+    "medium": "/public/gallery-previews/df1128b6d46559ca12af67f8e720571fdfef81e7fe1345fedebfc8c9f9091fc8-720-v1.webp",
+    "large": "/public/gallery-previews/df1128b6d46559ca12af67f8e720571fdfef81e7fe1345fedebfc8c9f9091fc8-large-v1.webp",
+    "largeWidth": 1600
   },
   "/public/assets/products/gallery/contra-hax/game-01.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/71e329f78da5f8ed8145cc751115a61971b713186b0f97d7d8c9d9bfc1e2c8bc-192-v1.webp",
-    "medium": "/public/gallery-previews/71e329f78da5f8ed8145cc751115a61971b713186b0f97d7d8c9d9bfc1e2c8bc-720-v1.webp"
+    "medium": "/public/gallery-previews/71e329f78da5f8ed8145cc751115a61971b713186b0f97d7d8c9d9bfc1e2c8bc-720-v1.webp",
+    "large": "/public/gallery-previews/71e329f78da5f8ed8145cc751115a61971b713186b0f97d7d8c9d9bfc1e2c8bc-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/contra-hax/game-02.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/68c1dd2e1a544382996d67f6c8d20d602ad401c69bb5199a1ce674ba353b46b0-192-v1.webp",
-    "medium": "/public/gallery-previews/68c1dd2e1a544382996d67f6c8d20d602ad401c69bb5199a1ce674ba353b46b0-720-v1.webp"
+    "medium": "/public/gallery-previews/68c1dd2e1a544382996d67f6c8d20d602ad401c69bb5199a1ce674ba353b46b0-720-v1.webp",
+    "large": "/public/gallery-previews/68c1dd2e1a544382996d67f6c8d20d602ad401c69bb5199a1ce674ba353b46b0-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/contra-hax/game-03.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/d43eb19610a198df8652cdb9dcb2b8956804f2eec7b5b709ae8112af61c24a49-192-v1.webp",
-    "medium": "/public/gallery-previews/d43eb19610a198df8652cdb9dcb2b8956804f2eec7b5b709ae8112af61c24a49-720-v1.webp"
+    "medium": "/public/gallery-previews/d43eb19610a198df8652cdb9dcb2b8956804f2eec7b5b709ae8112af61c24a49-720-v1.webp",
+    "large": "/public/gallery-previews/d43eb19610a198df8652cdb9dcb2b8956804f2eec7b5b709ae8112af61c24a49-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/contra-hax/game-04.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/ed9f8bfd0c2711f0ca2272a3712b48e6ef5f993c44a98fe42aadb07d6a46940a-192-v1.webp",
-    "medium": "/public/gallery-previews/ed9f8bfd0c2711f0ca2272a3712b48e6ef5f993c44a98fe42aadb07d6a46940a-720-v1.webp"
+    "medium": "/public/gallery-previews/ed9f8bfd0c2711f0ca2272a3712b48e6ef5f993c44a98fe42aadb07d6a46940a-720-v1.webp",
+    "large": "/public/gallery-previews/ed9f8bfd0c2711f0ca2272a3712b48e6ef5f993c44a98fe42aadb07d6a46940a-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/contra-hax/game-05.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/60eedeaf6a232bb050a61c40dbf8ec36c6f7cc8c4937b2b532c077e8be53c8f5-192-v1.webp",
-    "medium": "/public/gallery-previews/60eedeaf6a232bb050a61c40dbf8ec36c6f7cc8c4937b2b532c077e8be53c8f5-720-v1.webp"
+    "medium": "/public/gallery-previews/60eedeaf6a232bb050a61c40dbf8ec36c6f7cc8c4937b2b532c077e8be53c8f5-720-v1.webp",
+    "large": "/public/gallery-previews/60eedeaf6a232bb050a61c40dbf8ec36c6f7cc8c4937b2b532c077e8be53c8f5-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/contra-hax/game-06.jpeg": {
     "width": 1280,
@@ -153,22 +189,30 @@ export const renditions = {
   "/public/assets/products/gallery/contra-hax/game-07.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/0ae03f3aabb593663fba23f07ac7f88946852e9762278747ce24fe18fbf0a2db-192-v1.webp",
-    "medium": "/public/gallery-previews/0ae03f3aabb593663fba23f07ac7f88946852e9762278747ce24fe18fbf0a2db-720-v1.webp"
+    "medium": "/public/gallery-previews/0ae03f3aabb593663fba23f07ac7f88946852e9762278747ce24fe18fbf0a2db-720-v1.webp",
+    "large": "/public/gallery-previews/0ae03f3aabb593663fba23f07ac7f88946852e9762278747ce24fe18fbf0a2db-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/dolphin/game-01.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/49977a15324b2cf1045d0b56cc3d4ba17437bd04b3efcac6c58e11406fe20de1-192-v1.webp",
-    "medium": "/public/gallery-previews/49977a15324b2cf1045d0b56cc3d4ba17437bd04b3efcac6c58e11406fe20de1-720-v1.webp"
+    "medium": "/public/gallery-previews/49977a15324b2cf1045d0b56cc3d4ba17437bd04b3efcac6c58e11406fe20de1-720-v1.webp",
+    "large": "/public/gallery-previews/49977a15324b2cf1045d0b56cc3d4ba17437bd04b3efcac6c58e11406fe20de1-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/dolphin/game-02.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/b4a4f83f9fd813cd673f4026213f4766a14bed997f369217b370254143a3eab5-192-v1.webp",
-    "medium": "/public/gallery-previews/b4a4f83f9fd813cd673f4026213f4766a14bed997f369217b370254143a3eab5-720-v1.webp"
+    "medium": "/public/gallery-previews/b4a4f83f9fd813cd673f4026213f4766a14bed997f369217b370254143a3eab5-720-v1.webp",
+    "large": "/public/gallery-previews/b4a4f83f9fd813cd673f4026213f4766a14bed997f369217b370254143a3eab5-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/dolphin/game-03.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/3e7c4e4c690779c67762b04ff613b51614dbc8a0da4405e2dd897b36844a9e7d-192-v1.webp",
-    "medium": "/public/gallery-previews/3e7c4e4c690779c67762b04ff613b51614dbc8a0da4405e2dd897b36844a9e7d-720-v1.webp"
+    "medium": "/public/gallery-previews/3e7c4e4c690779c67762b04ff613b51614dbc8a0da4405e2dd897b36844a9e7d-720-v1.webp",
+    "large": "/public/gallery-previews/3e7c4e4c690779c67762b04ff613b51614dbc8a0da4405e2dd897b36844a9e7d-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/dolphin/game-04.jpeg": {
     "width": 1280,
@@ -177,62 +221,86 @@ export const renditions = {
   "/public/assets/products/gallery/dolphin/game-05.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/9f10385593aa042df57d8f47458dc6594dcb7606c5531336c087c776e4036a11-192-v1.webp",
-    "medium": "/public/gallery-previews/9f10385593aa042df57d8f47458dc6594dcb7606c5531336c087c776e4036a11-720-v1.webp"
+    "medium": "/public/gallery-previews/9f10385593aa042df57d8f47458dc6594dcb7606c5531336c087c776e4036a11-720-v1.webp",
+    "large": "/public/gallery-previews/9f10385593aa042df57d8f47458dc6594dcb7606c5531336c087c776e4036a11-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/dolphin/game-06.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/6cbfd9d07b86bb2d403514c34ca6c37ae65f9122072e3b64cf4eec0af00221d5-192-v1.webp",
-    "medium": "/public/gallery-previews/6cbfd9d07b86bb2d403514c34ca6c37ae65f9122072e3b64cf4eec0af00221d5-720-v1.webp"
+    "medium": "/public/gallery-previews/6cbfd9d07b86bb2d403514c34ca6c37ae65f9122072e3b64cf4eec0af00221d5-720-v1.webp",
+    "large": "/public/gallery-previews/6cbfd9d07b86bb2d403514c34ca6c37ae65f9122072e3b64cf4eec0af00221d5-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/dolphin/game-07.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/17f8bd99e697349362bf16aec3463a150b5bf3bf274bda901ebc83f4a143d10e-192-v1.webp",
-    "medium": "/public/gallery-previews/17f8bd99e697349362bf16aec3463a150b5bf3bf274bda901ebc83f4a143d10e-720-v1.webp"
+    "medium": "/public/gallery-previews/17f8bd99e697349362bf16aec3463a150b5bf3bf274bda901ebc83f4a143d10e-720-v1.webp",
+    "large": "/public/gallery-previews/17f8bd99e697349362bf16aec3463a150b5bf3bf274bda901ebc83f4a143d10e-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/dolphin/game-08.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/942600f2ba8aba80ed401b542639a964c4943faf7252e1c3718d4d213b4c7892-192-v1.webp",
-    "medium": "/public/gallery-previews/942600f2ba8aba80ed401b542639a964c4943faf7252e1c3718d4d213b4c7892-720-v1.webp"
+    "medium": "/public/gallery-previews/942600f2ba8aba80ed401b542639a964c4943faf7252e1c3718d4d213b4c7892-720-v1.webp",
+    "large": "/public/gallery-previews/942600f2ba8aba80ed401b542639a964c4943faf7252e1c3718d4d213b4c7892-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/dolphin/game-09.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/bba3011e6d9d65805bea91d2a76f03760e39da5cb9da7273d44c683c527c4d92-192-v1.webp",
-    "medium": "/public/gallery-previews/bba3011e6d9d65805bea91d2a76f03760e39da5cb9da7273d44c683c527c4d92-720-v1.webp"
+    "medium": "/public/gallery-previews/bba3011e6d9d65805bea91d2a76f03760e39da5cb9da7273d44c683c527c4d92-720-v1.webp",
+    "large": "/public/gallery-previews/bba3011e6d9d65805bea91d2a76f03760e39da5cb9da7273d44c683c527c4d92-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/dolphin/game-10.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/59c419b954ac36f5a7523753bccecbd89688ad5c5affc94cdb7e9e4b8b756b32-192-v1.webp",
-    "medium": "/public/gallery-previews/59c419b954ac36f5a7523753bccecbd89688ad5c5affc94cdb7e9e4b8b756b32-720-v1.webp"
+    "medium": "/public/gallery-previews/59c419b954ac36f5a7523753bccecbd89688ad5c5affc94cdb7e9e4b8b756b32-720-v1.webp",
+    "large": "/public/gallery-previews/59c419b954ac36f5a7523753bccecbd89688ad5c5affc94cdb7e9e4b8b756b32-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/dolphin/game-11.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/89938666c0a2dd059272731c9a14bee46d09205f620297a0f7566f7480c033eb-192-v1.webp",
-    "medium": "/public/gallery-previews/89938666c0a2dd059272731c9a14bee46d09205f620297a0f7566f7480c033eb-720-v1.webp"
+    "medium": "/public/gallery-previews/89938666c0a2dd059272731c9a14bee46d09205f620297a0f7566f7480c033eb-720-v1.webp",
+    "large": "/public/gallery-previews/89938666c0a2dd059272731c9a14bee46d09205f620297a0f7566f7480c033eb-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/dolphin/game-12.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/b00431dcdbb697f123353602a131e69be15e34f23c8c6be400330de0180c5b03-192-v1.webp",
-    "medium": "/public/gallery-previews/b00431dcdbb697f123353602a131e69be15e34f23c8c6be400330de0180c5b03-720-v1.webp"
+    "medium": "/public/gallery-previews/b00431dcdbb697f123353602a131e69be15e34f23c8c6be400330de0180c5b03-720-v1.webp",
+    "large": "/public/gallery-previews/b00431dcdbb697f123353602a131e69be15e34f23c8c6be400330de0180c5b03-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/dolphin/game-13.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/b20328565f4b7ea1d279a6d57b57e14474d85365286a952c1a885c2ec8e63fa3-192-v1.webp",
-    "medium": "/public/gallery-previews/b20328565f4b7ea1d279a6d57b57e14474d85365286a952c1a885c2ec8e63fa3-720-v1.webp"
+    "medium": "/public/gallery-previews/b20328565f4b7ea1d279a6d57b57e14474d85365286a952c1a885c2ec8e63fa3-720-v1.webp",
+    "large": "/public/gallery-previews/b20328565f4b7ea1d279a6d57b57e14474d85365286a952c1a885c2ec8e63fa3-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/dolphin/game-14.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/fbd7e9407eb4d42a580396abbfb80e508807907690862aa778d7a43d1b8cb9e4-192-v1.webp",
-    "medium": "/public/gallery-previews/fbd7e9407eb4d42a580396abbfb80e508807907690862aa778d7a43d1b8cb9e4-720-v1.webp"
+    "medium": "/public/gallery-previews/fbd7e9407eb4d42a580396abbfb80e508807907690862aa778d7a43d1b8cb9e4-720-v1.webp",
+    "large": "/public/gallery-previews/fbd7e9407eb4d42a580396abbfb80e508807907690862aa778d7a43d1b8cb9e4-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/dolphin/game-15.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/f045f48183e4f4bb7d67846e4e765459d5b5da71f6fa5bfda5a97ec26c036e3e-192-v1.webp",
-    "medium": "/public/gallery-previews/f045f48183e4f4bb7d67846e4e765459d5b5da71f6fa5bfda5a97ec26c036e3e-720-v1.webp"
+    "medium": "/public/gallery-previews/f045f48183e4f4bb7d67846e4e765459d5b5da71f6fa5bfda5a97ec26c036e3e-720-v1.webp",
+    "large": "/public/gallery-previews/f045f48183e4f4bb7d67846e4e765459d5b5da71f6fa5bfda5a97ec26c036e3e-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/jarvis/game-01.WEBP": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/392ae9cbb75f458dc72dba7b90916f26c594da27891bca6cbceefd1ec842f290-192-v1.webp",
-    "medium": "/public/gallery-previews/392ae9cbb75f458dc72dba7b90916f26c594da27891bca6cbceefd1ec842f290-720-v1.webp"
+    "medium": "/public/gallery-previews/392ae9cbb75f458dc72dba7b90916f26c594da27891bca6cbceefd1ec842f290-720-v1.webp",
+    "large": "/public/gallery-previews/392ae9cbb75f458dc72dba7b90916f26c594da27891bca6cbceefd1ec842f290-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/jarvis/game-02.WEBP": {
     "width": 1000,
@@ -269,12 +337,16 @@ export const renditions = {
   "/public/assets/products/gallery/kingmod/game-01.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/807809b6327ee2ea60704db1620dbf7ec4ddfd35258d1fc33049e12d92edb50c-192-v1.webp",
-    "medium": "/public/gallery-previews/807809b6327ee2ea60704db1620dbf7ec4ddfd35258d1fc33049e12d92edb50c-720-v1.webp"
+    "medium": "/public/gallery-previews/807809b6327ee2ea60704db1620dbf7ec4ddfd35258d1fc33049e12d92edb50c-720-v1.webp",
+    "large": "/public/gallery-previews/807809b6327ee2ea60704db1620dbf7ec4ddfd35258d1fc33049e12d92edb50c-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/kingmod/game-02.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/47f8f5cfc9b78b3ea18c955606cc398349c81b2bcb4d3c53f3915708141ed52f-192-v1.webp",
-    "medium": "/public/gallery-previews/47f8f5cfc9b78b3ea18c955606cc398349c81b2bcb4d3c53f3915708141ed52f-720-v1.webp"
+    "medium": "/public/gallery-previews/47f8f5cfc9b78b3ea18c955606cc398349c81b2bcb4d3c53f3915708141ed52f-720-v1.webp",
+    "large": "/public/gallery-previews/47f8f5cfc9b78b3ea18c955606cc398349c81b2bcb4d3c53f3915708141ed52f-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/kingmod/game-03.jpeg": {
     "width": 1280,
@@ -283,7 +355,9 @@ export const renditions = {
   "/public/assets/products/gallery/kingmod/game-04.jpeg": {
     "width": 1536,
     "thumbnail": "/public/gallery-previews/8ecd826de5b1afafd44e9c9ee7609bd8d9cf2631f0b2c38a91de27c0a0591719-192-v1.webp",
-    "medium": "/public/gallery-previews/8ecd826de5b1afafd44e9c9ee7609bd8d9cf2631f0b2c38a91de27c0a0591719-720-v1.webp"
+    "medium": "/public/gallery-previews/8ecd826de5b1afafd44e9c9ee7609bd8d9cf2631f0b2c38a91de27c0a0591719-720-v1.webp",
+    "large": "/public/gallery-previews/8ecd826de5b1afafd44e9c9ee7609bd8d9cf2631f0b2c38a91de27c0a0591719-large-v1.webp",
+    "largeWidth": 1536
   },
   "/public/assets/products/gallery/kingmod/game-05.jpeg": {
     "width": 828,
@@ -292,17 +366,23 @@ export const renditions = {
   "/public/assets/products/gallery/kingmod/game-06.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/8322805aa814da52ebc33fad248bd5389aa22e2572c993808122b31d1886c469-192-v1.webp",
-    "medium": "/public/gallery-previews/8322805aa814da52ebc33fad248bd5389aa22e2572c993808122b31d1886c469-720-v1.webp"
+    "medium": "/public/gallery-previews/8322805aa814da52ebc33fad248bd5389aa22e2572c993808122b31d1886c469-720-v1.webp",
+    "large": "/public/gallery-previews/8322805aa814da52ebc33fad248bd5389aa22e2572c993808122b31d1886c469-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/kingmod/game-07.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/4060b68ae8be08a5513ba6226495be0194207397a60ea8a8538521a7ad10e6a0-192-v1.webp",
-    "medium": "/public/gallery-previews/4060b68ae8be08a5513ba6226495be0194207397a60ea8a8538521a7ad10e6a0-720-v1.webp"
+    "medium": "/public/gallery-previews/4060b68ae8be08a5513ba6226495be0194207397a60ea8a8538521a7ad10e6a0-720-v1.webp",
+    "large": "/public/gallery-previews/4060b68ae8be08a5513ba6226495be0194207397a60ea8a8538521a7ad10e6a0-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/kingmod/game-08.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/6be43470b08a33e3539490fcd230323360e94e29ada83e0e09c9e980b9335e0d-192-v1.webp",
-    "medium": "/public/gallery-previews/6be43470b08a33e3539490fcd230323360e94e29ada83e0e09c9e980b9335e0d-720-v1.webp"
+    "medium": "/public/gallery-previews/6be43470b08a33e3539490fcd230323360e94e29ada83e0e09c9e980b9335e0d-720-v1.webp",
+    "large": "/public/gallery-previews/6be43470b08a33e3539490fcd230323360e94e29ada83e0e09c9e980b9335e0d-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/kingmod/game-09.jpeg": {
     "width": 1280,
@@ -311,32 +391,44 @@ export const renditions = {
   "/public/assets/products/gallery/moon/game-01.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/799700b361f918723f01501c5b1fe0e937dc015e99944a26f722bd818a37a15f-192-v1.webp",
-    "medium": "/public/gallery-previews/799700b361f918723f01501c5b1fe0e937dc015e99944a26f722bd818a37a15f-720-v1.webp"
+    "medium": "/public/gallery-previews/799700b361f918723f01501c5b1fe0e937dc015e99944a26f722bd818a37a15f-720-v1.webp",
+    "large": "/public/gallery-previews/799700b361f918723f01501c5b1fe0e937dc015e99944a26f722bd818a37a15f-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/moon/game-02.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/dfd63a428f8d3e8d74fa00f3d9fa648b1c2efc09312a91edaad9d39678475f00-192-v1.webp",
-    "medium": "/public/gallery-previews/dfd63a428f8d3e8d74fa00f3d9fa648b1c2efc09312a91edaad9d39678475f00-720-v1.webp"
+    "medium": "/public/gallery-previews/dfd63a428f8d3e8d74fa00f3d9fa648b1c2efc09312a91edaad9d39678475f00-720-v1.webp",
+    "large": "/public/gallery-previews/dfd63a428f8d3e8d74fa00f3d9fa648b1c2efc09312a91edaad9d39678475f00-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/moon/game-03.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/6aa5376979833d59c699a51c9070994468b77a35ce9c7f5801d671bccd70b87f-192-v1.webp",
-    "medium": "/public/gallery-previews/6aa5376979833d59c699a51c9070994468b77a35ce9c7f5801d671bccd70b87f-720-v1.webp"
+    "medium": "/public/gallery-previews/6aa5376979833d59c699a51c9070994468b77a35ce9c7f5801d671bccd70b87f-720-v1.webp",
+    "large": "/public/gallery-previews/6aa5376979833d59c699a51c9070994468b77a35ce9c7f5801d671bccd70b87f-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/moon/game-04.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/ba1db5cdd365816736090ade82d01f0a3bb90c0feb0099b5b54df3e6ce0bee3c-192-v1.webp",
-    "medium": "/public/gallery-previews/ba1db5cdd365816736090ade82d01f0a3bb90c0feb0099b5b54df3e6ce0bee3c-720-v1.webp"
+    "medium": "/public/gallery-previews/ba1db5cdd365816736090ade82d01f0a3bb90c0feb0099b5b54df3e6ce0bee3c-720-v1.webp",
+    "large": "/public/gallery-previews/ba1db5cdd365816736090ade82d01f0a3bb90c0feb0099b5b54df3e6ce0bee3c-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/moon/game-05.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/f3d360b809d9fb05bc703bf172e6ef559f0784f72c800340e0e7ed53efd773cf-192-v1.webp",
-    "medium": "/public/gallery-previews/f3d360b809d9fb05bc703bf172e6ef559f0784f72c800340e0e7ed53efd773cf-720-v1.webp"
+    "medium": "/public/gallery-previews/f3d360b809d9fb05bc703bf172e6ef559f0784f72c800340e0e7ed53efd773cf-720-v1.webp",
+    "large": "/public/gallery-previews/f3d360b809d9fb05bc703bf172e6ef559f0784f72c800340e0e7ed53efd773cf-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/moon/game-06.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/54df47bfa9a46d8f9f2b73073412bf6f6a0617a9d18a540888642e57c51a2d72-192-v1.webp",
-    "medium": "/public/gallery-previews/54df47bfa9a46d8f9f2b73073412bf6f6a0617a9d18a540888642e57c51a2d72-720-v1.webp"
+    "medium": "/public/gallery-previews/54df47bfa9a46d8f9f2b73073412bf6f6a0617a9d18a540888642e57c51a2d72-720-v1.webp",
+    "large": "/public/gallery-previews/54df47bfa9a46d8f9f2b73073412bf6f6a0617a9d18a540888642e57c51a2d72-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/oasis/game-01.jpeg": {
     "width": 1280,
@@ -357,52 +449,72 @@ export const renditions = {
   "/public/assets/products/gallery/obsidian/game-01.png": {
     "width": 2400,
     "thumbnail": "/public/gallery-previews/e675746e41d54d264186dc35177cd7d5588ce660f17300aa698569f808c276b1-192-v1.webp",
-    "medium": "/public/gallery-previews/e675746e41d54d264186dc35177cd7d5588ce660f17300aa698569f808c276b1-720-v1.webp"
+    "medium": "/public/gallery-previews/e675746e41d54d264186dc35177cd7d5588ce660f17300aa698569f808c276b1-720-v1.webp",
+    "large": "/public/gallery-previews/e675746e41d54d264186dc35177cd7d5588ce660f17300aa698569f808c276b1-large-v1.webp",
+    "largeWidth": 1600
   },
   "/public/assets/products/gallery/obsidian/game-02.png": {
     "width": 2400,
     "thumbnail": "/public/gallery-previews/39fa710da16477376a3455a1779e43aefa13b6447cf17add434befbab079e345-192-v1.webp",
-    "medium": "/public/gallery-previews/39fa710da16477376a3455a1779e43aefa13b6447cf17add434befbab079e345-720-v1.webp"
+    "medium": "/public/gallery-previews/39fa710da16477376a3455a1779e43aefa13b6447cf17add434befbab079e345-720-v1.webp",
+    "large": "/public/gallery-previews/39fa710da16477376a3455a1779e43aefa13b6447cf17add434befbab079e345-large-v1.webp",
+    "largeWidth": 1600
   },
   "/public/assets/products/gallery/obsidian/game-03.png": {
     "width": 2400,
     "thumbnail": "/public/gallery-previews/8e3002ef7e4fca536e197ba327b98050f4642aa8bcc1ded3d5cb1fbf04d0d39e-192-v1.webp",
-    "medium": "/public/gallery-previews/8e3002ef7e4fca536e197ba327b98050f4642aa8bcc1ded3d5cb1fbf04d0d39e-720-v1.webp"
+    "medium": "/public/gallery-previews/8e3002ef7e4fca536e197ba327b98050f4642aa8bcc1ded3d5cb1fbf04d0d39e-720-v1.webp",
+    "large": "/public/gallery-previews/8e3002ef7e4fca536e197ba327b98050f4642aa8bcc1ded3d5cb1fbf04d0d39e-large-v1.webp",
+    "largeWidth": 1600
   },
   "/public/assets/products/gallery/obsidian/game-04.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/a2ab4fbd781cb782224068f5bb48f3df2ab0697e725a84d44eb226f2ce7d2e8f-192-v1.webp",
-    "medium": "/public/gallery-previews/a2ab4fbd781cb782224068f5bb48f3df2ab0697e725a84d44eb226f2ce7d2e8f-720-v1.webp"
+    "medium": "/public/gallery-previews/a2ab4fbd781cb782224068f5bb48f3df2ab0697e725a84d44eb226f2ce7d2e8f-720-v1.webp",
+    "large": "/public/gallery-previews/a2ab4fbd781cb782224068f5bb48f3df2ab0697e725a84d44eb226f2ce7d2e8f-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/obsidian/game-05.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/ad32b50c7dac7b926671846a2467597d18c38ae987930bf33714a0f0e08134e9-192-v1.webp",
-    "medium": "/public/gallery-previews/ad32b50c7dac7b926671846a2467597d18c38ae987930bf33714a0f0e08134e9-720-v1.webp"
+    "medium": "/public/gallery-previews/ad32b50c7dac7b926671846a2467597d18c38ae987930bf33714a0f0e08134e9-720-v1.webp",
+    "large": "/public/gallery-previews/ad32b50c7dac7b926671846a2467597d18c38ae987930bf33714a0f0e08134e9-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/obsidian/game-06.png": {
     "width": 2400,
     "thumbnail": "/public/gallery-previews/d33d93794a3b742b9076e5a89f4d130108098668962b0fc065f34073d5aa3c52-192-v1.webp",
-    "medium": "/public/gallery-previews/d33d93794a3b742b9076e5a89f4d130108098668962b0fc065f34073d5aa3c52-720-v1.webp"
+    "medium": "/public/gallery-previews/d33d93794a3b742b9076e5a89f4d130108098668962b0fc065f34073d5aa3c52-720-v1.webp",
+    "large": "/public/gallery-previews/d33d93794a3b742b9076e5a89f4d130108098668962b0fc065f34073d5aa3c52-large-v1.webp",
+    "largeWidth": 1600
   },
   "/public/assets/products/gallery/obsidian/game-07.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/001c1556af1cbfbd9daea05badb693d9ef74e7d4e26aab523688afb369756b97-192-v1.webp",
-    "medium": "/public/gallery-previews/001c1556af1cbfbd9daea05badb693d9ef74e7d4e26aab523688afb369756b97-720-v1.webp"
+    "medium": "/public/gallery-previews/001c1556af1cbfbd9daea05badb693d9ef74e7d4e26aab523688afb369756b97-720-v1.webp",
+    "large": "/public/gallery-previews/001c1556af1cbfbd9daea05badb693d9ef74e7d4e26aab523688afb369756b97-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/obsidian/game-08.png": {
     "width": 2400,
     "thumbnail": "/public/gallery-previews/55f49ee210279ab2ce5e85ecbf89d8c129c4fecee525d2d5b333b4b1f2c688d9-192-v1.webp",
-    "medium": "/public/gallery-previews/55f49ee210279ab2ce5e85ecbf89d8c129c4fecee525d2d5b333b4b1f2c688d9-720-v1.webp"
+    "medium": "/public/gallery-previews/55f49ee210279ab2ce5e85ecbf89d8c129c4fecee525d2d5b333b4b1f2c688d9-720-v1.webp",
+    "large": "/public/gallery-previews/55f49ee210279ab2ce5e85ecbf89d8c129c4fecee525d2d5b333b4b1f2c688d9-large-v1.webp",
+    "largeWidth": 1600
   },
   "/public/assets/products/gallery/obsidian/game-09.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/e25a09ee43957221d934cd2ec3adaef93bbbd46c7589ca9bdfb55f25e23e92be-192-v1.webp",
-    "medium": "/public/gallery-previews/e25a09ee43957221d934cd2ec3adaef93bbbd46c7589ca9bdfb55f25e23e92be-720-v1.webp"
+    "medium": "/public/gallery-previews/e25a09ee43957221d934cd2ec3adaef93bbbd46c7589ca9bdfb55f25e23e92be-720-v1.webp",
+    "large": "/public/gallery-previews/e25a09ee43957221d934cd2ec3adaef93bbbd46c7589ca9bdfb55f25e23e92be-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/star/game-01.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/64c878a37d13cf0563e151563e912570db7e669b990c2a021c15c46f1f2381e8-192-v1.webp",
-    "medium": "/public/gallery-previews/64c878a37d13cf0563e151563e912570db7e669b990c2a021c15c46f1f2381e8-720-v1.webp"
+    "medium": "/public/gallery-previews/64c878a37d13cf0563e151563e912570db7e669b990c2a021c15c46f1f2381e8-720-v1.webp",
+    "large": "/public/gallery-previews/64c878a37d13cf0563e151563e912570db7e669b990c2a021c15c46f1f2381e8-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/star/game-02.jpeg": {
     "width": 1280,
@@ -419,7 +531,9 @@ export const renditions = {
   "/public/assets/products/gallery/star/game-05.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/8ccb4da9b8cd41bda46598450082f589e185b15d2835fbef04f7541e52952285-192-v1.webp",
-    "medium": "/public/gallery-previews/8ccb4da9b8cd41bda46598450082f589e185b15d2835fbef04f7541e52952285-720-v1.webp"
+    "medium": "/public/gallery-previews/8ccb4da9b8cd41bda46598450082f589e185b15d2835fbef04f7541e52952285-720-v1.webp",
+    "large": "/public/gallery-previews/8ccb4da9b8cd41bda46598450082f589e185b15d2835fbef04f7541e52952285-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/star/game-06.jpeg": {
     "width": 1280,
@@ -432,87 +546,121 @@ export const renditions = {
   "/public/assets/products/gallery/star/game-08.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/18d602fd5df0b2bcc9de1379be4cda56dae536cd8debfbdc33f36c0d05272f9f-192-v1.webp",
-    "medium": "/public/gallery-previews/18d602fd5df0b2bcc9de1379be4cda56dae536cd8debfbdc33f36c0d05272f9f-720-v1.webp"
+    "medium": "/public/gallery-previews/18d602fd5df0b2bcc9de1379be4cda56dae536cd8debfbdc33f36c0d05272f9f-720-v1.webp",
+    "large": "/public/gallery-previews/18d602fd5df0b2bcc9de1379be4cda56dae536cd8debfbdc33f36c0d05272f9f-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/star/game-09.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/fb433a11f973ee3e7b0debd86e0df5dd27a55f016bbf8db38ae18c52ade4518d-192-v1.webp",
-    "medium": "/public/gallery-previews/fb433a11f973ee3e7b0debd86e0df5dd27a55f016bbf8db38ae18c52ade4518d-720-v1.webp"
+    "medium": "/public/gallery-previews/fb433a11f973ee3e7b0debd86e0df5dd27a55f016bbf8db38ae18c52ade4518d-720-v1.webp",
+    "large": "/public/gallery-previews/fb433a11f973ee3e7b0debd86e0df5dd27a55f016bbf8db38ae18c52ade4518d-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/tracex/game-01.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/97b6ff8554754aab2d73cdce66c4f5762458497bbd40290f196ecb1636cc2263-192-v1.webp",
-    "medium": "/public/gallery-previews/97b6ff8554754aab2d73cdce66c4f5762458497bbd40290f196ecb1636cc2263-720-v1.webp"
+    "medium": "/public/gallery-previews/97b6ff8554754aab2d73cdce66c4f5762458497bbd40290f196ecb1636cc2263-720-v1.webp",
+    "large": "/public/gallery-previews/97b6ff8554754aab2d73cdce66c4f5762458497bbd40290f196ecb1636cc2263-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/tracex/game-02.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/9862a91aa9919c033b5965709833ff0c5e7a836a1e120e5d66e619fb43884c3b-192-v1.webp",
-    "medium": "/public/gallery-previews/9862a91aa9919c033b5965709833ff0c5e7a836a1e120e5d66e619fb43884c3b-720-v1.webp"
+    "medium": "/public/gallery-previews/9862a91aa9919c033b5965709833ff0c5e7a836a1e120e5d66e619fb43884c3b-720-v1.webp",
+    "large": "/public/gallery-previews/9862a91aa9919c033b5965709833ff0c5e7a836a1e120e5d66e619fb43884c3b-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/tracex/game-03.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/5eb75b047344a6f33f7d5c31690457ba75a852c3451a61f2135b9532ce3763e5-192-v1.webp",
-    "medium": "/public/gallery-previews/5eb75b047344a6f33f7d5c31690457ba75a852c3451a61f2135b9532ce3763e5-720-v1.webp"
+    "medium": "/public/gallery-previews/5eb75b047344a6f33f7d5c31690457ba75a852c3451a61f2135b9532ce3763e5-720-v1.webp",
+    "large": "/public/gallery-previews/5eb75b047344a6f33f7d5c31690457ba75a852c3451a61f2135b9532ce3763e5-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/tracex/game-04.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/be15d30dafa1dd7a6a4f7f9155f1189c81ba15c73a714206bd0eb52284614174-192-v1.webp",
-    "medium": "/public/gallery-previews/be15d30dafa1dd7a6a4f7f9155f1189c81ba15c73a714206bd0eb52284614174-720-v1.webp"
+    "medium": "/public/gallery-previews/be15d30dafa1dd7a6a4f7f9155f1189c81ba15c73a714206bd0eb52284614174-720-v1.webp",
+    "large": "/public/gallery-previews/be15d30dafa1dd7a6a4f7f9155f1189c81ba15c73a714206bd0eb52284614174-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/tracex/game-05.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/f89a7d44c171896fb8dd4a6be7a4eff702e04c8f149f82869c3379d8c02024ee-192-v1.webp",
-    "medium": "/public/gallery-previews/f89a7d44c171896fb8dd4a6be7a4eff702e04c8f149f82869c3379d8c02024ee-720-v1.webp"
+    "medium": "/public/gallery-previews/f89a7d44c171896fb8dd4a6be7a4eff702e04c8f149f82869c3379d8c02024ee-720-v1.webp",
+    "large": "/public/gallery-previews/f89a7d44c171896fb8dd4a6be7a4eff702e04c8f149f82869c3379d8c02024ee-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/tracex/game-06.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/fb472455b443a365b169392eb83f7f9bf3a016e498ca3a794c60ab534f5a46ab-192-v1.webp",
-    "medium": "/public/gallery-previews/fb472455b443a365b169392eb83f7f9bf3a016e498ca3a794c60ab534f5a46ab-720-v1.webp"
+    "medium": "/public/gallery-previews/fb472455b443a365b169392eb83f7f9bf3a016e498ca3a794c60ab534f5a46ab-720-v1.webp",
+    "large": "/public/gallery-previews/fb472455b443a365b169392eb83f7f9bf3a016e498ca3a794c60ab534f5a46ab-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/tracex/game-07.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/0d3ce892b61fd2f6cd82aade7d645396b15b460c2428158d4f8fcc73ff1f5e77-192-v1.webp",
-    "medium": "/public/gallery-previews/0d3ce892b61fd2f6cd82aade7d645396b15b460c2428158d4f8fcc73ff1f5e77-720-v1.webp"
+    "medium": "/public/gallery-previews/0d3ce892b61fd2f6cd82aade7d645396b15b460c2428158d4f8fcc73ff1f5e77-720-v1.webp",
+    "large": "/public/gallery-previews/0d3ce892b61fd2f6cd82aade7d645396b15b460c2428158d4f8fcc73ff1f5e77-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/ultıma/game-01.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/48e93e6c36271ac7480bc82efc40adb325dc028269bbf2f2883a08ecd41017ad-192-v1.webp",
-    "medium": "/public/gallery-previews/48e93e6c36271ac7480bc82efc40adb325dc028269bbf2f2883a08ecd41017ad-720-v1.webp"
+    "medium": "/public/gallery-previews/48e93e6c36271ac7480bc82efc40adb325dc028269bbf2f2883a08ecd41017ad-720-v1.webp",
+    "large": "/public/gallery-previews/48e93e6c36271ac7480bc82efc40adb325dc028269bbf2f2883a08ecd41017ad-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/ultıma/menu-01.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/fc8ebe3c55877f90315c699dd6cac3fb8df44789e165b61c3137857f00745f17-192-v1.webp",
-    "medium": "/public/gallery-previews/fc8ebe3c55877f90315c699dd6cac3fb8df44789e165b61c3137857f00745f17-720-v1.webp"
+    "medium": "/public/gallery-previews/fc8ebe3c55877f90315c699dd6cac3fb8df44789e165b61c3137857f00745f17-720-v1.webp",
+    "large": "/public/gallery-previews/fc8ebe3c55877f90315c699dd6cac3fb8df44789e165b61c3137857f00745f17-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/ultıma/menu-02.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/f76abc5866b125509ddcadc7a9d2b2bc7e171ed64e314ac1612265d3caa3377e-192-v1.webp",
-    "medium": "/public/gallery-previews/f76abc5866b125509ddcadc7a9d2b2bc7e171ed64e314ac1612265d3caa3377e-720-v1.webp"
+    "medium": "/public/gallery-previews/f76abc5866b125509ddcadc7a9d2b2bc7e171ed64e314ac1612265d3caa3377e-720-v1.webp",
+    "large": "/public/gallery-previews/f76abc5866b125509ddcadc7a9d2b2bc7e171ed64e314ac1612265d3caa3377e-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/ultıma/menu-03.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/2a320383e2578088a064a33101e91616f462e80e7311409a90bd53f40b70d4e9-192-v1.webp",
-    "medium": "/public/gallery-previews/2a320383e2578088a064a33101e91616f462e80e7311409a90bd53f40b70d4e9-720-v1.webp"
+    "medium": "/public/gallery-previews/2a320383e2578088a064a33101e91616f462e80e7311409a90bd53f40b70d4e9-720-v1.webp",
+    "large": "/public/gallery-previews/2a320383e2578088a064a33101e91616f462e80e7311409a90bd53f40b70d4e9-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/ultıma/menu-04.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/a4a248799280a614034286bf23bdac5257abbe59570f1596db5105d285fd5d7a-192-v1.webp",
-    "medium": "/public/gallery-previews/a4a248799280a614034286bf23bdac5257abbe59570f1596db5105d285fd5d7a-720-v1.webp"
+    "medium": "/public/gallery-previews/a4a248799280a614034286bf23bdac5257abbe59570f1596db5105d285fd5d7a-720-v1.webp",
+    "large": "/public/gallery-previews/a4a248799280a614034286bf23bdac5257abbe59570f1596db5105d285fd5d7a-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/ultıma/menu-05.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/8568e06d879e8a8b99efae5a561009fcf2475ddcd6982fc964f488c085381a66-192-v1.webp",
-    "medium": "/public/gallery-previews/8568e06d879e8a8b99efae5a561009fcf2475ddcd6982fc964f488c085381a66-720-v1.webp"
+    "medium": "/public/gallery-previews/8568e06d879e8a8b99efae5a561009fcf2475ddcd6982fc964f488c085381a66-720-v1.webp",
+    "large": "/public/gallery-previews/8568e06d879e8a8b99efae5a561009fcf2475ddcd6982fc964f488c085381a66-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/ultıma/menu-06.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/7c5e736c9af519b1005f48f101dfeb222991d300d7d55164dc9adb79d6a3ca22-192-v1.webp",
-    "medium": "/public/gallery-previews/7c5e736c9af519b1005f48f101dfeb222991d300d7d55164dc9adb79d6a3ca22-720-v1.webp"
+    "medium": "/public/gallery-previews/7c5e736c9af519b1005f48f101dfeb222991d300d7d55164dc9adb79d6a3ca22-720-v1.webp",
+    "large": "/public/gallery-previews/7c5e736c9af519b1005f48f101dfeb222991d300d7d55164dc9adb79d6a3ca22-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/ultıma/menu-07.png": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/f620b5f2379ee101cd96f47aae4cf31ba94d041a60a99d64fada0a7ccbaa77d6-192-v1.webp",
-    "medium": "/public/gallery-previews/f620b5f2379ee101cd96f47aae4cf31ba94d041a60a99d64fada0a7ccbaa77d6-720-v1.webp"
+    "medium": "/public/gallery-previews/f620b5f2379ee101cd96f47aae4cf31ba94d041a60a99d64fada0a7ccbaa77d6-720-v1.webp",
+    "large": "/public/gallery-previews/f620b5f2379ee101cd96f47aae4cf31ba94d041a60a99d64fada0a7ccbaa77d6-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/viento/game-01.WEBP": {
     "width": 1000,
@@ -545,27 +693,37 @@ export const renditions = {
   "/public/assets/products/gallery/zolo/game-01.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/5ccd0759e7ee84aa765f9d56ddbb7b094b03597c4a31d6fb1c518caa8bace960-192-v1.webp",
-    "medium": "/public/gallery-previews/5ccd0759e7ee84aa765f9d56ddbb7b094b03597c4a31d6fb1c518caa8bace960-720-v1.webp"
+    "medium": "/public/gallery-previews/5ccd0759e7ee84aa765f9d56ddbb7b094b03597c4a31d6fb1c518caa8bace960-720-v1.webp",
+    "large": "/public/gallery-previews/5ccd0759e7ee84aa765f9d56ddbb7b094b03597c4a31d6fb1c518caa8bace960-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/zolo/game-02.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/081d743cbf7ccb50668a9970159afac7549a330e2e47c3fae00473f9ab708892-192-v1.webp",
-    "medium": "/public/gallery-previews/081d743cbf7ccb50668a9970159afac7549a330e2e47c3fae00473f9ab708892-720-v1.webp"
+    "medium": "/public/gallery-previews/081d743cbf7ccb50668a9970159afac7549a330e2e47c3fae00473f9ab708892-720-v1.webp",
+    "large": "/public/gallery-previews/081d743cbf7ccb50668a9970159afac7549a330e2e47c3fae00473f9ab708892-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/zolo/game-03.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/4cfc66a39ce63e9315aea305842216bae6c2f091016c34f28b44f6c0e38fe85d-192-v1.webp",
-    "medium": "/public/gallery-previews/4cfc66a39ce63e9315aea305842216bae6c2f091016c34f28b44f6c0e38fe85d-720-v1.webp"
+    "medium": "/public/gallery-previews/4cfc66a39ce63e9315aea305842216bae6c2f091016c34f28b44f6c0e38fe85d-720-v1.webp",
+    "large": "/public/gallery-previews/4cfc66a39ce63e9315aea305842216bae6c2f091016c34f28b44f6c0e38fe85d-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/zolo/game-04.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/a7818bd9e90f4840604602928fff08e79cd56fbf58862ce3386a13b8c6caa3ae-192-v1.webp",
-    "medium": "/public/gallery-previews/a7818bd9e90f4840604602928fff08e79cd56fbf58862ce3386a13b8c6caa3ae-720-v1.webp"
+    "medium": "/public/gallery-previews/a7818bd9e90f4840604602928fff08e79cd56fbf58862ce3386a13b8c6caa3ae-720-v1.webp",
+    "large": "/public/gallery-previews/a7818bd9e90f4840604602928fff08e79cd56fbf58862ce3386a13b8c6caa3ae-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gallery/zolo/game-05.jpeg": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/b83d4d276764836afa5dda50f92f8b6d599e43c268428099e1f6630b222ff4b0-192-v1.webp",
-    "medium": "/public/gallery-previews/b83d4d276764836afa5dda50f92f8b6d599e43c268428099e1f6630b222ff4b0-720-v1.webp"
+    "medium": "/public/gallery-previews/b83d4d276764836afa5dda50f92f8b6d599e43c268428099e1f6630b222ff4b0-720-v1.webp",
+    "large": "/public/gallery-previews/b83d4d276764836afa5dda50f92f8b6d599e43c268428099e1f6630b222ff4b0-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/gbox.webp": {
     "width": 600,
@@ -578,7 +736,9 @@ export const renditions = {
   "/public/assets/products/h-kernel.PNG": {
     "width": 1280,
     "thumbnail": "/public/gallery-previews/523202d3d737b942b3fed873bfd8a8aaabb35ff9fbc64b4111642ee05e19f7c0-192-v1.webp",
-    "medium": "/public/gallery-previews/523202d3d737b942b3fed873bfd8a8aaabb35ff9fbc64b4111642ee05e19f7c0-720-v1.webp"
+    "medium": "/public/gallery-previews/523202d3d737b942b3fed873bfd8a8aaabb35ff9fbc64b4111642ee05e19f7c0-720-v1.webp",
+    "large": "/public/gallery-previews/523202d3d737b942b3fed873bfd8a8aaabb35ff9fbc64b4111642ee05e19f7c0-large-v1.webp",
+    "largeWidth": 1280
   },
   "/public/assets/products/kingmod-optimized.webp": {
     "width": 640,
@@ -595,7 +755,9 @@ export const renditions = {
   "/public/assets/products/lebro-oxide.JPG": {
     "width": 1254,
     "thumbnail": "/public/gallery-previews/0e6e5afbaeed47b3252ac3a6c2dae2b34591676de48ac381f1610288bfa6bb45-192-v1.webp",
-    "medium": "/public/gallery-previews/0e6e5afbaeed47b3252ac3a6c2dae2b34591676de48ac381f1610288bfa6bb45-720-v1.webp"
+    "medium": "/public/gallery-previews/0e6e5afbaeed47b3252ac3a6c2dae2b34591676de48ac381f1610288bfa6bb45-720-v1.webp",
+    "large": "/public/gallery-previews/0e6e5afbaeed47b3252ac3a6c2dae2b34591676de48ac381f1610288bfa6bb45-large-v1.webp",
+    "largeWidth": 1254
   },
   "/public/assets/products/magic-optimized.webp": {
     "width": 600,
@@ -612,7 +774,9 @@ export const renditions = {
   "/public/assets/products/moon.jpeg": {
     "width": 1254,
     "thumbnail": "/public/gallery-previews/f88a48440d4bbcfa03a63c58df259cc13c458e8d8c342c27373d68c2c3759726-192-v1.webp",
-    "medium": "/public/gallery-previews/f88a48440d4bbcfa03a63c58df259cc13c458e8d8c342c27373d68c2c3759726-720-v1.webp"
+    "medium": "/public/gallery-previews/f88a48440d4bbcfa03a63c58df259cc13c458e8d8c342c27373d68c2c3759726-720-v1.webp",
+    "large": "/public/gallery-previews/f88a48440d4bbcfa03a63c58df259cc13c458e8d8c342c27373d68c2c3759726-large-v1.webp",
+    "largeWidth": 1254
   },
   "/public/assets/products/oasis-optimized.webp": {
     "width": 800,
@@ -653,7 +817,9 @@ export const renditions = {
   "/public/assets/products/shield.jpeg": {
     "width": 1024,
     "thumbnail": "/public/gallery-previews/86ac35aeea0d9eeecfdda1b0a1ad716f600143096085a6ee0dfbdbfd314ab970-192-v1.webp",
-    "medium": "/public/gallery-previews/86ac35aeea0d9eeecfdda1b0a1ad716f600143096085a6ee0dfbdbfd314ab970-720-v1.webp"
+    "medium": "/public/gallery-previews/86ac35aeea0d9eeecfdda1b0a1ad716f600143096085a6ee0dfbdbfd314ab970-720-v1.webp",
+    "large": "/public/gallery-previews/86ac35aeea0d9eeecfdda1b0a1ad716f600143096085a6ee0dfbdbfd314ab970-large-v1.webp",
+    "largeWidth": 1024
   },
   "/public/assets/products/star-optimized.webp": {
     "width": 640,

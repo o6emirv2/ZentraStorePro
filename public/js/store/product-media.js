@@ -118,3 +118,16 @@ export function imageRenditions(source) {
     return null;
   }
 }
+
+// Candidate sources for a full-width gallery or showcase image: the 720 px WebP
+// and, where generated, a WebP at the original resolution. The original file (often
+// a 1.5-2.5 MB PNG) is then never a candidate; it stays one tap away through
+// "Tam boy görseli aç" and serves as the fallback if a rendition fails to load.
+export function responsiveImageSet(source) {
+  const variant = imageRenditions(source);
+  if (!variant?.medium) return null;
+  const largest = variant.large
+    ? variant.large + ' ' + (variant.largeWidth || variant.width) + 'w'
+    : encodeURI(source).replaceAll(',', '%2C') + ' ' + variant.width + 'w';
+  return { sizes: '100vw', srcset: variant.medium + ' 720w, ' + largest };
+}
