@@ -14,6 +14,16 @@ const output = path.resolve(process.env.PURCHASE_BROWSER_OUTPUT || "test-results
 
 async function main() {
   fs.mkdirSync(output, { recursive: true });
+  // E-mail stays on, with the provider replaced at its HTTP boundary: every message the store
+  // sends is recorded here and nothing leaves this machine.
+  process.env.RESEND_API_KEY = "re_" + require("node:crypto").randomBytes(24).toString("base64url");
+  process.env.EMAIL_NOTIFICATIONS_ENABLED = "true";
+  const sent = [], networkFetch = global.fetch;
+  global.fetch = async (url, options) => {
+    if (!String(url).startsWith("https://api.resend.com/")) return networkFetch(url, options);
+    sent.push(JSON.parse(options.body));
+    return { ok: true, status: 200, json: async () => ({ id: require("node:crypto").randomUUID() }) };
+  };
   const app = await applicationFixture({ transientStore: "memory", rateLimitStore: "memory" });
   const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : { channel: "chrome" }), args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"] });
   const cases = [], errors = [], pages = [];
@@ -174,6 +184,7 @@ async function main() {
       await route.abort("connectionreset");
     }, { times: 1 });
     const ordersBeforeLostReply = orderCount(), postsBeforeLostReply = orderPosts.length;
+    const knownOrders = new Set([...app.db.records.keys()].filter((id) => id.startsWith("storeOrders/")));
     await member.locator("#checkoutButton").click();
     await member.locator(".notification-center", { hasText: "Sipariş kaydı doğrulandı" }).first().waitFor();
     assert.equal(reached, 1);
@@ -181,6 +192,8 @@ async function main() {
     assert.equal(orderCount() - ordersBeforeLostReply, 1, "exactly one order was stored");
     assert.equal(memberBalance(), plan.priceKurus * 3, "charged exactly once");
     assert.equal(available(), 0, "exactly one key left the vault");
+    const lostReplyOrder = [...app.db.records.keys()].filter((id) => id.startsWith("storeOrders/")).find((id) => !knownOrders.has(id));
+    knownOrders.add(lostReplyOrder);
     record("lost-reply-is-recovered-without-a-second-charge", { reachedServer: reached });
 
     // 6. Retry after a request that never arrived: the check finds no order, the page offers to
@@ -199,7 +212,21 @@ async function main() {
     assert.equal(orderCount() - ordersBeforeResend, 1, "exactly one order was stored");
     assert.equal(memberBalance(), plan.priceKurus * 2, "charged exactly once");
     assert.equal(available(), 0, "exactly one key left the vault");
+    const resentOrder = [...app.db.records.keys()].filter((id) => id.startsWith("storeOrders/")).find((id) => !knownOrders.has(id));
     record("unsent-order-is-resent-once-with-the-same-key", { sameKey: true });
+
+    // 7. External effect, checked at the provider boundary: each stored order produced one
+    //    payment e-mail and the provider received it once, also after both retries.
+    await require("../server/email/service").run();
+    const orders = ["storeOrders/" + order.id, lostReplyOrder, resentOrder];
+    for (const id of orders) {
+      const jobs = [...app.db.records.entries()].filter(([key, row]) => key.startsWith("storeEmailOutbox/") && row.type === "paid_delivered" && row.data?.orderId === id.slice("storeOrders/".length));
+      assert.equal(jobs.length, 1, "one payment e-mail queued for " + id);
+      assert.equal(jobs[0][1].state, "accepted", "the provider accepted it");
+    }
+    const paymentMails = sent.filter((message) => /Ödemeniz onaylandı/.test(String(message.text || "")));
+    assert.equal(paymentMails.length, orders.length, "the provider received each payment e-mail once");
+    record("each-order-sends-one-payment-email-even-after-retries", { orders: orders.length, providerMessages: paymentMails.length });
 
     assert.deepEqual(errors, []);
     fs.writeFileSync(path.join(output, "browser-results.json"), JSON.stringify({ passed: cases.length, failed: 0, browser: await browser.version(), livePayments: 0, pageErrors: errors, cases }, null, 2));
