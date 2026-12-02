@@ -123,3 +123,5 @@ button,.button,.primary-action,.secondary-action,.primary-btn,.icon-action{min-h
 
 /* A dialog focused on its own frame (see app-ui.js) shows no ring; its controls keep theirs. */
 [role="dialog"][tabindex="-1"]:focus{outline:none}
+/* Native sheets focused on their own frame show no ring either. */
+dialog[tabindex="-1"]:focus{outline:none}

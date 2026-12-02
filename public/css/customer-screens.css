@@ -165,3 +165,18 @@
 .account-page__rows .account-row span {min-width:0;overflow-wrap:anywhere}
 .account-page :focus-visible {outline:2px solid #a9b7ff;outline-offset:-3px}
 @media(max-width:680px){.account-summary{grid-template-columns:minmax(0,1fr);gap:10px}.account-summary .account-page__identity{padding:12px}.account-page__wallet-heading{gap:8px}}
+
+/* Desktop: the customer centre's navigation is a tab bar under the header (the phone
+   layout keeps its bottom bar). Tabs keep 44 px touch targets for tablets and phones in
+   landscape. */
+@media(min-width:900px){
+ .client-shell{grid-template-rows:auto auto minmax(0,1fr)}
+ .client-nav{grid-row:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 24px;border-top:0;border-bottom:1px solid #2B3853;background:#0D1527}
+ .client-nav button{display:inline-flex;flex-direction:row;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:1px solid transparent;border-radius:12px;transition:background-color .18s ease,border-color .18s ease,color .18s ease}
+ .client-nav button:hover{background:#16213A;color:#DDE4F5}
+ .client-nav button.is-active{border-color:#3D4E7A}
+ .client-nav button>span{font-size:15px}
+ .client-nav button small{font-size:14px}
+ .client-main{grid-row:3}
+}
+@media(min-width:900px) and (prefers-reduced-motion:reduce){.client-nav button{transition:none}}

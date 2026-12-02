@@ -328,7 +328,10 @@ export function installAccountHub({ navigate, doc = document, view = window } = 
     }
     active = mountAccountSheet({dialog, route, doc, view, recovery, open, close, navigate, requireLogin});
     dialog.showModal();
-    dialog.querySelector('[data-hub-close]').focus({preventScroll:true});
+    // The sheet takes focus on its frame: its title is announced and the close button
+    // does not open highlighted. Tab reaches the close button first.
+    if (!dialog.hasAttribute('tabindex')) dialog.setAttribute('tabindex', '-1');
+    dialog.focus({preventScroll:true});
     const sheet=active;
     await sheet.render();
     if (active===sheet && options.history===false && view.history.state?.zentraHub) {

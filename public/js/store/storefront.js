@@ -5,6 +5,7 @@ import { safeStorePath } from "../app/routes.mjs?v=113";
 import { PRODUCT_MEDIA_GROUPS, productCardSources, configuredShowcaseMedia } from './product-media.js?v=117';
 
 import { installAppUI, spinnerMarkup, skeletonMarkup, setActionBusy, beginRegion, animateView, restoreViewScroll, confirmDiscard, confirmOperation, setFieldError, clearFieldError } from '../ui/app-ui.js?v=118';
+import { installReveal } from '../ui/reveal.js?v=119';
 import { createPurchaseTracker } from './purchase-tracker.js?v=113';
 import { isUncertainMutationError } from '../request-utils.js?v=113';
 import { createRequestId, friendlyStoreError, loadStoreRuntimeConfig, storeApi } from './api.js?v=118';
@@ -550,7 +551,7 @@ let snowfallModule = null;
 function syncWinterMode(enabled) {
   document.documentElement.dataset.winterMode = enabled ? 'on' : 'off';
   if (!enabled && !snowfallModule) return;
-  snowfallModule ??= import('../ui/snowfall.js?v=118');
+  snowfallModule ??= import('../ui/snowfall.js?v=119');
   snowfallModule.then((module) => module.setSnowfall(document.documentElement.dataset.winterMode === 'on')).catch(() => {});
 }
 
@@ -2991,6 +2992,7 @@ export async function bootStorefront() {
   if (document.documentElement.dataset.storefrontBooted === '1') return;
   document.documentElement.dataset.storefrontBooted = '1';
   installAppUI();
+  installReveal();
   let storage;
   try { storage = window.localStorage; } catch {}
   cartBridge = createProfileCart({ storage, request:storeApi, display:restoreCart, report:error=>showNotice('warning','Sepet hesabınıza kaydedilemedi',friendlyStoreError(error)) });

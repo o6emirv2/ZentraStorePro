@@ -32,7 +32,7 @@ function errorDetails(error) {
 // a rejected form, a missing record) are warnings on stdout, so the error view of the
 // hosting log only shows what needs attention.
 function logError(error, context = {}) {
-  const level = context.level === "warn" ? "warn" : "error";
+  const level = ["warn", "info"].includes(context.level) ? context.level : "error";
   const row = {
     timestamp: new Date().toISOString(),
     level,
@@ -77,6 +77,15 @@ function logError(error, context = {}) {
   (level === "error" ? process.stderr : process.stdout).write(`${JSON.stringify(row)}\n`);
 }
 
+// Outcomes that need no attention are recorded at "info", so every warning in the
+// hosting log is worth a look: a signed-out visitor reaching a page that needs an account
+// without presenting any credential, and a client that closed the connection itself
+// (http.aborted). A presented token or session cookie that is rejected (tampered, forged
+// or expired) stays a warning.
+const presentedCredential = (req) =>
+  req.headers.authorization !== undefined ||
+  /(?:^|;\s*)(?:__Host-)?zentra_session=/.test(String(req.headers.cookie || ""));
+
 function requestErrorObserver(req, res, next) {
   const startedAt = process.hrtime.bigint();
   const json = res.json;
@@ -96,10 +105,16 @@ function requestErrorObserver(req, res, next) {
   res.once("finish", () => {
     finished = true;
     if (res.statusCode < 400 && !res.locals.errorCode) return;
+    const code = res.locals.errorCode || `HTTP_${res.statusCode}`;
     logError(res.locals.requestError, {
-      level: res.statusCode >= 500 ? "error" : "warn",
+      level:
+        res.statusCode >= 500
+          ? "error"
+          : code === "AUTH_REQUIRED" && !presentedCredential(req)
+            ? "info"
+            : "warn",
       event: "http.error",
-      code: res.locals.errorCode || `HTTP_${res.statusCode}`,
+      code,
       method: req.method,
       route: req.route?.path
         ? `${req.baseUrl || ""}${req.route.path}`
@@ -112,7 +127,7 @@ function requestErrorObserver(req, res, next) {
   res.once("close", () => {
     if (!finished && !res.writableFinished)
       logError(null, {
-        level: "warn",
+        level: "info",
         event: "http.aborted",
         code: "RESPONSE_ABORTED",
         method: req.method,

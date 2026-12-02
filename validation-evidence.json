@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "checkedAt": 1796198781424,
-  "sourceDigest": "805442904f9906e98c5eabd052d132aad58ca9c46f73560cbf1f2b79e662a14e",
+  "checkedAt": 1796216582757,
+  "sourceDigest": "fe7f2b1bd14f4034473d1cd4506831f409b089c81e28570add5f347822a60931",
   "source": {
     "exitCode": 0
   },
@@ -13,9 +13,9 @@
   },
   "regression": {
     "exitCode": 0,
-    "passed": 769,
+    "passed": 772,
     "failed": 0,
-    "total": 769,
+    "total": 772,
     "skipped": 0,
     "suites": {
       "accessibility-contrast-regression.cjs": {
@@ -557,6 +557,17 @@
         "suites": 0,
         "verified": true
       },
+      "log-level-regression.cjs": {
+        "tests": 3,
+        "failed": 0,
+        "passed": 3,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "topLevel": 3,
+        "suites": 0,
+        "verified": true
+      },
       "logging-regression.cjs": {
         "tests": 2,
         "failed": 0,
@@ -1079,7 +1090,7 @@
   },
   "dependencies": {
     "verified": true,
-    "checkedAt": 1796198820645,
+    "checkedAt": 1796216623728,
     "scopes": {
       "server": {
         "verified": true,

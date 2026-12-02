@@ -233,8 +233,16 @@ async function main() {
     await calm.locator("[data-store-product]").first().waitFor();
     await calm.waitForTimeout(800);
     assert.equal(await calm.evaluate(() => document.documentElement.dataset.winterMode), "on");
-    assert.equal(await calm.locator("canvas[data-snowfall]").count(), 0);
-    record("winter-mode-shows-no-motion-to-reduced-motion-visitors");
+    // Reduced motion still shows winter mode, as a still snowy scene: visible, never moving.
+    const still = await calm.evaluate(async () => {
+      const layers = [...document.querySelectorAll("canvas[data-snowfall]")].map(canvas => [canvas.dataset.snowfall, canvas.dataset.snowfallMode]);
+      const back = document.querySelector('canvas[data-snowfall="back"]');
+      const sample = () => { const copy = document.createElement("canvas"); copy.width = back.width; copy.height = back.height; const context = copy.getContext("2d"); context.drawImage(back, 0, 0); const data = context.getImageData(0, 0, copy.width, copy.height).data; let lit = 0, at = 0; for (let i = 3; i < data.length; i += 4) if (data[i] > 8) { lit++; at += i; } return { lit, at }; };
+      const first = sample(); await new Promise(resolve => setTimeout(resolve, 500)); const second = sample();
+      return { layers: layers.sort(), visible: first.lit > 0, moving: first.at !== second.at };
+    });
+    assert.deepEqual(still, { layers: [["back", "still"], ["front", "still"]], visible: true, moving: false });
+    record("winter-mode-shows-still-snow-to-reduced-motion-visitors");
     await winterToggle.click();
     assert.equal(await admin.locator("#contentWinterMode").isChecked(), false);
     await save(admin, admin.locator("#contentForm [type=submit]"), "/api/admin/store/content");

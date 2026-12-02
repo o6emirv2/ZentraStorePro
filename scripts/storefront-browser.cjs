@@ -119,6 +119,29 @@ async function main() {
     assert.deepEqual(coldState, { errorShown: false, loadingHidden: true, errorNotice: false });
     await cold.close();
     cases.push({ name: 'cold-start-loads-without-error', catalogCalls });
+    // Sections below the first screen ease in as they scroll into view; nothing on the
+    // first screen is ever held back, and reduced motion holds nothing back at all.
+    await resetLimits();
+    const reveal = {};
+    for (const [mode, reducedMotion] of [['motion', 'no-preference'], ['reduced', 'reduce']]) {
+      const revealContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion });
+      await revealContext.route('https://www.gstatic.com/firebasejs/**', r => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: firebaseSdk }));
+      const revealPage = await revealContext.newPage();
+      await revealPage.goto(app.origin, { waitUntil: 'domcontentloaded' });
+      await revealPage.waitForFunction(() => document.documentElement.dataset.storefrontStatus === 'ready');
+      const snapshot = () => revealPage.evaluate(() => [...document.querySelectorAll('[data-reveal]')].map(el => ({ firstScreen: el.getBoundingClientRect().top <= innerHeight, pending: el.classList.contains('reveal-pending'), opacity: Number(getComputedStyle(el).opacity) })));
+      const top = await snapshot();
+      await revealPage.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      await revealPage.waitForTimeout(900);
+      const bottom = await snapshot();
+      assert.ok(top.filter(row => row.firstScreen).every(row => !row.pending && row.opacity === 1), JSON.stringify(top));
+      if (mode === 'motion') assert.ok(top.some(row => row.pending), JSON.stringify(top));
+      else assert.ok(top.every(row => !row.pending), JSON.stringify(top));
+      assert.ok(bottom.every(row => !row.pending && row.opacity === 1), JSON.stringify(bottom));
+      reveal[mode] = top.filter(row => row.pending).length;
+      await revealContext.close();
+    }
+    cases.push({ name: 'sections-ease-in-without-hiding-the-first-screen', heldBack: reveal });
     await resetLimits();
     assert.deepEqual(pageErrors, []); assert.deepEqual(assetFailures, []);
     Object.assign(results, { pageErrors, assetFailures, passed: cases.length, failed: 0 });

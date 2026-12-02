@@ -6,8 +6,11 @@
 // the snowfall stays visible where the panels cover the background; it sits below the
 // header, the menus and every dialog, and never takes a click. Flakes are soft round
 // sprites that fall a little briskly with a gentle sway and a slowly turning wind. The
-// loop pauses while the tab is hidden, adapts the flake count to the viewport and to a
-// slow device, and never runs for visitors who ask for reduced motion.
+// loop pauses while the tab is hidden or a dialog covers the page, and adapts the flake
+// count to the viewport and to a slow device.
+//
+// Visitors who ask for reduced motion (system setting or the store's own display
+// setting) still see winter mode, as a still snowy scene drawn once: no motion at all.
 
 const LAYERS = [
   { plane: 'back', share: 0.38, radius: [1.0, 1.8], speed: [48, 74], alpha: [0.36, 0.6], sway: 10 },
@@ -19,6 +22,7 @@ const LAYERS = [
 // (1100), search suggestions (80) and dialogs (2000).
 const PLANES = { back: '-1', front: '60' };
 const SPRITE = 64;
+const FADE_MS = 900;
 let active = null;
 
 const between = ([min, max]) => min + Math.random() * (max - min);
@@ -65,18 +69,21 @@ function flake(width, height, layer, anywhere) {
   };
 }
 
-function surface(plane) {
+function surface(plane, still) {
   const canvas = document.createElement('canvas');
   canvas.className = 'snowfall';
   canvas.setAttribute('aria-hidden', 'true');
   canvas.dataset.snowfall = plane;
-  canvas.style.cssText = `position:fixed;inset:0;width:100%;height:100%;z-index:${PLANES[plane]};pointer-events:none;display:block;opacity:0;transition:opacity .9s ease`;
+  canvas.dataset.snowfallMode = still ? 'still' : 'falling';
+  // The falling snow fades in and out; the still scene simply appears and goes.
+  canvas.style.cssText = `position:fixed;inset:0;width:100%;height:100%;z-index:${PLANES[plane]};pointer-events:none;display:block;opacity:${still ? 1 : 0}${still ? '' : `;transition:opacity ${FADE_MS}ms ease`}`;
   return { canvas, context: canvas.getContext('2d', { alpha: true }) };
 }
 
 function start() {
-  if (active || reducedMotion() || typeof document === 'undefined') return;
-  const planes = { back: surface('back'), front: surface('front') };
+  if (active || typeof document === 'undefined') return;
+  const still = reducedMotion();
+  const planes = { back: surface('back', still), front: surface('front', still) };
   if (!planes.back.context || !planes.front.context) return;
   const image = sprite();
   const lowPower = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
@@ -88,6 +95,16 @@ function start() {
     state.flakes.length = Math.min(state.flakes.length, count);
     while (state.flakes.length < count) state.flakes.push(flake(state.width, state.height, pickLayer(), anywhere));
   };
+  const paint = () => {
+    for (const { context } of Object.values(planes)) context.clearRect(0, 0, state.width, state.height);
+    for (const item of state.flakes) {
+      const size = item.radius * 4;
+      const { context } = planes[item.layer.plane];
+      context.globalAlpha = item.alpha;
+      context.drawImage(image, item.x - size / 2, item.y - size / 2, size, size);
+    }
+    for (const { context } of Object.values(planes)) context.globalAlpha = 1;
+  };
   const resize = () => {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     state.width = window.innerWidth;
@@ -98,6 +115,7 @@ function start() {
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
     }
     fill(true);
+    if (still) paint();
   };
   const draw = (now) => {
     state.frame = requestAnimationFrame(draw);
@@ -108,29 +126,25 @@ function start() {
     state.slow = delta > 0.034 ? state.slow + 1 : Math.max(0, state.slow - 1);
     if (state.slow > 90 && state.scale > 0.35) { state.scale *= 0.7; state.slow = 0; fill(false); }
     const wind = Math.sin(state.time / 9) * 14 + Math.sin(state.time / 3.7) * 4;
-    for (const { context } of Object.values(planes)) context.clearRect(0, 0, state.width, state.height);
     for (const item of state.flakes) {
       item.y += item.speed * delta;
       item.x += (wind * (0.4 + item.layer.sway / 40) + Math.sin(state.time * item.swing + item.phase) * item.layer.sway) * delta;
       if (item.y - item.radius * 3 > state.height) Object.assign(item, flake(state.width, state.height, item.layer, false));
       if (item.x < -12) item.x += state.width + 24; else if (item.x > state.width + 12) item.x -= state.width + 24;
-      const size = item.radius * 4;
-      const { context } = planes[item.layer.plane];
-      context.globalAlpha = item.alpha;
-      context.drawImage(image, item.x - size / 2, item.y - size / 2, size, size);
     }
-    for (const { context } of Object.values(planes)) context.globalAlpha = 1;
+    paint();
   };
   // Hidden tab or a dialog covering the page: nothing to see, so nothing is drawn.
   const covered = () => document.documentElement.classList.contains('app-dialog-open');
   const visibility = () => {
     cancelAnimationFrame(state.frame);
     state.last = 0;
-    if (!document.hidden && !covered()) state.frame = requestAnimationFrame(draw);
+    if (!still && !document.hidden && !covered()) state.frame = requestAnimationFrame(draw);
   };
   const dialogs = new MutationObserver(visibility);
+  // A changed motion preference switches between the falling and the still snow.
   const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-  const motionChange = () => { if (reducedMotion()) stop(); };
+  const motionChange = () => { if (reducedMotion() !== still) { stop(); start(); } };
 
   // The page's own stacking context keeps the back layer above the page background.
   document.body.style.isolation = 'isolate';
@@ -138,12 +152,14 @@ function start() {
   document.body.append(planes.front.canvas);
   resize();
   window.addEventListener('resize', resize, { passive: true });
-  document.addEventListener('visibilitychange', visibility);
-  dialogs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   motion?.addEventListener?.('change', motionChange);
-  visibility();
-  // The snow drifts in and out instead of appearing or vanishing at once.
-  requestAnimationFrame(() => { for (const { canvas } of Object.values(planes)) canvas.style.opacity = '1'; });
+  if (!still) {
+    document.addEventListener('visibilitychange', visibility);
+    dialogs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    visibility();
+    // The snow drifts in instead of appearing at once.
+    requestAnimationFrame(() => { for (const { canvas } of Object.values(planes)) canvas.style.opacity = '1'; });
+  }
   active = () => {
     window.removeEventListener('resize', resize);
     document.removeEventListener('visibilitychange', visibility);
@@ -154,7 +170,7 @@ function start() {
       cancelAnimationFrame(state.frame);
       for (const { canvas } of Object.values(planes)) canvas.remove();
       if (!document.querySelector('canvas[data-snowfall]')) document.body.style.isolation = '';
-    }, reducedMotion() ? 0 : 900);
+    }, still ? 0 : FADE_MS);
   };
 }
 

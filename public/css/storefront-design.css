@@ -156,3 +156,9 @@
 
 /* Explains a long first load while the hosting server wakes up. */
 .catalog-loading__note{margin:2px 0 0;max-width:52ch;color:var(--app-muted);font-size:13px;line-height:1.55}
+
+/* Sections below the first screen ease in as they scroll into view (see reveal.js). */
+/* Held back instantly; only the reveal itself is animated. */
+[data-reveal].reveal-pending{opacity:0;transform:translateY(16px)}
+[data-reveal].is-revealed{transition:opacity .55s cubic-bezier(.2,.8,.2,1),transform .55s cubic-bezier(.2,.8,.2,1)}
+@media(prefers-reduced-motion:reduce){[data-reveal].is-revealed{transition:none}[data-reveal].reveal-pending{opacity:1;transform:none}}
