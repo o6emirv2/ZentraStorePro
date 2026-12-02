@@ -1,6 +1,6 @@
 import { categoryKey, categoryLabel } from "../store/catalog-schema.mjs?v=113";
 import { cardStyle } from '../store/card-appearance.mjs?v=117';
-import { escape as e, money, icon, safeImage, empty } from "./ui.js?v=117";
+import { escape as e, money, icon, safeImage, empty } from "./ui.js?v=118";
 import { productGallery, galleryIndex } from "./gallery.mjs?v=113";
 import { PRODUCT_CATEGORIES, STORE_NAVIGATION, HOME_CATEGORIES, HOME_CHANNELS, channelDestination, activeDiscovery } from "./discovery.mjs?v=113";
 

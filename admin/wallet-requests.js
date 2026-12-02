@@ -1,5 +1,5 @@
-import {confirmManualPayment} from './admin-dialogs.js?v=116';
-import {escapeHtml as e} from './admin-core.js?v=116';
+import {confirmManualPayment} from './admin-dialogs.js?v=118';
+import {escapeHtml as e} from './admin-core.js?v=118';
 export function createWalletRequestsController({request,reauthenticate,allowed,notify}){
   let host,version=0;
   async function load(container){

@@ -1,14 +1,14 @@
 import { createActivity } from "../public/js/app/activity.mjs?v=113";
 import { inventoryView, bindInventory } from "./inventory-view.mjs?v=117";
-import { initPasswordFields } from "../public/js/app/ui.js?v=117";
+import { initPasswordFields } from "../public/js/app/ui.js?v=118";
 import {
   adminLayout,
   adminNavigation,
   resolveView,
 } from "./layout.mjs?v=117";
 import { walletView, bindWallet } from "./wallet-view.mjs?v=117";
-import { openWalletDialog, clearWalletState } from "./wallet.js?v=117";
-import { createCommerceWorkspace } from "./commerce.js?v=117";
+import { openWalletDialog, clearWalletState } from "./wallet.js?v=118";
+import { createCommerceWorkspace } from "./commerce.js?v=118";
 import { dismissPrivateDialogs } from "../public/js/app/session-view.mjs?v=113";
 import "../public/js/app/device.js?v=113";
 import { presentScreen } from "../public/js/app/motion.mjs?v=113";
@@ -25,7 +25,7 @@ import {
   busy,
   status,
   statusNames,
-} from "../public/js/app/ui.js?v=117";
+} from "../public/js/app/ui.js?v=118";
 import { productCards } from "./product-view.mjs?v=117";
 import { openProductEditor } from "./product-editor.mjs?v=117";
 import { isProductSettingsUpdate } from "./product-policy.mjs?v=113";

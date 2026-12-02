@@ -1,6 +1,6 @@
-import { createReviewThreads } from "./community-replies.mjs?v=117";
-import { escape as e, icon, date, modal, field, toast } from "./ui.js?v=117";
-import { profileAvatar, profileLabel, likerRow } from "./community-profile.mjs?v=117";
+import { createReviewThreads } from "./community-replies.mjs?v=118";
+import { escape as e, icon, date, modal, field, toast } from "./ui.js?v=118";
+import { profileAvatar, profileLabel, likerRow } from "./community-profile.mjs?v=118";
 const BASE = "/api/store/commerce/community";
 export function createCommunity({ api, userId, signIn }) {
   const states = new Map(),

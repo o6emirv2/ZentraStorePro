@@ -7,6 +7,7 @@ const formBaselines = new WeakMap();
 const fieldErrors = new WeakMap();
 let fieldErrorSequence = 0;
 const focusableSelector = 'a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])';
+const headerButtonSelector = '[data-close-layer],.dialog-close,.screen-icon-button';
 
 export function spinnerMarkup(size = 'small') {
   const safeSize = ['small', 'medium', 'large'].includes(size) ? size : 'small';
@@ -262,7 +263,13 @@ export function installAppUI() {
         previousFocus.focus({ preventScroll: true });
       } else if (!next.contains(document.activeElement)) {
         const target = [...next.querySelectorAll(focusableSelector)].find((el) => !el.closest('[hidden],[inert]') && el.getClientRects().length);
-        (target || next).focus({ preventScroll: true });
+        // A dialog whose first control is a header button (close, refresh) takes focus on
+        // its own frame: the screen reader announces its title and the close button does
+        // not open highlighted. Tab then reaches the first control.
+        if (!target || target.matches(headerButtonSelector)) {
+          if (!next.hasAttribute('tabindex')) next.setAttribute('tabindex', '-1');
+          next.focus({ preventScroll: true });
+        } else target.focus({ preventScroll: true });
       }
     } else if (previous && previousFocus?.isConnected && !previousFocus.closest('[inert],[hidden]')) {
       previousFocus.focus({ preventScroll: true });

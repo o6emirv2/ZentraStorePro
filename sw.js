@@ -1,5 +1,5 @@
 "use strict";
-const VERSION = "zentra-public-v121";
+const VERSION = "zentra-public-v122";
 const OFFLINE = "/offline.html";
 const UNAVAILABLE = "/unavailable.html";
 const PRECACHE = [

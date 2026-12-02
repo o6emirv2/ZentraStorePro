@@ -1,29 +1,29 @@
-import { createOperationsCenter } from './operations-center.js?v=117';
-import { createMemberCenter } from './member-center.js?v=116';
-import { createShowcaseEditor } from './showcase-editor.js?v=117';
+import { createOperationsCenter } from './operations-center.js?v=118';
+import { createMemberCenter } from './member-center.js?v=118';
+import { createShowcaseEditor } from './showcase-editor.js?v=118';
 import {versionedProductImage} from '../public/js/store/product-fields.js?v=117';
-import {createNotificationCampaigns} from './notification-campaigns.js?v=117';
-import {createWalletRequestsController} from './wallet-requests.js?v=116';
-import { createTemplateEditor } from './notification-templates.js?v=116';
+import {createNotificationCampaigns} from './notification-campaigns.js?v=118';
+import {createWalletRequestsController} from './wallet-requests.js?v=118';
+import { createTemplateEditor } from './notification-templates.js?v=118';
 import { advancedViews } from './layout.mjs?v=117';
-import { appearanceFields, readAppearance, installGalleryEditor } from './product-appearance.js?v=117';
+import { appearanceFields, readAppearance, installGalleryEditor } from './product-appearance.js?v=118';
 import { categoryLabel } from '../public/js/store/catalog-schema.mjs?v=113';
 import { prepareProductImage } from './product-image-upload.js?v=113';
-import { createPromoCodeManager } from './promo-codes.js?v=113';
+import { createPromoCodeManager } from './promo-codes.js?v=118';
 import { matchesAdminProduct, sortRecords, enhanceDataTables } from '../public/js/ui/list-controls.js?v=113';
-import { installAppUI, skeletonMarkup, runAction, beginRegion, animateView, rememberForms, hasUnsavedForms, confirmDiscard, setFieldError, setActionBusy, clearFieldError } from '../public/js/ui/app-ui.js?v=113';
-import { installErrorReporter } from '../public/js/ui/error-reporter.js?v=113';
+import { installAppUI, skeletonMarkup, runAction, beginRegion, animateView, rememberForms, hasUnsavedForms, confirmDiscard, setFieldError, setActionBusy, clearFieldError } from '../public/js/ui/app-ui.js?v=118';
+import { installErrorReporter } from '../public/js/ui/error-reporter.js?v=118';
 import { isUncertainMutationError } from '../public/js/request-utils.js?v=113';
-import { adminFetch, lockAdminInteractions, startAmbientCanvas, escapeHtml } from './admin-core.js?v=116';
+import { adminFetch, lockAdminInteractions, startAmbientCanvas, escapeHtml } from './admin-core.js?v=118';
 import { createNotificationCenter } from '/public/js/ui/notification-center.js?v=113';
 import { installInteractionGuard } from '/public/js/ui/interaction-guard.js?v=113';
 import { CATEGORY_PRESETS as PRODUCT_CATEGORY_PRESETS, categoryKey as productCategoryKey, normalizeProductId, validProductId, suggestProductId } from '../public/js/store/catalog-schema.mjs?v=113';
 
-import { createLinkManager } from './admin-links.js?v=116';
-import { createMaintenanceController } from './admin-maintenance.js?v=116';
-import { renderAuditCards } from './admin-audit.js?v=116';
-import { renderSecurityAssessment } from './admin-security.js?v=116';
-import { chooseOrderStatus, confirmManualPayment, openAdminDialog } from './admin-dialogs.js?v=116';
+import { createLinkManager } from './admin-links.js?v=118';
+import { createMaintenanceController } from './admin-maintenance.js?v=118';
+import { renderAuditCards } from './admin-audit.js?v=118';
+import { renderSecurityAssessment } from './admin-security.js?v=118';
+import { chooseOrderStatus, confirmManualPayment, openAdminDialog } from './admin-dialogs.js?v=118';
 
 installInteractionGuard();
 
@@ -1450,12 +1450,12 @@ async function loadContent() {
   const payload = await adminFetch('/api/admin/store/content'); const value = payload.storefront || {}; const a = value.announcement || {}; const s = value.services || {}; const support = value.support || {}; const home = value.home || {}; const visibility = value.categoryVisibility || {};
   showcaseEditor ??= createShowcaseEditor({ form: $('#showcaseForm'), request: adminFetch, authorize: requestAdminReauth, canWrite: () => hasPermission('store.content.write') });
   showcaseEditor.load(value, payload.showcaseProducts);
-  $('#contentMaintenance').checked = value.maintenance === true; $('#announcementEnabled').checked = a.enabled === true; $('#announcementTitle').value = a.title || ''; $('#announcementMessage').value = a.message || ''; $('#announcementTone').value = a.tone || 'info'; $('#announcementCtaLabel').value = a.ctaLabel || ''; $('#announcementCtaTarget').value = a.ctaTarget || 'catalog'; $('#serviceAutomatic').checked = s.automaticDelivery !== false; $('#serviceTelegram').checked = s.telegramSupport !== false; $('#serviceBalance').checked = s.balancePayment !== false; $('#contentTelegramUsername').value = support.telegramUsername || ''; $('#contentHomeTitle').value = home.title || ''; $('#contentHomeMessage').value = home.message || ''; $('#contentAndroidVisible').checked = visibility.android !== false; $('#contentIosVisible').checked = visibility.ios !== false;
+  $('#contentMaintenance').checked = value.maintenance === true; $('#contentWinterMode').checked = value.winterMode === true; $('#announcementEnabled').checked = a.enabled === true; $('#announcementTitle').value = a.title || ''; $('#announcementMessage').value = a.message || ''; $('#announcementTone').value = a.tone || 'info'; $('#announcementCtaLabel').value = a.ctaLabel || ''; $('#announcementCtaTarget').value = a.ctaTarget || 'catalog'; $('#serviceAutomatic').checked = s.automaticDelivery !== false; $('#serviceTelegram').checked = s.telegramSupport !== false; $('#serviceBalance').checked = s.balancePayment !== false; $('#contentTelegramUsername').value = support.telegramUsername || ''; $('#contentHomeTitle').value = home.title || ''; $('#contentHomeMessage').value = home.message || ''; $('#contentAndroidVisible').checked = visibility.android !== false; $('#contentIosVisible').checked = visibility.ios !== false;
   $$('[data-category-visibility]').forEach((input) => { input.checked = visibility[input.dataset.categoryVisibility] !== false; });
   state.loaded.add('content');
   const enabledServices = [s.automaticDelivery !== false, s.telegramSupport !== false, s.balancePayment !== false].filter(Boolean).length;
   const visibleCategories = [visibility.android !== false ? 'Android' : '', visibility.ios !== false ? 'iOS' : ''].filter(Boolean).join(' + ') || 'Kategori kapalı';
-  renderLiveStatus('#contentStatus', { icon: value.maintenance ? 'fa-screwdriver-wrench' : 'fa-bullhorn', title: value.maintenance ? 'Mağaza bakım modunda' : 'Mağaza satışa açık', detail: `${a.enabled ? 'Duyuru yayında' : 'Duyuru kapalı'} · ${enabledServices}/3 hizmet aktif · ${visibleCategories}`, tone: value.maintenance ? 'warning' : 'ok', meta: 'YAYIN AYARI' });
+  renderLiveStatus('#contentStatus', { icon: value.maintenance ? 'fa-screwdriver-wrench' : 'fa-bullhorn', title: value.maintenance ? 'Mağaza bakım modunda' : 'Mağaza satışa açık', detail: `${a.enabled ? 'Duyuru yayında' : 'Duyuru kapalı'} · ${enabledServices}/3 hizmet aktif · ${visibleCategories}${value.winterMode ? ' · Kış modu açık' : ''}`, tone: value.maintenance ? 'warning' : 'ok', meta: 'YAYIN AYARI' });
 }
 
 let linkManager;
@@ -1610,7 +1610,7 @@ async function savePromotion(event) {
 async function saveContent(event) {
   if (!requirePermission('store.content.write', 'İçerik güncelleme')) { event.preventDefault(); return; }
   event.preventDefault(); if (!(await requestAdminReauth())) return;
-  const body = { maintenance: $('#contentMaintenance').checked, announcement: { enabled: $('#announcementEnabled').checked, title: $('#announcementTitle').value, message: $('#announcementMessage').value, tone: $('#announcementTone').value, ctaLabel: $('#announcementCtaLabel').value, ctaTarget: $('#announcementCtaTarget').value }, services: { automaticDelivery: $('#serviceAutomatic').checked, telegramSupport: $('#serviceTelegram').checked, balancePayment: $('#serviceBalance').checked }, support: { telegramUsername: $('#contentTelegramUsername').value }, home: { title: $('#contentHomeTitle').value, message: $('#contentHomeMessage').value }, categoryVisibility: { android: $('#contentAndroidVisible').checked, ios: $('#contentIosVisible').checked,
+  const body = { maintenance: $('#contentMaintenance').checked, winterMode: $('#contentWinterMode').checked, announcement: { enabled: $('#announcementEnabled').checked, title: $('#announcementTitle').value, message: $('#announcementMessage').value, tone: $('#announcementTone').value, ctaLabel: $('#announcementCtaLabel').value, ctaTarget: $('#announcementCtaTarget').value }, services: { automaticDelivery: $('#serviceAutomatic').checked, telegramSupport: $('#serviceTelegram').checked, balancePayment: $('#serviceBalance').checked }, support: { telegramUsername: $('#contentTelegramUsername').value }, home: { title: $('#contentHomeTitle').value, message: $('#contentHomeMessage').value }, categoryVisibility: { android: $('#contentAndroidVisible').checked, ios: $('#contentIosVisible').checked,
     ...Object.fromEntries($$('[data-category-visibility]').map((input) => [input.dataset.categoryVisibility, input.checked])) } };
   try { await adminFetch('/api/admin/store/content', { method: 'PATCH', timeoutMs: 30_000, body }); toast('success', 'Mağaza içeriği yayınlandı', 'Duyurular, hizmetler ve kategori görünürlüğü başarıyla güncellendi.'); state.loaded.delete('overview'); await loadContent(); }
   catch (error) { toast('error', 'Mağaza içeriğini kaydedemedik', error.message); }
@@ -1945,12 +1945,11 @@ function renderAdminEntryFailure(error) {
 function initMaintenance() {
   const options = { request: adminFetch, authorize: requestAdminReauth, identity: () => state.adminPolicy?.uid || '', toast };
   const orders = createMaintenanceController({ ...options, host: $('#orderMaintenance'), scope: 'orders', canWrite: () => hasPermission('store.orders.bulk'), onChanged: () => hasUnsavedForms($('#adminOrderList')) ? null : loadOrders({ silent: true }) });
-  const audit = createMaintenanceController({ ...options, host: $('#auditMaintenance'), scope: 'audit', canWrite: () => hasPermission('store.audit.delete'), onChanged: loadAudit });
-  void orders.resume(); void audit.resume();
-  window.addEventListener('pagehide', () => { orders.stop(); audit.stop(); });
+  void orders.resume();
+  window.addEventListener('pagehide', () => { orders.stop(); });
   window.addEventListener('pageshow', event => {
     if (!event.persisted) return;
-    void orders.resume(); void audit.resume();
+    void orders.resume();
   });
 }
 

@@ -4,10 +4,10 @@ import { safeStorePath } from "../app/routes.mjs?v=113";
 
 import { PRODUCT_MEDIA_GROUPS, productCardSources, configuredShowcaseMedia } from './product-media.js?v=117';
 
-import { installAppUI, spinnerMarkup, skeletonMarkup, setActionBusy, beginRegion, animateView, restoreViewScroll, confirmDiscard, confirmOperation, setFieldError, clearFieldError } from '../ui/app-ui.js?v=113';
+import { installAppUI, spinnerMarkup, skeletonMarkup, setActionBusy, beginRegion, animateView, restoreViewScroll, confirmDiscard, confirmOperation, setFieldError, clearFieldError } from '../ui/app-ui.js?v=118';
 import { createPurchaseTracker } from './purchase-tracker.js?v=113';
 import { isUncertainMutationError } from '../request-utils.js?v=113';
-import { createRequestId, friendlyStoreError, loadStoreRuntimeConfig, storeApi } from './api.js?v=117';
+import { createRequestId, friendlyStoreError, loadStoreRuntimeConfig, storeApi } from './api.js?v=118';
 import {
   getStoreAuthSnapshot,
   initStoreAuth,
@@ -21,8 +21,8 @@ import {
 
   signInStore,
   subscribeStoreAuth
-} from './auth.js?v=117';
-import { CATALOG_FILTERS, formatStorePrice, getStorePlan, getStoreProduct, loadStoreCatalog, productMatchesCatalogFilter, resolveCatalogFilter } from './products.js?v=117';
+} from './auth.js?v=118';
+import { CATALOG_FILTERS, formatStorePrice, getStorePlan, getStoreProduct, loadStoreCatalog, productMatchesCatalogFilter, resolveCatalogFilter } from './products.js?v=118';
 import { GAME_LABELS } from './catalog-schema.mjs?v=113';
 import { createNotificationCenter } from '../ui/notification-center.js?v=113';
 import { installProductGallery } from './product-gallery.js?v=117';
@@ -40,8 +40,8 @@ import {
   orderMatchesFilter,
   summarizeCustomerCoupons,
   summarizeCustomerOrders
-} from './customer-app.js?v=113';
-import { createCustomerAppController } from './customer-app.js?v=113';
+} from './customer-app.js?v=118';
+import { createCustomerAppController } from './customer-app.js?v=118';
 import {
   renderAvatarPickerView,
   renderCartItemView,
@@ -52,7 +52,7 @@ import {
 
 import { renderOrderCardView, renderOrdersEmpty, renderOrdersLoading } from './order-view.js?v=114';
 import { updateAccountView } from './account-view.js?v=113';
-import { createCommunity } from '../app/community.mjs?v=117';
+import { createCommunity } from '../app/community.mjs?v=118';
 import { renderProductPlans, renderProductSummary, renderProductFeatures } from './product-detail.js?v=113';
 
 const FAVORITES_STORAGE_KEY = 'zentra-store-favorites-v67';
@@ -544,11 +544,22 @@ function syncShowcase(rows) {
   });
 }
 
+// Winter mode (admin → Duyuru ve hizmet ayarları): snow behind the page. The module is
+// fetched only while the mode is on.
+let snowfallModule = null;
+function syncWinterMode(enabled) {
+  document.documentElement.dataset.winterMode = enabled ? 'on' : 'off';
+  if (!enabled && !snowfallModule) return;
+  snowfallModule ??= import('../ui/snowfall.js?v=118');
+  snowfallModule.then((module) => module.setSnowfall(document.documentElement.dataset.winterMode === 'on')).catch(() => {});
+}
+
 function renderStorefrontConfiguration() {
   renderStorefrontStatus();
   if (state.configuredCatalog === state.catalog) return;
   state.configuredCatalog = state.catalog;
   const storefront = state.catalog?.storefront || {};
+  if (state.catalog) syncWinterMode(storefront.winterMode === true);
   if (state.catalog) syncShowcase(storefront.showcaseSlides);
   const announcement = storefront.announcement || {};
   const host = $('#storeAnnouncement');
@@ -821,7 +832,18 @@ function openLayer(layer, trigger = null) {
   layer.setAttribute('aria-hidden', 'false');
   lockPageScroll();
   if (layer === $('#authSheet')) $('.side-sheet__body', layer)?.scrollTo({ top: 0, left: 0 });
-  window.requestAnimationFrame(() => { if (state.activeLayer === layer && !document.querySelector('dialog[open]')) layerFocusable(layer)[0]?.focus({preventScroll:true}); });
+  window.requestAnimationFrame(() => {
+    if (state.activeLayer !== layer || document.querySelector('dialog[open]')) return;
+    // When the first control is a header button (close, refresh, clear) the dialog frame
+    // takes focus instead: its title is announced and the close button does not open
+    // highlighted. Tab then reaches the first control.
+    const first = layerFocusable(layer)[0];
+    const frame = layer.matches('[role="dialog"]') ? layer : $('[role="dialog"]', layer);
+    if (frame && (!first || first.matches('[data-close-layer],.dialog-close,.screen-icon-button'))) {
+      if (!frame.hasAttribute('tabindex')) frame.setAttribute('tabindex', '-1');
+      frame.focus({ preventScroll: true });
+    } else first?.focus({ preventScroll: true });
+  });
 }
 
 function openPurchase(productId, planKey = '', trigger = null, focusReviews = false) {
@@ -2910,9 +2932,10 @@ async function loadCatalog(force = false) {
     loading.innerHTML = `<strong>Ürünler hazırlanıyor</strong>${skeletonMarkup({ count: 6, label: 'Ürünler yükleniyor', variant: 'product' })}`;
   }
 
+  // A first load that takes longer than a few seconds says why.
+  const wakeNote = state.catalog ? 0 : setTimeout(showServerWaking, 4000);
   try {
-    await loadStoreRuntimeConfig();
-    state.catalog = await loadStoreCatalog(storeApi, { force });
+    state.catalog = await loadCatalogThroughWake(force);
     void loadHomeExperience();
     if ($('#catalogLoading')) $('#catalogLoading').hidden = true;
     renderCatalog();
@@ -2936,7 +2959,32 @@ async function loadCatalog(force = false) {
       $('#catalogLoading').innerHTML = `${iconMarkup('fa-triangle-exclamation')}<strong>Ürünler şu anda yüklenemedi</strong><span>${escapeHtml(friendlyStoreError(error))}</span><button class="button button--glass" type="button" data-catalog-retry>${iconMarkup('fa-rotate')} Yeniden Dene</button>`;
     }
     showNotice('error', 'Ürünleri şu anda gösteremiyoruz', friendlyStoreError(error));
-  } finally { finishLoading(); loading?.classList.remove('is-initial-loading'); }
+  } finally { clearTimeout(wakeNote); finishLoading(); loading?.classList.remove('is-initial-loading'); }
+}
+
+// The hosting plan puts an idle server to sleep and it takes up to a minute to wake. The
+// first catalog load therefore explains a long wait instead of looking stuck, and a request
+// that times out or reaches a waking server is retried quietly; only a failure that lasts
+// beyond the wake-up window shows the error state.
+const SERVER_WAKE_BUDGET_MS = 90_000;
+const serverMayBeWaking = (error) => ['REQUEST_TIMEOUT', 'NETWORK_ERROR'].includes(error?.code) || [502, 503, 504].includes(Number(error?.status));
+async function loadCatalogThroughWake(force) {
+  const started = Date.now();
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await loadStoreRuntimeConfig();
+      return await loadStoreCatalog(storeApi, { force: force || attempt > 0, timeoutMs: attempt ? 20_000 : 6500 });
+    } catch (error) {
+      if (state.catalog || !navigator.onLine || !serverMayBeWaking(error) || Date.now() - started > SERVER_WAKE_BUDGET_MS) throw error;
+      showServerWaking();
+      await new Promise((resolve) => setTimeout(resolve, Math.min(6000, 1500 * (attempt + 1))));
+    }
+  }
+}
+function showServerWaking() {
+  const loading = $('#catalogLoading');
+  if (!loading || loading.hidden || loading.querySelector('[data-server-waking]')) return;
+  loading.querySelector('strong')?.insertAdjacentHTML('afterend', '<p class="catalog-loading__note" data-server-waking role="status">Mağaza sunucusu uyanıyor; ilk açılışta bu birkaç saniye sürebilir. Sayfa kendiliğinden yüklenecek.</p>');
 }
 
 export async function bootStorefront() {

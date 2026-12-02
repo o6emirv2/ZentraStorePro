@@ -62,6 +62,63 @@ async function main() {
       results.productsChecked++;
     }
     cases.push({ name: 'all-products-and-plans', products: results.productsChecked, plans: results.plansChecked });
+    // The error reporter sends only failures that persist: a genuinely missing file, and an
+    // external host by name. A load aborted once, a recovered fallback or an image the page
+    // removed is not a site problem. Runs in its own context so the 404 below stays out of
+    // the asset-failure check above.
+    await resetLimits();
+    const reporter = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    await reporter.route('https://www.gstatic.com/firebasejs/**', r => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: firebaseSdk }));
+    await reporter.route('https://encrypted-tbn0.gstatic.com/**', r => r.abort());
+    const reports = []; let abortedOnce = false;
+    await reporter.route('**/api/client-errors', async r => { reports.push(JSON.parse(r.request().postData())); await r.fulfill({ status: 202, contentType: 'application/json', body: '{"ok":true}' }); });
+    await reporter.route(url => url.pathname === '/public/assets/products/aspect.jpeg' && url.search === '?qa=aborted', async r => {
+      if (r.request().method() === 'GET' && !abortedOnce) { abortedOnce = true; return r.abort(); }
+      return r.continue();
+    });
+    const reportPage = await reporter.newPage();
+    await reportPage.goto(app.origin, { waitUntil: 'domcontentloaded' });
+    await reportPage.waitForFunction(() => document.documentElement.dataset.storefrontStatus === 'ready');
+    await reportPage.evaluate(() => {
+      const add = (src) => { const img = new Image(); img.alt = ''; img.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0'; img.src = src; document.body.append(img); return img; };
+      add('/public/assets/products/qa-missing-asset.png');
+      const recovered = add('/public/assets/products/qa-missing-first.png');
+      recovered.addEventListener('error', () => { recovered.src = '/public/assets/products/aspect-optimized.webp'; }, { once: true });
+      add('/public/assets/products/aspect.jpeg?qa=aborted');
+      const removed = add('/public/assets/products/qa-removed-asset.png');
+      removed.addEventListener('error', () => removed.remove(), { once: true });
+      add('https://encrypted-tbn0.gstatic.com/images?q=qa');
+    });
+    await reportPage.waitForTimeout(4500);
+    const sources = reports.filter(row => row.code === 'BROWSER_ASSET_FAILED').map(row => row.source).sort();
+    assert.ok(abortedOnce, 'the aborted load was exercised');
+    assert.deepEqual(sources, ['/public/assets/products/qa-missing-asset.png', '//encrypted-tbn0.gstatic.com'].sort(), JSON.stringify(reports));
+    await reporter.close();
+    cases.push({ name: 'error-reporter-accuracy', reported: sources });
+    // A sleeping server answers its first requests with 503 while it wakes. The first
+    // visitor sees the catalog load by itself with a note that explains the wait, never
+    // the error state or an error notice.
+    await resetLimits();
+    const cold = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    await cold.route('https://www.gstatic.com/firebasejs/**', r => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: firebaseSdk }));
+    let catalogCalls = 0;
+    await cold.route('**/api/store/catalog**', async r => {
+      if (++catalogCalls <= 2) return r.fulfill({ status: 503, contentType: 'application/json', body: '{"ok":false,"error":"SERVICE_UNAVAILABLE"}' });
+      return r.continue();
+    });
+    const coldPage = await cold.newPage();
+    await coldPage.goto(app.origin, { waitUntil: 'domcontentloaded' });
+    await coldPage.locator('[data-server-waking]').waitFor({ timeout: 10000 });
+    await coldPage.locator('[data-store-product]').first().waitFor({ timeout: 30000 });
+    const coldState = await coldPage.evaluate(() => ({
+      errorShown: /Ürünler şu anda yüklenemedi/.test(document.getElementById('catalogLoading')?.textContent || ''),
+      loadingHidden: document.getElementById('catalogLoading')?.hidden === true,
+      errorNotice: /Ürünleri şu anda gösteremiyoruz/.test(document.querySelector('.notification-center')?.textContent || ''),
+    }));
+    assert.equal(catalogCalls >= 3, true, String(catalogCalls));
+    assert.deepEqual(coldState, { errorShown: false, loadingHidden: true, errorNotice: false });
+    await cold.close();
+    cases.push({ name: 'cold-start-loads-without-error', catalogCalls });
     await resetLimits();
     assert.deepEqual(pageErrors, []); assert.deepEqual(assetFailures, []);
     Object.assign(results, { pageErrors, assetFailures, passed: cases.length, failed: 0 });

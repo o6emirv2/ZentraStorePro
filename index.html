@@ -44,11 +44,11 @@
   <link rel="stylesheet" href="/public/css/customer-app.css?v=113" />
   <link rel="stylesheet" href="/public/css/notifications.css?v=113" />
   <link rel="stylesheet" href="/public/css/interaction-guard.css?v=113" />
-  <link rel="stylesheet" href="/public/css/app-system.css?v=113" />
+  <link rel="stylesheet" href="/public/css/app-system.css?v=118" />
   <link rel="stylesheet" href="/public/css/interface.css?v=117" />
   <link rel="stylesheet" href="/public/css/customer-screens.css?v=117" />
   <link rel="stylesheet" href="/public/css/product-detail.css?v=117" />
-  <link rel="stylesheet" href="/public/css/storefront-design.css?v=117" />
+  <link rel="stylesheet" href="/public/css/storefront-design.css?v=118" />
   <link rel="stylesheet" href="/public/css/maintenance-gate.css?v=113" />
   <link rel="stylesheet" href="/public/css/account-hub.css?v=113" />
 <script type="module" src="/public/js/ui/interaction-guard-entry.js?v=113"></script>
@@ -119,6 +119,7 @@
     <details class="shopping-guide" id="shoppingGuide"><summary><span><i class="fa-regular fa-circle-question" aria-hidden="true"></i> Alışveriş nasıl çalışır?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><ol><li><strong>Ürün ve paketinizi seçin</strong><p>Cihazınıza uygun kategoriyi, paket süresini ve güncel stok durumunu inceleyin.</p></li><li><strong>Ödeme yönteminizi seçin</strong><p>Uygun stoklu ürünleri mağaza bakiyenizle satın alın veya Telegram üzerinden sipariş oluşturun.</p></li><li><strong>İşleminizi takip edin</strong><p>Siparişinizin ödeme ve teslimat durumunu hesabınızdan takip edin. Telegram siparişleri ödeme doğrulandıktan sonra işleme alınır.</p></li></ol><p class="shopping-guide__note">Ödeme yaptıysanız tekrar ödeme yapmadan sipariş durumunu kontrol edin. Teslimat yalnızca doğrulanmış işlemler için açılır.</p></details>
 
     <section class="catalog" id="catalog" aria-labelledby="catalogTitle">
+      <div class="section-heading"><div><span class="section-kicker" id="catalogKicker">ÜRÜN KATALOĞU</span><h2 id="catalogTitle">Ürünleri keşfedin</h2><p id="catalogDescription">Kategorinizi seçin, ürünleri karşılaştırın ve paketleri inceleyin.</p></div><span class="catalog-count" aria-live="polite" aria-atomic="true"><strong id="visibleProductCount">—</strong> ürün</span></div>
       <section class="discovery-panel" aria-label="Ürün arama ve filtreleme"><label class="sr-only" for="productSearch">Ürün adı veya açıklaması ile arayın</label>
         <div class="searchbar" role="search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="productSearch" type="search" aria-label="Ürün ara" placeholder="Ürün, oyun veya paket ara" aria-describedby="productSearchHint" autocomplete="off" enterkeyhint="search" /><button id="clearSearch" type="button" aria-label="Aramayı temizle" hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
         <p class="search-hint" id="productSearchHint">Ürün adı, oyun veya paket süresiyle arayın; cihazınıza göre filtreleyin.</p>
@@ -149,7 +150,6 @@
         <button class="game-category" type="button" data-filter="gbox-iphone" data-category-platform="ios" aria-pressed="false" aria-controls="iosProducts androidProducts"><span class="game-category__symbol"><i class="fa-solid fa-cube" aria-hidden="true"></i></span><span class="game-category__copy"><strong>GBOX (iPhone)</strong><span>iPhone ve iPad · Yıllık</span></span><small class="game-category__count" data-category-count="gbox-ios" aria-label="Ürün sayısı"></small></button><button class="game-category" type="button" data-filter="gbox-ipad" data-category-platform="ios" aria-pressed="false" aria-controls="iosProducts androidProducts"><span class="game-category__symbol"><i class="fa-solid fa-cube" aria-hidden="true"></i></span><span class="game-category__copy"><strong>GBOX (iPad)</strong><span>iPhone ve iPad · Yıllık</span></span><small class="game-category__count" data-category-count="gbox-ios" aria-label="Ürün sayısı"></small></button>
         <button class="game-category" type="button" data-filter="favorites" aria-pressed="false"><span class="game-category__symbol"><i class="fa-solid fa-heart" aria-hidden="true"></i></span><span class="game-category__copy"><strong>Favoriler</strong><span>Seçtiğiniz ürünler</span></span><small data-category-count="favorites"></small></button>
       </div>
-      <div class="section-heading"><div><span class="section-kicker" id="catalogKicker">ÜRÜN KATALOĞU</span><h2 id="catalogTitle">Ürünleri keşfedin</h2><p id="catalogDescription">Kategorinizi seçin, ürünleri karşılaştırın ve paketleri inceleyin.</p></div><span class="catalog-count" aria-live="polite" aria-atomic="true"><strong id="visibleProductCount">—</strong> ürün</span></div>
       <div class="catalog-loading" id="catalogLoading" role="status"><span></span><strong>Ürünler hazırlanıyor</strong></div>
       <section class="platform-section platform-section--android" id="androidProducts" aria-labelledby="androidTitle" hidden><div class="platform-banner"><div class="platform-banner__icon"><i class="fa-brands fa-android" aria-hidden="true"></i></div><div><span>ANDROID</span><h2 id="androidTitle">Android Ürünleri</h2><p>Telefon ve tablet için premium seçenekler.</p></div><strong id="androidCount">0 ürün</strong></div><div class="products-grid" id="androidGrid" aria-live="polite"></div></section>
       <section class="platform-section platform-section--ios" id="iosProducts" aria-labelledby="iosTitle" hidden><div class="platform-banner"><div class="platform-banner__icon"><i class="fa-brands fa-apple" aria-hidden="true"></i></div><div><span>APPLE</span><h2 id="iosTitle">iOS Ürünleri</h2><p>iPhone ve iPad için premium seçenekler.</p></div><strong id="iosCount">0 ürün</strong></div><div class="products-grid" id="iosGrid" aria-live="polite"></div></section>
@@ -361,7 +361,7 @@
   </div>
 
   <div class="notification-center" id="toastStack" data-notice-transient aria-live="polite" aria-atomic="false"></div>
-  <script type="module" src="/script.js?v=117"></script>
+  <script type="module" src="/script.js?v=118"></script>
   <dialog id="maintenanceGate" class="maintenance-gate" aria-labelledby="maintenanceTitle" aria-describedby="maintenanceMessage">
     <section class="maintenance-gate__card"><img src="/public/assets/images/zentra-mark-256.webp?v=brand-v67" width="76" height="76" alt="ZENTRA STORE" /><small>ZENTRA STORE</small><h1 id="maintenanceTitle" data-maintenance-title>Kısa bir bakım arasındayız</h1><p id="maintenanceMessage" data-maintenance-message>Size daha iyi hizmet sunmak için mağazamızı güncelliyoruz. Kısa süre sonra yeniden buradayız.</p><p class="maintenance-gate__reassurance">Bakım tamamlandığında mağaza otomatik olarak açılacaktır.</p><button type="button" data-maintenance-refresh>Sayfayı Yenile</button></section>
   </dialog>

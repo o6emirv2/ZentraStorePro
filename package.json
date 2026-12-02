@@ -1,6 +1,6 @@
 {
   "name": "zentra-store-production",
-  "version": "117.0.0",
+  "version": "118.0.0",
   "private": true,
   "type": "commonjs",
   "description": "ZENTRA STORE digital storefront with protected sessions, transaction-safe wallet and encrypted digital-delivery vault",
@@ -42,7 +42,8 @@
     "dev:fixture": "node scripts/dev.cjs --fixture",
     "test:media:browser": "node scripts/media-showcase-browser.cjs",
     "test:integration:browser": "node scripts/integration-ui-browser.cjs",
-    "test:rules": "node scripts/firebase-rules-smoke.cjs"
+    "test:rules": "node scripts/firebase-rules-smoke.cjs",
+    "test:purchase:browser": "node scripts/purchase-flow-browser.cjs"
   },
   "dependencies": {
     "@imagemagick/magick-wasm": "^0.0.46",

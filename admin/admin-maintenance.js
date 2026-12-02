@@ -1,5 +1,5 @@
-import { escapeHtml } from './admin-core.js?v=116';
-import { openAdminDialog } from './admin-dialogs.js?v=116';
+import { escapeHtml } from './admin-core.js?v=118';
+import { openAdminDialog } from './admin-dialogs.js?v=118';
 
 export const ORDER_BULK_ACTIONS = Object.freeze([
   ['cancel_telegram', 'Tüm Telegram Siparişlerini İptal Et'],
@@ -28,8 +28,8 @@ export function createMaintenanceController({ host, scope = 'orders', request, a
   const controls = document.createElement('div'); controls.className = 'bulk-actions';
   const progress = document.createElement('section'); progress.className = 'maintenance-progress'; progress.hidden = true;
   progress.setAttribute('aria-label', 'Toplu işlem durumu');
-  const actions = scope === 'audit' ? [['delete_audit', 'Tüm Denetimleri Kalıcı Olarak Tamamen Sil']] : ORDER_BULK_ACTIONS;
-  controls.innerHTML = actions.map(([key, label]) => `<button type="button" class="secondary-action" data-bulk-operation="${key}">${escapeHtml(label)}</button>`).join('');
+  controls.innerHTML = `<header class="bulk-actions__head"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><div><strong>Toplu işlemler</strong><small>Her işlem önce etkilenecek kayıtları önizler; uygulamak için parola onayı gerekir. Teslim edilmiş ve korunan kayıtlar atlanır.</small></div></header>`
+    + ORDER_BULK_ACTIONS.map(([key, label]) => `<button type="button" class="secondary-action" data-bulk-operation="${key}">${escapeHtml(label)}</button>`).join('');
   host.append(controls, progress);
   const key = () => `zentra-maintenance:${identity()}:${scope}`;
   function remember(id) { try { localStorage.setItem(key(), id); } catch (_) {} }

@@ -109,12 +109,10 @@ async function main() {
     cases.push({ name: 'bulk-preview-confirm-progress-and-reload-recovery', paidExternalOrderExcluded: true, resumable: true });
     await panel(page, 'audit'); await page.locator('.audit-record').first().waitFor();
     await page.locator('#auditSearch').fill('long-operation'); assert.equal(await page.locator('.audit-record').count(), 1); await page.locator('#auditSearch').fill('');
-    await page.locator('[data-bulk-operation=delete_audit]').click(); await page.locator('dialog[open]').waitFor();
-    await page.locator('dialog[open] button[type=submit]').click(); assert.equal(await page.locator('dialog[open]').count(), 1);
-    await page.locator('dialog[open] [name=confirmation]').fill('KALICI SIL'); await page.locator('dialog[open] button[type=submit]').click(); await authorize(page);
-    await page.locator('#auditMaintenance h3', { hasText: 'İşlem sonuçlandı' }).waitFor();
-    assert(!app.db.records.has('audit/expired-operational')); assert(app.db.records.has('audit/long-operation'));
-    cases.push({ name: 'audit-cards-search-and-retention-aware-purge', typedSecondConfirmation: true, protectedFinancialRecordPreserved: true });
+    // Audit records live in the service log and a 24-hour window, not in Firestore, so the
+    // panel offers no bulk purge that would promise to delete them.
+    assert.equal(await page.locator('[data-admin-panel="audit"] [data-bulk-operation]').count(), 0);
+    cases.push({ name: 'audit-cards-search-without-a-misleading-purge' });
     await panel(page, 'security'); await page.locator('#securityChecks .security-check').first().waitFor();
     assert.equal(await page.locator('#securityChecks .security-check').count(), 18); assert.match(await page.locator('#securityEvidence').textContent(), /Doğrulanmamış/);
     assert(Number(await page.locator('#securityScore').textContent()) < 98); cases.push({ name: 'evidence-based-security', noInventedHighScore: true, unknownControlsVisible: true });

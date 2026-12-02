@@ -7,7 +7,7 @@ import {
   toast,
   busy,
   safeImage,
-} from "../public/js/app/ui.js?v=117";
+} from "../public/js/app/ui.js?v=118";
 import { prepareProductImage } from "./product-image-upload.js?v=113";
 const BASE = "/api/admin/store/commerce";
 const btn = (action, label, id = "", extra = "") =>

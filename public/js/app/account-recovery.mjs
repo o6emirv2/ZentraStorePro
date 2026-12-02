@@ -6,7 +6,7 @@ import {
   toast,
   busy,
   initPasswordFields,
-} from "./ui.js?v=117";
+} from "./ui.js?v=118";
 export function createAccountRecovery({ api }) {
   let recoveredKey = "";
   let pending = false,

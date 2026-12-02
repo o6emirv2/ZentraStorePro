@@ -1,5 +1,5 @@
-import { escapeHtml } from './admin-core.js?v=116';
-import { openAdminDialog } from './admin-dialogs.js?v=116';
+import { escapeHtml } from './admin-core.js?v=118';
+import { openAdminDialog } from './admin-dialogs.js?v=118';
 import { LINK_PLATFORM_META, MAX_QUICK_LINKS, validateQuickLink } from '../public/js/store/social-links.js?v=113';
 
 export function createLinkManager({ host, statusHost, addButton, request, authorize, canWrite, toast, onSaved = () => {} }) {

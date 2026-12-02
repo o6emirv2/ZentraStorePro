@@ -122,6 +122,7 @@ const content = object({
   showcaseSlides: list(object({ image: text(500), title: text(80), productId: text(80), enabled: boolean }), 200),
   expectedShowcaseRevision: integer(0, Number.MAX_SAFE_INTEGER),
   maintenance: boolean,
+  winterMode: boolean,
   announcement: object({
     enabled: boolean,
     title: text(100),

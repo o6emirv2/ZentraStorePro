@@ -106,3 +106,53 @@
 /* A lone card on the last row spans the row instead of leaving a gap (link count is admin-defined). */
 @media(min-width:900px){.showcase-socials>.showcase-social:last-child:nth-child(3n+1){grid-column:1/-1}}
 @media(max-width:899px){.showcase-socials>.showcase-social:last-child:nth-child(odd){grid-column:1/-1}}
+
+/* ---------------------------------------------------------------------------------
+   Home page layout (v118)
+   --------------------------------------------------------------------------------- */
+/* The catalog opens with its heading, then search and categories. */
+.catalog>.section-heading{margin:0 0 16px}
+
+/* Desktop: the showcase is a rounded media card aligned with the page content. Its
+   height follows the card width (2:1) up to 65% of the screen, so the image always
+   fills the card instead of shrinking to the left. Phones keep the edge-to-edge strip. */
+@media(min-width:900px){
+ .showcase-slider{width:min(calc(100% - 40px),var(--container));margin:16px auto 0;border:1px solid #ffffff12;border-radius:20px;overflow:hidden;background:#0b1425;box-shadow:0 18px 48px #00000047;container-type:inline-size}
+ .showcase-slider__viewport{aspect-ratio:auto;max-height:none;height:min(50vw,65svh);height:min(50cqi,65svh)}
+ .showcase-slider__controls:not([hidden]){background:#0e1729;border-top:1px solid #ffffff0f}
+}
+@media(pointer:coarse) and (min-width:900px){
+ .showcase-slider{width:min(calc(100% - max(20px,var(--safe-left),var(--safe-right)) - max(20px,var(--safe-left),var(--safe-right))),var(--container))}
+}
+
+/* Desktop: every category is visible at once in an even grid instead of a strip that is
+   cut off at the edge. Phones keep the swipeable row. */
+@media(min-width:900px){
+ .game-categories{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));overflow:visible;scroll-snap-type:none;padding:2px}
+ .game-category{min-width:0}
+}
+
+/* Footer: brand on the left, navigation as touch-friendly pills, and a quiet legal line. */
+.site-footer__links{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.site-footer__links button,.site-footer__links a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 14px;border:1px solid var(--app-line);border-radius:999px;background:var(--app-panel);color:var(--app-text);font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;transition:border-color .18s ease,background-color .18s ease,color .18s ease}
+.site-footer__links button:hover,.site-footer__links a:hover{border-color:#8090ED;background:#1B2947}
+.site-footer__links button:focus-visible,.site-footer__links a:focus-visible{outline:2px solid #90b6ff;outline-offset:2px}
+.site-footer__links a i{color:#5fb8ff}
+.site-footer>small{display:flex;align-items:center;gap:6px;padding-top:12px;border-top:1px solid var(--app-line)}
+@media(min-width:900px){
+ .site-footer{align-items:center}
+ .site-footer__links{justify-content:flex-end}
+}
+@media(max-width:899px){
+ .site-footer__links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .site-footer>small{justify-content:center;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){.site-footer__links button,.site-footer__links a{transition:none}}
+
+/* Category chips: colour changes ease in and a press gives tactile feedback. */
+.game-category{transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease,transform .12s ease}
+.game-category:active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){.game-category{transition:none}.game-category:active{transform:none}}
+
+/* Explains a long first load while the hosting server wakes up. */
+.catalog-loading__note{margin:2px 0 0;max-width:52ch;color:var(--app-muted);font-size:13px;line-height:1.55}

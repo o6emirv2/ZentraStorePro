@@ -165,7 +165,7 @@ const USER_MESSAGES = Object.freeze({
   STORE_STORAGE_UNAVAILABLE:
     "Mağaza hesap işlemleri şu anda kullanılamıyor. Lütfen kısa bir süre sonra yeniden deneyin.",
   STORE_INDEX_REQUIRED:
-    "Sipariş geçmişi hazırlanıyor. Lütfen kısa bir süre sonra yeniden deneyin.",
+    "Bu bölüm hazırlanıyor. Lütfen kısa bir süre sonra yeniden deneyin.",
   STORE_PAGE_CURSOR_INVALID:
     "Geçmiş kayıtlar yenilendi. Lütfen listeyi baştan yükleyin.",
   STORE_CART_INVALID:

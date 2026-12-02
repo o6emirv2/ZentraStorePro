@@ -3,7 +3,7 @@ import {
   loadStoreRuntimeConfig,
   setStoreTokenProvider,
   storeApi,
-} from "./api.js?v=117";
+} from "./api.js?v=118";
 import { createAccountReader } from "./account-state.js?v=113";
 
 const FIREBASE_VERSION = "12.17.1";

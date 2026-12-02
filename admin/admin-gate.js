@@ -1,6 +1,6 @@
-import { installAppUI, setActionBusy, animateView } from '../public/js/ui/app-ui.js?v=113';
-import { installErrorReporter } from '../public/js/ui/error-reporter.js?v=113';
-import { adminFetch, lockAdminInteractions, startAmbientCanvas } from './admin-core.js?v=116';
+import { installAppUI, setActionBusy, animateView } from '../public/js/ui/app-ui.js?v=118';
+import { installErrorReporter } from '../public/js/ui/error-reporter.js?v=118';
+import { adminFetch, lockAdminInteractions, startAmbientCanvas } from './admin-core.js?v=118';
 import { installInteractionGuard } from '/public/js/ui/interaction-guard.js?v=113';
 
 installInteractionGuard();

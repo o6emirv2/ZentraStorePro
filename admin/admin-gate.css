@@ -728,3 +728,23 @@ button {
     transition-duration:.001ms!important
   }
 }
+
+/* Step track: completed steps show a check instead of their number; on wide screens the
+   vertical list also names each step. */
+.step-track b{font-weight:900}
+.step-track em{display:none;font-style:normal}
+.step-track[data-step="2"] span:nth-child(1) b,
+.step-track[data-step="3"] span:nth-child(-n+2) b,
+.step-track[data-step="4"] span:nth-child(-n+3) b,
+.step-track[data-step="5"] span:nth-child(-n+4) b,
+.step-track[data-step="6"] span:nth-child(-n+5) b{font-size:0}
+.step-track[data-step="2"] span:nth-child(1) b::before,
+.step-track[data-step="3"] span:nth-child(-n+2) b::before,
+.step-track[data-step="4"] span:nth-child(-n+3) b::before,
+.step-track[data-step="5"] span:nth-child(-n+4) b::before,
+.step-track[data-step="6"] span:nth-child(-n+5) b::before{content:"\f00c";font:900 .8125rem/1 "Font Awesome 6 Free";color:#4dde9d}
+@media(min-width:980px){
+ .step-track span{display:flex;align-items:center;gap:12px}
+ .step-track b{display:inline-grid;place-items:center;min-width:16px}
+ .step-track em{display:block;font-size:.8125rem;font-weight:700;letter-spacing:0;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}

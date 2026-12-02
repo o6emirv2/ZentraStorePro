@@ -1,4 +1,4 @@
-import { escape as e, date, money } from "../app/ui.js?v=117";
+import { escape as e, date, money } from "../app/ui.js?v=118";
 
 const labels = {
   pending: "İnceleniyor",

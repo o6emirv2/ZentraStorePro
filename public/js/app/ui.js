@@ -4,7 +4,7 @@ import { installTooltips } from "./tooltips.mjs?v=113";
 import { createToastCenter } from "./toast-center.mjs?v=113";
 import { createNotificationCenter } from "../ui/notification-center.js?v=113";
 import { translate } from "./preferences.mjs?v=113";
-import { imageVariants } from "./images.mjs?v=113";
+import { imageVariants } from "./images.mjs?v=117";
 export const escape = (value = "") =>
   String(value ?? "").replace(
     /[&<>"']/g,

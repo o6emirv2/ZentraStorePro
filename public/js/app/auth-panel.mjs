@@ -1,5 +1,5 @@
-import { escape as e, field, icon, brand } from "./ui.js?v=117";
-import { verificationMarkup } from "./verification.mjs?v=117";
+import { escape as e, field, icon, brand } from "./ui.js?v=118";
+import { verificationMarkup } from "./verification.mjs?v=118";
 export function authPanel({
   auth,
   mode = "login",

@@ -153,6 +153,7 @@ function normalizeStorefront(source = {}) {
       showcaseSlides: Object.freeze(source.showcaseSlides.filter(slide => slide?.enabled === true))
     } : {}),
     maintenance: source.maintenance === true,
+    winterMode: source.winterMode === true,
     announcement: Object.freeze({ enabled: announcement.enabled === true, title: String(announcement.title || '').slice(0, 80), message: String(announcement.message || '').slice(0, 240), tone: String(announcement.tone || 'info'), ctaLabel: String(announcement.ctaLabel || '').slice(0, 40), ctaTarget: String(announcement.ctaTarget || 'catalog') }),
     services: Object.freeze({ automaticDelivery: services.automaticDelivery !== false, telegramSupport: services.telegramSupport !== false, balancePayment: services.balancePayment !== false }),
     support: Object.freeze({ telegramUsername: String(support.telegramUsername || '').replace(/^@+/, '').replace(/[^a-z0-9_]/gi, '').slice(0, 32) }),
@@ -193,13 +194,13 @@ function normalizeCatalog(source = {}) {
   });
 }
 
-export async function loadStoreCatalog(apiRequest, { force = false } = {}) {
+export async function loadStoreCatalog(apiRequest, { force = false, timeoutMs = 6500 } = {}) {
   if (!force && catalogCache && Date.now() - catalogCachedAt < 60_000) return catalogCache;
   if (catalogLoad) {
     if (!force) return catalogLoad;
     if (!catalogReload) {
       const current = catalogLoad;
-      catalogReload = current.catch(() => null).then(() => loadStoreCatalog(apiRequest, { force: true })).finally(() => { catalogReload = null; });
+      catalogReload = current.catch(() => null).then(() => loadStoreCatalog(apiRequest, { force: true, timeoutMs })).finally(() => { catalogReload = null; });
     }
     return catalogReload;
   }
@@ -208,7 +209,7 @@ export async function loadStoreCatalog(apiRequest, { force = false } = {}) {
     let stockVerified = false;
     if (typeof apiRequest === 'function') {
       try {
-        source = await apiRequest('/api/store/catalog?v=15', { auth: false, timeoutMs: 6500 });
+        source = await apiRequest('/api/store/catalog?v=15', { auth: false, timeoutMs });
         stockVerified = (source?.catalog || source)?.stockVerified !== false;
       } catch (error) {
         if (catalogCache) {

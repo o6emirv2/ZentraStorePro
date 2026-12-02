@@ -1,5 +1,5 @@
-import { escapeHtml as e } from "./admin-core.js?v=116";
-import { openAdminDialog } from "./admin-dialogs.js?v=116";
+import { escapeHtml as e } from "./admin-core.js?v=118";
+import { openAdminDialog } from "./admin-dialogs.js?v=118";
 
 const endpoint = "/api/admin/store/commerce/notification-campaigns";
 const clock = new Intl.DateTimeFormat("tr-TR", {

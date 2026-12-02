@@ -1,4 +1,4 @@
-import { escapeHtml } from './admin-core.js?v=116';
+import { escapeHtml } from './admin-core.js?v=118';
 
 export function openAdminDialog({ title, description = '', content = '', confirmLabel = 'Onayla', collect = () => true, destructive = false }) {
   const previous = document.activeElement, dialog = document.createElement('dialog');

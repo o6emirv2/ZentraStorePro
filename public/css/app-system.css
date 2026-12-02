@@ -120,3 +120,6 @@ button,.button,.primary-action,.secondary-action,.primary-btn,.icon-action{min-h
 .app-confirm-layer [data-confirm-accept]{background:var(--app-primary-solid)}
 .app-confirm-layer [data-discard-confirm]{color:var(--app-danger)}
 @media(max-width:899px){.app-confirm-layer{padding:0;align-items:end}.app-confirm-layer>.reauth-card{width:100%;border-radius:24px 24px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom))}}
+
+/* A dialog focused on its own frame (see app-ui.js) shows no ring; its controls keep theirs. */
+[role="dialog"][tabindex="-1"]:focus{outline:none}

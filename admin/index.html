@@ -11,11 +11,11 @@
   <title>ZENTRA STORE | Güvenli Yönetici Girişi</title>
   <link rel="stylesheet" href="/public/assets/fonts/fonts.css?v=113" />
   <link rel="stylesheet" href="/public/assets/vendor/fontawesome/css/all.min.css?v=6.7.2" />
-  <link rel="stylesheet" href="./admin-gate.css?v=113" />
+  <link rel="stylesheet" href="./admin-gate.css?v=118" />
   <link rel="stylesheet" href="/public/css/interaction-guard.css?v=113" />
   <script src="./admin-browser-session.js?v=113"></script>
   <script src="./admin-auth.js?v=113"></script>
-  <link rel="stylesheet" href="/public/css/app-system.css?v=113" />
+  <link rel="stylesheet" href="/public/css/app-system.css?v=118" />
   <link rel="stylesheet" href="/public/css/interface.css?v=117" />
 <script type="module" src="/public/js/ui/interaction-guard-entry.js?v=113"></script>
 </head>
@@ -35,7 +35,7 @@
         <div class="security-meter__bar"><span id="securityBar"></span></div>
       </section>
 
-      <div class="step-track" id="stepTrack" data-step="1" aria-label="Altı adımlı giriş ilerlemesi"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+      <div class="step-track" id="stepTrack" data-step="1" aria-label="Altı adımlı giriş ilerlemesi"><span><b>1</b><em>Yetkili e-posta</em></span><span><b>2</b><em>UID doğrulaması</em></span><span><b>3</b><em>Hesap şifresi</em></span><span><b>4</b><em>Yönetici şifresi</em></span><span><b>5</b><em>Erişim şifresi</em></span><span><b>6</b><em>Google Authenticator</em></span></div>
 
       <div class="gate-viewport">
         <section class="gate-step is-active gate-step--automatic" data-step="1" aria-labelledby="gateTitle">
@@ -114,6 +114,6 @@
     </section>
   </main>
   </div>
-  <script type="module" src="./admin-entry.js?v=117"></script>
+  <script type="module" src="./admin-entry.js?v=118"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
-import { escape as e, icon, money, date, status, safeImage } from "./ui.js?v=117";
-import { pageHeading as heading } from "./store-pages.mjs?v=117";
+import { escape as e, icon, money, date, status, safeImage } from "./ui.js?v=118";
+import { pageHeading as heading } from "./store-pages.mjs?v=118";
 
 export function collectionEmpty({ kind = "bag", title, description, secondary = "/destek", secondaryLabel = "Yardım ve destek" }) {
   return `<section class="collection-empty"><div class="collection-empty-art" aria-hidden="true"><span></span>${icon(kind)}<i>${icon("sparkles")}</i></div><span class="eyebrow">ZENTRA STORE</span><h2>${e(title)}</h2><p>${e(description)}</p><div class="collection-empty-actions"><a class="button primary" href="/magaza" data-nav>Ürünleri keşfet ${icon("arrow")}</a><a class="button outline" href="${e(secondary)}" data-nav>${e(secondaryLabel)}</a></div><div class="collection-empty-note">${icon("shield")} Hesabına özel alışveriş ve sipariş takibi</div></section>`;

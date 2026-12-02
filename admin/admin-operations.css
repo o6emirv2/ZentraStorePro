@@ -84,7 +84,6 @@
 .operation-dialog.is-closing{opacity:0;transform:translateY(8px);transition:opacity .12s ease,transform .12s ease}
 
 .summary-grid small{display:block;font-weight:700;letter-spacing:.02em;word-spacing:.08em;line-height:1.45;white-space:normal}
-#auditMaintenance .bulk-actions{grid-template-columns:minmax(0,1fr)}
 
 .appearance-fields { min-width:0; margin:12px 0; border:1px solid #ffffff28; padding:12px; border-radius:12px; }
 .appearance-fields legend { padding:0 6px; font-weight:700; }
@@ -173,3 +172,12 @@
 .dispatch-mail-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));margin:10px 0;gap:6px}
 .dispatch-mail-totals>div{padding:8px;border:1px solid var(--ds-border);border-radius:8px}
 .dispatch-mail-totals dt,.dispatch-scanned{color:#b9cae1;font-size:.8rem}.dispatch-mail-totals dd{margin:4px 0 0;font-size:1rem;font-weight:700}
+
+/* Order bulk actions: a clearly marked card that names its safeguards. */
+.bulk-actions{padding:14px;border:1px solid #5a2533;border-radius:16px;background:linear-gradient(180deg,#1a0f17,#120c14)}
+.bulk-actions__head{grid-column:1/-1;display:flex;gap:12px;align-items:flex-start}
+.bulk-actions__head>i{color:#ff8a9b;font-size:18px;margin-top:2px}
+.bulk-actions__head strong{display:block;font-size:14px}
+.bulk-actions__head small{display:block;margin-top:3px;color:#d5b3bb;font-size:12px;line-height:1.5}
+.bulk-actions button{border-color:#6b2a3a;background:#1d1118;color:#ffc9d2}
+.bulk-actions button:hover:not(:disabled){border-color:#ff6b81;background:#2a141d}

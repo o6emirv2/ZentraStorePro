@@ -18,8 +18,8 @@ async function main() {
   const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : { channel: "chrome" }), args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"] });
   const cases = [], errors = [], pages = [];
   const record = (name, detail = {}) => { cases.push({ name, ...detail }); console.log("PASS " + name); };
-  async function open(uid) {
-    const ctx = await browser.newContext({ viewport: { width: uid ? 1280 : 390, height: 844 }, isMobile: !uid, hasTouch: !uid, reducedMotion: "reduce", serviceWorkers: "block" });
+  async function open(uid, { reducedMotion = "reduce" } = {}) {
+    const ctx = await browser.newContext({ viewport: { width: uid ? 1280 : 390, height: 844 }, isMobile: !uid, hasTouch: !uid, reducedMotion, serviceWorkers: "block" });
     await ctx.route("**/*", route => {
       const url = route.request().url();
       if (url.startsWith("https://www.gstatic.com/firebasejs/")) return route.fulfill({ contentType: "text/javascript", headers: { "access-control-allow-origin": "*" }, body: firebaseSdk });
@@ -194,6 +194,58 @@ async function main() {
     assert.equal(await guest.locator("[data-showcase-slider]").isVisible(), false);
     assert.equal(await guest.locator("[data-showcase-slide]").count(), 0);
     record("empty-selection-hides-slider-without-default-image");
+    // Winter mode: the owner switches it on in the content panel; a visitor's home page
+    // then shows snow on two layers (behind the content and a faint veil in front of it)
+    // that never take a click. Reduced motion shows none; switching it off removes it.
+    const winterToggle = admin.locator("label:has(#contentWinterMode)");
+    await winterToggle.click();
+    assert.equal(await admin.locator("#contentWinterMode").isChecked(), true);
+    await save(admin, admin.locator("#contentForm [type=submit]"), "/api/admin/store/content");
+    assert.equal((await app.request("/api/store/catalog")).body.catalog.storefront.winterMode, true);
+    const winter = await open(null, { reducedMotion: "no-preference" });
+    await Promise.all(["publicLimiter", "apiLimiter", "strictLimiter"].map(name => require("../server/core/security")[name]?.resetKey("127.0.0.1")));
+    await winter.goto(app.origin + "/");
+    await winter.waitForFunction(() => document.querySelectorAll("canvas[data-snowfall]").length === 2);
+    const snow = await winter.evaluate(async () => {
+      const layers = [...document.querySelectorAll("canvas[data-snowfall]")].map(canvas => [canvas.dataset.snowfall, getComputedStyle(canvas).zIndex, getComputedStyle(canvas).pointerEvents]);
+      const back = document.querySelector('canvas[data-snowfall="back"]');
+      const sample = () => { const copy = document.createElement("canvas"); copy.width = back.width; copy.height = back.height; const context = copy.getContext("2d"); context.drawImage(back, 0, 0); const data = context.getImageData(0, 0, copy.width, copy.height).data; let lit = 0, at = 0; for (let i = 3; i < data.length; i += 4) if (data[i] > 8) { lit++; at += i; } return { lit, at }; };
+      const first = sample(); await new Promise(resolve => setTimeout(resolve, 350)); const second = sample();
+      return { layers: layers.sort(), lit: first.lit, moving: first.at !== second.at };
+    });
+    assert.deepEqual(snow.layers, [["back", "-1", "none"], ["front", "60", "none"]]);
+    assert.ok(snow.lit > 0 && snow.moving, JSON.stringify(snow));
+    await winter.locator("[data-store-buy]").first().click();
+    await winter.locator("[data-product-gallery]").waitFor();
+    // A dialog covering the page pauses the snow (nothing to see, nothing to draw).
+    const paused = await winter.evaluate(async () => {
+      const back = document.querySelector('canvas[data-snowfall="back"]');
+      const sample = () => { const copy = document.createElement("canvas"); copy.width = back.width; copy.height = back.height; const context = copy.getContext("2d"); context.drawImage(back, 0, 0); const data = context.getImageData(0, 0, copy.width, copy.height).data; let at = 0; for (let i = 3; i < data.length; i += 4) if (data[i] > 8) at += i; return at; };
+      await new Promise(resolve => setTimeout(resolve, 200));
+      const first = sample(); await new Promise(resolve => setTimeout(resolve, 350));
+      return { dialogOpen: document.documentElement.classList.contains("app-dialog-open"), still: first === sample() };
+    });
+    assert.deepEqual(paused, { dialogOpen: true, still: true });
+    record("winter-mode-snow-falls-on-two-layers-without-blocking-clicks-and-rests-behind-dialogs");
+    const calm = await open(null);
+    await Promise.all(["publicLimiter", "apiLimiter", "strictLimiter"].map(name => require("../server/core/security")[name]?.resetKey("127.0.0.1")));
+    await calm.goto(app.origin + "/");
+    await calm.locator("[data-store-product]").first().waitFor();
+    await calm.waitForTimeout(800);
+    assert.equal(await calm.evaluate(() => document.documentElement.dataset.winterMode), "on");
+    assert.equal(await calm.locator("canvas[data-snowfall]").count(), 0);
+    record("winter-mode-shows-no-motion-to-reduced-motion-visitors");
+    await winterToggle.click();
+    assert.equal(await admin.locator("#contentWinterMode").isChecked(), false);
+    await save(admin, admin.locator("#contentForm [type=submit]"), "/api/admin/store/content");
+    await Promise.all(["publicLimiter", "apiLimiter", "strictLimiter"].map(name => require("../server/core/security")[name]?.resetKey("127.0.0.1")));
+    await winter.goto(app.origin + "/");
+    await winter.locator("[data-store-product]").first().waitFor();
+    await winter.waitForTimeout(800);
+    assert.equal(await winter.evaluate(() => document.documentElement.dataset.winterMode), "off");
+    assert.equal(await winter.locator("canvas[data-snowfall]").count(), 0);
+    record("winter-mode-off-removes-the-snow");
+    await require("../server/core/security").publicLimiter.resetKey("127.0.0.1");
     await require("../server/core/security").publicLimiter.resetKey("127.0.0.1");
     // An unavailable original has no renditions either (they are generated from it), so the
     // slide's WebP candidates are missing too; its 192 px thumbnail stays reachable.

@@ -11,14 +11,14 @@
   <title>ZENTRA STORE | Yönetim Merkezi</title>
   <link rel="stylesheet" href="/public/assets/fonts/fonts.css?v=113" />
   <link rel="stylesheet" href="/public/assets/vendor/fontawesome/css/all.min.css?v=6.7.2" />
-  <link rel="stylesheet" href="./admin-dashboard.css?v=117" />
+  <link rel="stylesheet" href="./admin-dashboard.css?v=118" />
   <link rel="stylesheet" href="/public/css/notifications.css?v=113" />
   <link rel="stylesheet" href="/public/css/interaction-guard.css?v=113" />
   <script src="./admin-browser-session.js?v=113"></script>
   <script src="./admin-auth.js?v=113"></script>
-  <link rel="stylesheet" href="/public/css/app-system.css?v=113" />
+  <link rel="stylesheet" href="/public/css/app-system.css?v=118" />
   <link rel="stylesheet" href="/public/css/interface.css?v=117" />
-  <link rel="stylesheet" href="/admin/admin-operations.css?v=115"/>
+  <link rel="stylesheet" href="/admin/admin-operations.css?v=118"/>
 <script type="module" src="/public/js/ui/interaction-guard-entry.js?v=113"></script>
 <link rel="stylesheet" href="./account-management.css?v=116">
 </head>
@@ -104,6 +104,7 @@
           <div class="toggle-grid">
             <label class="toggle-row"><input id="contentMaintenance" type="checkbox" /><span><strong>Bakım modu</strong><small>Yeni satın alımları geçici olarak kapatır.</small></span></label>
             <label class="toggle-row"><input id="announcementEnabled" type="checkbox" /><span><strong>Duyuru aktif</strong><small>Ana sayfada duyuru kartını gösterir.</small></span></label>
+            <label class="toggle-row"><input id="contentWinterMode" type="checkbox" /><span><strong>Kış modu</strong><small>Ana sayfanın arka planında hafif kar yağışı gösterir.</small></span></label>
             <label class="toggle-row"><input id="serviceAutomatic" type="checkbox" /><span><strong>Otomatik teslimat</strong><small>Doğrulanmış teslimat durumunu gösterir.</small></span></label>
             <label class="toggle-row"><input id="serviceTelegram" type="checkbox" /><span><strong>Telegram destek</strong><small>Telegram ödeme ve destek durumunu gösterir.</small></span></label>
             <label class="toggle-row"><input id="serviceBalance" type="checkbox" /><span><strong>Bakiye ödemesi</strong><small>Güvenli bakiye yöntemini yönetir.</small></span></label>
@@ -214,7 +215,7 @@
 
       <section class="admin-panel" data-admin-panel="audit" hidden inert>
         <header class="panel-title"><div><span>İZLENEBİLİRLİK</span><h1>Denetim kayıtları</h1><p>Son 24 saatteki yönetici ve güvenlik işlemleri. Kayıtlar Firestore'da tutulmaz; kalıcı kopya sunucu günlüğündedir (Render → Logs, "audit").</p></div><button class="primary-action" type="button" data-refresh="audit"><i class="fa-solid fa-rotate"></i> Kayıtları Yenile</button></header>
-        <div id="auditMaintenance"></div><label class="audit-filter">Denetim kayıtlarında ara<input type="search" id="auditSearch" placeholder="İşlem, yönetici veya referans"/></label><div class="panel-live-status" id="auditMetrics" aria-live="polite"></div><article class="admin-card"><div id="auditList" class="audit-list"></div></article>
+        <label class="audit-filter">Denetim kayıtlarında ara<input type="search" id="auditSearch" placeholder="İşlem, yönetici veya referans"/></label><div class="panel-live-status" id="auditMetrics" aria-live="polite"></div><article class="admin-card"><div id="auditList" class="audit-list"></div></article>
       </section>
 
       <section class="admin-panel" data-admin-panel="security" hidden inert>

@@ -1,4 +1,4 @@
-import { escapeHtml } from './admin-core.js?v=116';
+import { escapeHtml } from './admin-core.js?v=118';
 
 const ACTIONS = { 'store-order-update': 'Sipariş Durumu Değiştirildi', 'store.order.update': 'Sipariş Durumu Değiştirildi',
   'store-order-cancelled-by-customer': 'Müşteri Siparişi İptal Etti',

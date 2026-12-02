@@ -1,4 +1,4 @@
-import { rememberForms, confirmDiscard, clearFieldError } from '../ui/app-ui.js?v=113';
+import { rememberForms, confirmDiscard, clearFieldError } from '../ui/app-ui.js?v=118';
 const CUSTOMER_VIEWS = Object.freeze(['cart', 'orders', 'deliveries', 'coupons', 'profile']);
 const ORDER_FILTERS = Object.freeze(['all', 'pending', 'approved', 'delivered', 'closed']);
 const COUPON_FILTERS = Object.freeze(['available', 'scheduled', 'used', 'expired']);

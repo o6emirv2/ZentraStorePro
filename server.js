@@ -385,6 +385,21 @@ app.use((_req, res) => {
 });
 
 app.use((error, req, res, _next) => {
+  // A query whose composite index is still being built (a new database, or a release that
+  // adds an index) is temporary: answer 503 with a retry hint and a code that says so,
+  // instead of a bare provider failure ("9"). Other FAILED_PRECONDITION errors, such as an
+  // expired transaction, keep their own handling.
+  if (
+    !error?.statusCode &&
+    ["9", "failed-precondition"].includes(String(error?.code || "").toLowerCase()) &&
+    /\bindex\b/i.test(String(error?.message || ""))
+  ) {
+    error = Object.assign(new Error("STORE_INDEX_REQUIRED"), {
+      code: "STORE_INDEX_REQUIRED",
+      statusCode: 503,
+    });
+    if (!res.headersSent) res.setHeader("Retry-After", "60");
+  }
   const parserCode =
     error?.type === "entity.parse.failed"
       ? "INVALID_JSON"

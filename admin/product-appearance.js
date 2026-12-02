@@ -6,7 +6,7 @@ import {
   galleryPath,
 } from "../public/js/store/card-appearance.mjs?v=117";
 import { getProductMedia } from "../public/js/store/product-media.js?v=117";
-import { escapeHtml } from "./admin-core.js?v=116";
+import { escapeHtml } from "./admin-core.js?v=118";
 
 function galleryRow(path = "", index = 0, count = 1) {
   const preview = versionedProductImage(path);

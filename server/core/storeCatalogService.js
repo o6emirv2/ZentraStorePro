@@ -72,6 +72,7 @@ let cacheGeneration = 0;
 const DEFAULT_STOREFRONT = Object.freeze({
   channelLinksRevision: CHANNEL_LINKS_REVISION,
   maintenance: false,
+  winterMode: false,
   announcement: Object.freeze({
     enabled: false,
     title: "",
@@ -298,6 +299,8 @@ function normalizeStorefront(source = {}) {
       })
     } : {}),
     maintenance: source.maintenance === true,
+    // Seasonal appearance only: snow behind the storefront content.
+    winterMode: source.winterMode === true,
     announcement: {
       enabled: announcement.enabled === true,
       title: safeText(announcement.title, 80),
@@ -1118,6 +1121,9 @@ async function updateStorefrontSettings(input = {}, actor = {}) {
     )
       throw serviceError("STORE_CONTENT_INVALID", 400);
   }
+  for (const key of ["maintenance", "winterMode"])
+    if (input[key] !== undefined && typeof input[key] !== "boolean")
+      throw serviceError("STORE_CONTENT_INVALID", 400);
   const slides = input.showcaseSlides === undefined ? undefined : validateShowcaseSlides(input.showcaseSlides);
   if (slides && !Number.isSafeInteger(input.expectedShowcaseRevision)) throw serviceError("STORE_SHOWCASE_INVALID", 400);
   const { db } = initFirebaseAdmin();

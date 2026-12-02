@@ -1,8 +1,8 @@
 import { repositoryImages } from '../public/data/repository-images.mjs?v=117';
 import { defaultShowcaseRows } from '../public/js/store/product-media.js?v=117';
 import { versionedProductImage } from '../public/js/store/product-fields.js?v=117';
-import { rememberForms } from '../public/js/ui/app-ui.js?v=113';
-import { escapeHtml as escape } from './admin-core.js?v=116';
+import { rememberForms } from '../public/js/ui/app-ui.js?v=118';
+import { escapeHtml as escape } from './admin-core.js?v=118';
 
 export function createShowcaseEditor({ form, request, authorize, canWrite }) {
   const fieldset = form.querySelector('fieldset');

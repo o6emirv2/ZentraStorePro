@@ -1,4 +1,4 @@
-import { runAction, setFieldError, clearFieldError } from '../public/js/ui/app-ui.js?v=113';
+import { runAction, setFieldError, clearFieldError } from '../public/js/ui/app-ui.js?v=118';
 
 export function createPromoCodeManager(ui) {
   const $ = (id) => document.getElementById(id);

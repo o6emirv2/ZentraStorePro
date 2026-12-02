@@ -35,6 +35,12 @@ const clientErrorLimiter = rateLimit({
   handler: (_req, res) =>
     res.status(429).json({ ok: false, error: "TOO_MANY_REQUESTS" }),
 });
+// Hosts the pages load the Firebase SDK or product images from; reports name the host only.
+const EXTERNAL_ASSET_HOSTS = new Set([
+  "//www.gstatic.com",
+  "//encrypted-tbn0.gstatic.com",
+  "//firebasestorage.googleapis.com",
+]);
 router.post("/client-errors", clientErrorLimiter, (req, res) => {
   const input = req.body || {};
   const code = String(input.code || "");
@@ -53,7 +59,8 @@ router.post("/client-errors", clientErrorLimiter, (req, res) => {
     (input.source && !imageSource &&
       !/^\/(?:public\/|admin\/|script\.js|style\.css)[A-Za-z0-9_./-]*$/.test(
         input.source,
-      )) ||
+      ) &&
+      !EXTERNAL_ASSET_HOSTS.has(input.source)) ||
     [input.line, input.column].some(
       (value) =>
         !Number.isSafeInteger(value) || value < 0 || value > 10_000_000,
@@ -63,7 +70,12 @@ router.post("/client-errors", clientErrorLimiter, (req, res) => {
       .status(400)
       .json({ ok: false, error: "CLIENT_ERROR_REPORT_INVALID" });
   }
+  // A report that names one of our own files is actionable and logged as an error. An
+  // external host or an unattributed browser error (extensions, cross-origin scripts)
+  // cannot be fixed here, so it is a warning.
   logError(null, {
+    level:
+      imageSource || /^\/(?!\/)/.test(input.source) ? "error" : "warn",
     event: "browser.error",
     code,
     source: imageSource || input.source,

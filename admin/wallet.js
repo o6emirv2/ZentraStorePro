@@ -6,7 +6,7 @@ import {
   date,
   toast,
   initPasswordFields,
-} from "../public/js/app/ui.js?v=117";
+} from "../public/js/app/ui.js?v=118";
 import { createWalletOperation } from "./wallet-model.mjs?v=113";
 let retained = null;
 export function clearWalletState() {

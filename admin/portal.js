@@ -1,8 +1,8 @@
-import { initPasswordFields } from "../public/js/app/ui.js?v=117";
+import { initPasswordFields } from "../public/js/app/ui.js?v=118";
 import "../public/js/app/device.js?v=113";
 import "./admin-browser-session.js?v=113";
 import "./admin-auth.js?v=113";
-import { adminFetch } from "./admin-core.js?v=116";
+import { adminFetch } from "./admin-core.js?v=118";
 import {
   escape as e,
   brand,
@@ -10,7 +10,7 @@ import {
   field,
   busy,
   toast,
-} from "../public/js/app/ui.js?v=117";
+} from "../public/js/app/ui.js?v=118";
 const root = document.getElementById("admin-root");
 let ticket = "",
   step = 0,
@@ -147,7 +147,7 @@ async function openWorkspace() {
   const generation = portalGeneration,
     session = context;
   const { mountWorkspace, unmountWorkspace } =
-    await import("./workspace.js?v=117");
+    await import("./workspace.js?v=118");
   if (!session || generation !== portalGeneration || context !== session)
     return;
   disposeWorkspace = unmountWorkspace;

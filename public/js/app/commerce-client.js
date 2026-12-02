@@ -9,7 +9,7 @@ import {
   busy,
   status,
   copyText,
-} from "./ui.js?v=117";
+} from "./ui.js?v=118";
 import {
   applyPreferences,
   displayPreferences,

@@ -250,7 +250,7 @@ function errorMessage(payload = {}, status = 0) {
     STORE_CATALOG_PERSISTENCE_UNAVAILABLE:
       "Ürün ayarlarının kalıcı kaydı doğrulanamadı. Değişiklikler uygulanmadı.",
     STORE_INDEX_REQUIRED:
-      "Firestore sorgu indeksi hazırlanmadı. Firebase indekslerini yayımladıktan sonra yeniden deneyin.",
+      "Veritabanı dizini hazırlanıyor; sunucu bunu otomatik tamamlar. Birkaç dakika içinde yeniden deneyin.",
     STORE_PAGE_CURSOR_INVALID:
       "Sayfalama kaydı geçersiz. Listeyi yenileyip yeniden deneyin.",
     STORE_OUT_OF_STOCK:

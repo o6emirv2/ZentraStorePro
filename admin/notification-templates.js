@@ -1,4 +1,4 @@
-import { escapeHtml as e } from "./admin-core.js?v=116";
+import { escapeHtml as e } from "./admin-core.js?v=118";
 
 export function createTemplateEditor({ api, reauthenticate, allowed, notify }) {
   let state, host;

@@ -24,7 +24,7 @@ test('initial catalog loading waits for runtime origin discovery before sending 
   let reads = 0, release, runtimeReady = false;
   const runtime = new Promise((resolve) => { release = () => { runtimeReady = true; resolve(); }; });
   const load = functionFrom('public/js/store/storefront.js', 'async function loadCatalog(', 'export async function bootStorefront(', {
-    state, $: () => null, beginRegion: () => () => {},
+    state, $: () => null, beginRegion: () => () => {}, setTimeout, clearTimeout,
     loadStoreRuntimeConfig: () => runtime,
     loadStoreCatalog: async () => { assert.equal(runtimeReady, true); reads++; return catalog; },
     loadHomeExperience() {}, storeApi() {}, renderCatalog() {}, renderCart() {}, renderAccountHeader() {},

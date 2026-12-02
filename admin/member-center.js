@@ -1,5 +1,5 @@
-import { escapeHtml as h } from "./admin-core.js?v=116";
-import { openAdminDialog as dialog } from "./admin-dialogs.js?v=116";
+import { escapeHtml as h } from "./admin-core.js?v=118";
+import { openAdminDialog as dialog } from "./admin-dialogs.js?v=118";
 import {
   accountStates,
   stateLabel,

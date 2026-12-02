@@ -1751,3 +1751,19 @@ img {
 .admin-card :is(h2,h3,p,output),.form-grid label>span {overflow-wrap:anywhere}
 .admin-card :is(input,select,textarea) {max-width:100%;box-sizing:border-box}
 @media (max-width:600px){.admin-card .form-grid {grid-template-columns:minmax(0,1fr)}.admin-card button {min-height:44px;white-space:normal}}
+
+/* Role and permission list: account on the first line, role details below, state and
+   action aligned on the right (the button moves under the details on narrow screens). */
+#staffList>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#080d15}
+#staffList>div>span{display:grid;gap:4px;min-width:0}
+#staffList>div>span strong{font-size:.875rem;overflow-wrap:anywhere}
+#staffList>div>span small{color:var(--dim);font-size:.75rem;line-height:1.5}
+#staffList>div>button{grid-column:1/-1;justify-self:start}
+@media(min-width:700px){#staffList>div{grid-template-columns:minmax(0,1fr) auto auto}#staffList>div>button{grid-column:auto}}
+
+/* Switches: the knob slides with a transform (no layout work per frame) and only the
+   properties that change are animated. */
+.toggle-row::before{transition:background-color .18s ease}
+.toggle-row::after{transition:transform .2s cubic-bezier(.2,.8,.2,1),background-color .18s ease}
+.toggle-row:has(input:checked)::after{left:11px;transform:translateX(15px)}
+.toggle-row:has(input:focus-visible){outline:2px solid #91b5ff;outline-offset:2px}

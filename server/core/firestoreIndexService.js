@@ -269,6 +269,10 @@ const TERMINAL_CODES = new Set([
   "FIRESTORE_INDEX_REPAIR_REQUIRED",
   "FIRESTORE_INDEX_VERIFICATION_DEADLINE",
 ]);
+const TRANSIENT_CODES = new Set([
+  "FIRESTORE_INDEX_PROVIDER_UNAVAILABLE",
+  "FIRESTORE_INDEX_QUOTA_EXHAUSTED",
+]);
 function logState(fields) {
   process.stdout.write(
     JSON.stringify({
@@ -326,6 +330,8 @@ function createIndexWorker({
     },
     onError: (error) => {
       require("./errorLogger").logError(error, {
+        // A timeout or quota limit clears on its own and the next pass retries it.
+        level: TRANSIENT_CODES.has(error.code) ? "warn" : "error",
         event: "firestore.indexes",
         status: error.providerStatus,
         providerCode: error.providerCode,

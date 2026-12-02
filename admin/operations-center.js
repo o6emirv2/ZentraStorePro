@@ -1,5 +1,5 @@
-import { escapeHtml as h } from "./admin-core.js?v=116";
-import { openAdminDialog } from "./admin-dialogs.js?v=116";
+import { escapeHtml as h } from "./admin-core.js?v=118";
+import { openAdminDialog } from "./admin-dialogs.js?v=118";
 import { advancedViews } from "./layout.mjs?v=117";
 const choices = {
   users: [
@@ -218,7 +218,7 @@ export function createOperationsCenter({
       draw();
       if (["blocks", "removals"].includes(active)) await management(active);
       else if (advancedViews.some((x) => x[0] === active)) {
-        mod ??= await import("./workspace.js?v=117");
+        mod ??= await import("./workspace.js?v=118");
         await mod.mountAdvanced(
           {
             root,
