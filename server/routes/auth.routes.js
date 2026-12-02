@@ -1,6 +1,5 @@
 "use strict";
 
-const rateLimit = require("express-rate-limit");
 const { logError } = require("../core/errorLogger");
 const { createRouter } = require("../core/asyncRouter");
 const env = require("../config/env");
@@ -8,6 +7,7 @@ const {
   requireAuth,
   requireIdentity,
   strictLimiter,
+  clientErrorLimiter,
 } = require("../core/security");
 const { initFirebaseAdmin } = require("../config/firebaseAdmin");
 const { revokeAdminSessionsForUser } = require("../core/adminSessionRegistry");
@@ -27,14 +27,6 @@ router.use((_req, res, next) => {
   next();
 });
 
-const clientErrorLimiter = rateLimit({
-  windowMs: 5 * 60_000,
-  max: 20,
-  standardHeaders: true,
-  legacyHeaders: false,
-  handler: (_req, res) =>
-    res.status(429).json({ ok: false, error: "TOO_MANY_REQUESTS" }),
-});
 // Hosts the pages load the Firebase SDK or product images from; reports name the host only.
 const EXTERNAL_ASSET_HOSTS = new Set([
   "//www.gstatic.com",
@@ -52,8 +44,15 @@ router.post("/client-errors", clientErrorLimiter, (req, res) => {
       "BROWSER_ASSET_FAILED",
     ].includes(code) ||
     Object.keys(input).some(
-      (key) => !["code", "source", "line", "column"].includes(key),
+      (key) => !["code", "source", "line", "column", "reason"].includes(key),
     ) ||
+    // An error name with an optional provider code, or the type of a thrown non-error
+    // value; never free text.
+    (input.reason !== undefined &&
+      (typeof input.reason !== "string" ||
+        !/^(?:[A-Za-z][A-Za-z0-9]{0,39}(?::[A-Za-z0-9][A-Za-z0-9/_.-]{0,59})?)$/.test(
+          input.reason,
+        ))) ||
     typeof input.source !== "string" ||
     input.source.length > 160 ||
     (input.source && !imageSource &&
@@ -81,6 +80,7 @@ router.post("/client-errors", clientErrorLimiter, (req, res) => {
     source: imageSource || input.source,
     line: input.line,
     column: input.column,
+    reason: input.reason,
     requestId: req.requestId,
   });
   return res.status(202).json({ ok: true });

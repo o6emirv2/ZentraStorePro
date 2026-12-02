@@ -146,7 +146,8 @@ test("malformed JSON, prototype keys and untrusted origins produce specific fail
 
 test("malformed compressed bodies and unstringifiable query values do not crash the server", async () => {
   const { gzipSync } = require("node:zlib");
-  const qs = require("qs");
+  // The query-string parser Express itself loads (a dependency of express, not of this package).
+  const qs = require(require.resolve("qs", { paths: [require("node:path").dirname(require.resolve("express/package.json"))] }));
   assert.doesNotThrow(() =>
     qs.stringify(
       { a: [{ toString: "untrusted value" }] },

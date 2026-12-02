@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "checkedAt": 1796237324670,
-  "sourceDigest": "362c64af8de65fc1621536d58764d899364faaebe2a79ede1045ab8b5da1b791",
+  "checkedAt": 1796237833444,
+  "sourceDigest": "be8ac95fdd96b2ee09803b9fcdcfd7b6d9a1c91f078cd295d379638f9edf4511",
   "source": {
     "exitCode": 0
   },
@@ -13,9 +13,9 @@
   },
   "regression": {
     "exitCode": 0,
-    "passed": 746,
+    "passed": 753,
     "failed": 0,
-    "total": 746,
+    "total": 753,
     "skipped": 0,
     "suites": {
       "accessibility-contrast-regression.cjs": {
@@ -41,13 +41,13 @@
         "verified": true
       },
       "admin-access-regression.cjs": {
-        "tests": 12,
+        "tests": 13,
         "failed": 0,
-        "passed": 12,
+        "passed": 13,
         "cancelled": 0,
         "skipped": 0,
         "todo": 0,
-        "topLevel": 12,
+        "topLevel": 13,
         "suites": 0,
         "verified": true
       },
@@ -184,13 +184,13 @@
         "verified": true
       },
       "auth-client-regression.cjs": {
-        "tests": 28,
+        "tests": 29,
         "failed": 0,
-        "passed": 28,
+        "passed": 29,
         "cancelled": 0,
         "skipped": 0,
         "todo": 0,
-        "topLevel": 28,
+        "topLevel": 29,
         "suites": 0,
         "verified": true
       },
@@ -261,13 +261,13 @@
         "verified": true
       },
       "client-error-regression.cjs": {
-        "tests": 4,
+        "tests": 7,
         "failed": 0,
-        "passed": 4,
+        "passed": 7,
         "cancelled": 0,
         "skipped": 0,
         "todo": 0,
-        "topLevel": 4,
+        "topLevel": 7,
         "suites": 0,
         "verified": true
       },
@@ -558,13 +558,13 @@
         "verified": true
       },
       "logging-regression.cjs": {
-        "tests": 2,
+        "tests": 3,
         "failed": 0,
-        "passed": 2,
+        "passed": 3,
         "cancelled": 0,
         "skipped": 0,
         "todo": 0,
-        "topLevel": 2,
+        "topLevel": 3,
         "suites": 0,
         "verified": true
       },
@@ -712,13 +712,13 @@
         "verified": true
       },
       "profile-promotion-regression.cjs": {
-        "tests": 4,
+        "tests": 5,
         "failed": 0,
-        "passed": 4,
+        "passed": 5,
         "cancelled": 0,
         "skipped": 0,
         "todo": 0,
-        "topLevel": 4,
+        "topLevel": 5,
         "suites": 0,
         "verified": true
       },
@@ -1079,7 +1079,7 @@
   },
   "dependencies": {
     "verified": true,
-    "checkedAt": 1796237368426,
+    "checkedAt": 1796237874833,
     "scopes": {
       "server": {
         "verified": true,

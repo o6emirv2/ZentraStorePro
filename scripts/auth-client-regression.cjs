@@ -252,6 +252,37 @@ test("full client module signs in through actual private login and account route
     assert.equal(module.getStoreAuthSnapshot().user.uid, "member");
     assert.equal(module.getStoreAuthSnapshot().account.uid, "member");
   }));
+test("a failing auth listener is raised for the error reporter without stopping the others", async () =>
+  scenario(async ({ module }) => {
+    const raised = [], queue = global.queueMicrotask;
+    let ready = false, seen = 0;
+    const offBroken = module.subscribeStoreAuth(() => {
+      if (ready) throw new Error("listener failed");
+    });
+    const offWorking = module.subscribeStoreAuth(() => {
+      if (ready) seen += 1;
+    });
+    global.queueMicrotask = (task) =>
+      queue(() => {
+        try {
+          task();
+        } catch (error) {
+          raised.push(error.message);
+        }
+      });
+    ready = true;
+    try {
+      await login(module);
+      await new Promise((resolve) => setImmediate(resolve));
+    } finally {
+      global.queueMicrotask = queue;
+      offBroken();
+      offWorking();
+    }
+    assert(seen > 0);
+    assert(raised.includes("listener failed"));
+    assert.equal(module.getStoreAuthSnapshot().user.uid, "member");
+  }));
 test("email verification is sent only for the signed-in unverified account", async () =>
   scenario(async ({ module, counts }) => {
     await login(module);

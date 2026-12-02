@@ -93,8 +93,18 @@ async function main() {
     const sources = reports.filter(row => row.code === 'BROWSER_ASSET_FAILED').map(row => row.source).sort();
     assert.ok(abortedOnce, 'the aborted load was exercised');
     assert.deepEqual(sources, ['/public/assets/products/qa-missing-asset.png', '//encrypted-tbn0.gstatic.com'].sort(), JSON.stringify(reports));
+    // An unhandled rejection is reported with its kind (error name and provider code, or the
+    // type of a non-error value) so it can be traced, never with its message.
+    await reportPage.evaluate(() => {
+      Promise.reject(Object.assign(new Error('qa-private-message@example.test'), { name: 'FirebaseError', code: 'auth/network-request-failed' }));
+      Promise.reject('qa-private-text');
+    });
+    for (let i = 0; i < 40 && reports.filter(row => row.code === 'BROWSER_PROMISE_REJECTION').length < 2; i++) await reportPage.waitForTimeout(100);
+    const rejections = reports.filter(row => row.code === 'BROWSER_PROMISE_REJECTION').map(row => row.reason).sort();
+    assert.deepEqual(rejections, ['FirebaseError:auth/network-request-failed', 'string'], JSON.stringify(reports));
+    assert.ok(!JSON.stringify(reports).includes('qa-private'), 'no message text leaves the page');
     await reporter.close();
-    cases.push({ name: 'error-reporter-accuracy', reported: sources });
+    cases.push({ name: 'error-reporter-accuracy', reported: sources, rejectionKinds: rejections });
     // A sleeping server answers its first requests with 503 while it wakes. The first
     // visitor sees the catalog load by itself with a note that explains the wait, never
     // the error state or an error notice.

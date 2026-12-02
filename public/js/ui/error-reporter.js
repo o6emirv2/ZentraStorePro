@@ -10,6 +10,16 @@ const EXTERNAL_HOSTS = new Set(['www.gstatic.com', 'encrypted-tbn0.gstatic.com',
 let installed = false;
 // "/public/..." is one of our files; "//host" is an external host.
 const ownFile = (source) => /^\/(?!\/)/.test(source);
+// What kind of failure it was, never its message: the error's name and a provider code
+// such as "FirebaseError:auth/network-request-failed", or the type of a non-error value.
+function reasonOf(value) {
+  if (value === null || value === undefined) return 'empty';
+  if (typeof value !== 'object') return typeof value;
+  const name = String(value.name || '');
+  const code = String(value.code || '');
+  return (/^[A-Za-z][A-Za-z0-9]{0,39}$/.test(name) ? name : 'Object')
+    + (/^[A-Za-z0-9][A-Za-z0-9/_.-]{0,59}$/.test(code) ? ':' + code : '');
+}
 
 function target(source) {
   try {
@@ -29,8 +39,8 @@ export function installErrorReporter() {
   window.addEventListener('pagehide', () => { leaving = true; });
   window.addEventListener('beforeunload', () => { leaving = true; });
   window.addEventListener('pageshow', () => { leaving = false; });
-  const report = (code, source = '', line = 0, column = 0) => {
-    const signature = `${code}:${source}:${line}:${column}`;
+  const report = (code, source = '', line = 0, column = 0, reason = '') => {
+    const signature = `${code}:${source}:${line}:${column}:${reason}`;
     if (seen.has(signature) || sent >= MAX_REPORTS) return;
     seen.add(signature);
     sent += 1;
@@ -39,7 +49,7 @@ export function installErrorReporter() {
     fetch(`${String(base).replace(/\/$/, '')}/api/client-errors`, {
       method: 'POST', credentials: 'omit', keepalive: true,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code, source, line: Number(line) || 0, column: Number(column) || 0 })
+      body: JSON.stringify({ code, source, line: Number(line) || 0, column: Number(column) || 0, ...(reason ? { reason } : {}) })
     }).catch(() => {});
   };
   const assetFailed = (asset) => {
@@ -63,14 +73,15 @@ export function installErrorReporter() {
       assetFailed(asset);
     } else {
       const source = target(event.filename || '').source;
-      report('BROWSER_RUNTIME_ERROR', ownFile(source) ? source : '', event.lineno, event.colno);
+      report('BROWSER_RUNTIME_ERROR', ownFile(source) ? source : '', event.lineno, event.colno, reasonOf(event.error));
     }
   }, true);
   window.addEventListener('unhandledrejection', (event) => {
     // The first stack frame from our own files makes the report actionable.
     const frame = String(event.reason?.stack || '').match(/(https?:\/\/[^\s)]+?):(\d+):(\d+)/);
     const source = target(frame?.[1] || '').source;
-    if (ownFile(source)) report('BROWSER_PROMISE_REJECTION', source, frame[2], frame[3]);
-    else report('BROWSER_PROMISE_REJECTION');
+    const reason = reasonOf(event.reason);
+    if (ownFile(source)) report('BROWSER_PROMISE_REJECTION', source, frame[2], frame[3], reason);
+    else report('BROWSER_PROMISE_REJECTION', '', 0, 0, reason);
   });
 }

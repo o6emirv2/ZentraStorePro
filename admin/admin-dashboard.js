@@ -12,7 +12,7 @@ import { prepareProductImage } from './product-image-upload.js?v=113';
 import { createPromoCodeManager } from './promo-codes.js?v=118';
 import { matchesAdminProduct, sortRecords, enhanceDataTables } from '../public/js/ui/list-controls.js?v=113';
 import { installAppUI, skeletonMarkup, runAction, beginRegion, animateView, rememberForms, hasUnsavedForms, confirmDiscard, setFieldError, setActionBusy, clearFieldError } from '../public/js/ui/app-ui.js?v=118';
-import { installErrorReporter } from '../public/js/ui/error-reporter.js?v=118';
+import { installErrorReporter } from '../public/js/ui/error-reporter.js?v=121';
 import { isUncertainMutationError } from '../public/js/request-utils.js?v=113';
 import { adminFetch, lockAdminInteractions, startAmbientCanvas, escapeHtml } from './admin-core.js?v=118';
 import { createNotificationCenter } from '/public/js/ui/notification-center.js?v=113';
@@ -1436,7 +1436,7 @@ async function adjustWallet(event) {
   } catch (_) {
     toast('warning', 'Bakiye işlemi kaydedildi', 'Görünümü şu anda yenileyemedik. Güncel bilgiler için Bakiye Merkezi’ni yenileyebilirsiniz.');
   }
-  try { await loadWalletSummary(); } catch (_) {}
+  try { await loadWalletSummary(); } catch (error) { renderPanelFailure('wallet', error); }
   button.disabled = false;
   setActionBusy(button, false);
   } finally { state.walletSubmitBusy = false; }
@@ -1676,6 +1676,10 @@ function renderPanelFailure(name, error) {
   };
   const host = $(hosts[name]);
   if (host) host.innerHTML = failureMarkup('Panel verisi yüklenemedi', error, name);
+  // These panels announce a refresh in a status line above the list; a failed load must
+  // replace that announcement, or the spinner keeps running beside the error.
+  const statusHosts = { overview: '#overviewLiveMeta', orders: '#ordersLiveMeta', products: '#productMetrics', wallet: '#walletMetrics', coupons: '#couponMetrics', staff: '#staffMetrics' };
+  if (statusHosts[name]) renderLiveStatus(statusHosts[name], { icon: 'fa-triangle-exclamation', title: 'Bilgiler yenilenemedi', detail: error?.message || 'Lütfen kısa bir süre sonra yeniden deneyin.', tone: 'error', meta: 'HATA' });
   if (name === 'inventory') {
     state.inventoryReadiness = { ready: false, blockers: [] };
     renderInventoryReadiness();

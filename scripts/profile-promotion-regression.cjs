@@ -33,6 +33,17 @@ test('email preflight rejects unchanged, invalid and suspended requests', async 
   records.set('users/a', { storeAccountStatus: 'suspended' });
   await assert.rejects(profile.prepareProfileEmailChange('a', {}, { email: 'new@example.test' }), { code: 'STORE_ACCOUNT_SUSPENDED' });
 });
+test('email preflight reports a Firebase Auth outage as retryable and only an unknown account as missing', async () => {
+  records = new Map([['users/a', { email: 'old@example.test', storeAccountStatus: 'active' }]]); writes = 0;
+  const original = auth.getUser;
+  try {
+    auth.getUser = async () => { throw Object.assign(new Error('socket hang up'), { code: 'app/network-error' }); };
+    await assert.rejects(profile.prepareProfileEmailChange('a', {}, { email: 'new@example.test' }), { code: 'AUTH_UNAVAILABLE', statusCode: 503 });
+    auth.getUser = async () => { throw Object.assign(new Error('missing'), { code: 'auth/user-not-found' }); };
+    await assert.rejects(profile.prepareProfileEmailChange('a', {}, { email: 'new@example.test' }), { code: 'STORE_ACCOUNT_NOT_FOUND', statusCode: 404 });
+  } finally { auth.getUser = original; }
+  assert.equal(writes, 0);
+});
 test('coupon creation collision is rejected atomically and editing preserves redemption count', async () => {
   records = new Map(); writes = 0;
   const input = { title: 'Test', type: 'percent', value: 10, usageLimit: 10, perUserLimit: 1, active: true, visibleInWallet: true, createOnly: true };

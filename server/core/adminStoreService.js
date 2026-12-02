@@ -932,13 +932,9 @@ async function upsertStaff({
     typeof active !== "boolean"
   )
     throw serviceError("ADMIN_STAFF_ROLE_INVALID", 400);
-  const { db, auth } = firebaseStore();
-  let user;
-  try {
-    user = await auth.getUser(safeUid);
-  } catch (_) {
-    throw serviceError("STORE_ACCOUNT_NOT_FOUND", 404);
-  }
+  const { db } = firebaseStore();
+  // An unknown account is a 404; a Firebase Auth outage is a retryable 503, never "not found".
+  const user = await require("../commerce/common").authUser(safeUid);
   if (String(user.email || "").toLowerCase() !== safeEmail)
     throw serviceError("ADMIN_STAFF_IDENTITY_MISMATCH", 409);
   if (active && (user.disabled === true || user.emailVerified !== true))

@@ -22,7 +22,7 @@ import {
 
   signInStore,
   subscribeStoreAuth
-} from './auth.js?v=118';
+} from './auth.js?v=121';
 import { CATALOG_FILTERS, formatStorePrice, getStorePlan, getStoreProduct, loadStoreCatalog, productMatchesCatalogFilter, resolveCatalogFilter } from './products.js?v=118';
 import { GAME_LABELS } from './catalog-schema.mjs?v=113';
 import { createNotificationCenter } from '../ui/notification-center.js?v=113';

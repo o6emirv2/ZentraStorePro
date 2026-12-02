@@ -179,7 +179,7 @@ router.post(
         ].includes(String(error?.code || ""))
       )
         return next(error);
-      return next(serviceError("AUTH_UNAVAILABLE", 503));
+      return next(Object.assign(serviceError("AUTH_UNAVAILABLE", 503), { cause: error }));
     }
   },
 );

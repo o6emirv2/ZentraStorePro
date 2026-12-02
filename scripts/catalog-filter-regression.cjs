@@ -47,10 +47,10 @@ test("store and admin pages use the requested 0.85 scale limits and safe areas",
 });
 test("new storefront and portal load only the current presentation entry points", () => {
   const read = (name) => fs.readFileSync(path.join(root, name), "utf8");
-  assert(read("index.html").includes("/script.js?v=119"));
+  assert(read("index.html").includes("/script.js?v=121"));
   assert(!fs.existsSync(path.join(root, "store-pages.html")));
   assert(read("index.html").includes('id="accountHub"'));
-  assert(read("admin/index.html").includes("admin-entry.js?v=118"));
+  assert(read("admin/index.html").includes("admin-entry.js?v=121"));
   assert(!read("index.html").includes("/public/js/app/store.js"));
   assert(!read("admin/index.html").includes("portal.js"));
 });

@@ -102,12 +102,12 @@ test("the rollout uses one version of the auth/API singleton and all browser ent
   assert(
     fs
       .readFileSync("index.html", "utf8")
-      .includes("/script.js?v=119"),
+      .includes("/script.js?v=121"),
   );
   assert(
     fs
       .readFileSync("admin/index.html", "utf8")
-      .includes("./admin-entry.js?v=118"),
+      .includes("./admin-entry.js?v=121"),
   );
   assert(
     fs

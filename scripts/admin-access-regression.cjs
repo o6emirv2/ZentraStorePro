@@ -48,6 +48,16 @@ test('ordinary users and restricted staff cannot promote themselves or other acc
  await assert.rejects(require('../server/core/adminStoreService').upsertStaff({uid:'member',email:'member@zentra.invalid',role:'admin',active:true,actor:{uid:'viewer',email:'viewer@zentra.invalid'}}),{code:'ADMIN_PERMISSION_REQUIRED'});
  assert.equal(app.db.records.has('adminUsers/member'),false);
 });
+test('a Firebase Auth outage during a staff change is retryable, while an unknown account is not found',async()=>{
+ const original=app.auth.getUser,existed=app.db.records.has('adminUsers/member');
+ try{
+  app.auth.getUser=async uid=>{if(uid==='member')throw Object.assign(new Error('socket hang up'),{code:'app/network-error'});return original(uid);};
+  const outage=await grant('member','support');assert.equal(outage.status,503);assert.equal(outage.body.error,'AUTH_UNAVAILABLE');
+  app.auth.getUser=async uid=>{if(uid==='member')throw Object.assign(new Error('missing'),{code:'auth/user-not-found'});return original(uid);};
+  const missing=await grant('member','support');assert.equal(missing.status,404);assert.equal(missing.body.error,'STORE_ACCOUNT_NOT_FOUND');
+ }finally{app.auth.getUser=original;}
+ assert.equal(app.db.records.has('adminUsers/member'),existed);
+});
 test('protected owner and own role cannot be edited by a full administrator',async()=>{
  const s=await app.openAdmin('finance');
  assert.equal((await app.adminWrite(s,'/api/admin/store/staff/owneruid','PUT',{email:'owner@zentra.invalid',role:'viewer',active:false})).body.error,'ADMIN_OWNER_IMMUTABLE');

@@ -54,7 +54,8 @@ async function identityRequest(action, body) {
     };
   } catch (error) {
     if (error.code === "AUTH_PROVIDER_CONFIGURATION_INVALID") throw error;
-    throw failure("AUTH_UNAVAILABLE");
+    // A timeout (AbortError) or network failure stays visible in the log as the cause.
+    throw Object.assign(failure("AUTH_UNAVAILABLE"), { cause: error });
   } finally {
     clearTimeout(timer);
   }

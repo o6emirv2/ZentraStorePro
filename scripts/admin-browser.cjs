@@ -64,6 +64,17 @@ async function main(){
    const options=await page.locator('#adminProductCategory option').evaluateAll(nodes=>nodes.map(n=>n.value).sort());assert.deepEqual(options,['all','gbox-ipad','gbox-iphone','oxide-android','oxide-ios','pubg-android','pubg-ios']);
    await page.locator('#clearProductFilters').click();cases.push({name:name+'-category',exactProducts:true,onlyPermittedCategories:true,clearFilterRestoresCatalog:true});
   }
+  async function panelFailure(page){
+   // A failed load replaces the panel's "refreshing" status with the error, and the retry recovers.
+   const failing=route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({ok:false,error:'STORE_STORAGE_UNAVAILABLE'})});
+   await page.route('**/api/admin/store/wallet-summary',failing);
+   await panel(page,'wallet');await page.locator('#walletMetrics.is-error').waitFor();
+   assert.equal(await page.locator('#walletMetrics .fa-spin').count(),0);assert.match(await page.locator('#walletMetrics').innerText(),/Bilgiler yenilenemedi/);
+   await page.locator('#walletRecent .list-message.is-error').waitFor();
+   await page.unroute('**/api/admin/store/wallet-summary',failing);await page.locator('#walletRecent [data-panel-retry="wallet"]').click();
+   await page.waitForFunction(()=>{const s=document.querySelector('#walletMetrics');return s&&!s.classList.contains('is-error')&&!s.classList.contains('is-checking')&&!s.querySelector('.fa-spin');});
+   cases.push({name:'panel-load-failure-replaces-refresh-status',spinnerCleared:true,retryRecovers:true});
+  }
   async function mobileLayouts(page){
    await panel(page,'products');
    for(const [width,height] of [[320,844],[360,844],[375,844],[390,844],[393,844],[412,844],[414,844],[430,844],[844,390]]){
@@ -138,7 +149,7 @@ async function main(){
    await page.setViewportSize({width:1440,height:1050});cases.push({name:'account-control-tools-security',widths:[320,375,390,430,768,1280],states:8,templates:13,toolGroups:9});
   }
   const owner=await context('owneruid');await gate(owner.page,'desktop');await memberTools(owner.page);await notificationPanel(owner.page);await product(owner.page,'oxide-android-magic-yeni','oxide-android-magic-yeni');
-  await categoryCatalog(owner.page,'desktop');
+  await categoryCatalog(owner.page,'desktop');await panelFailure(owner.page);
   await role(owner.page,'member','admin');assert.equal(app.db.records.get('adminUsers/member').role,'admin');assert.equal(await owner.page.locator('[data-edit-staff="owneruid"]').count(),0);cases.push({name:'owner-role-grant',fullAdminOption:true,passwordProofRequired:true,ownerImmutable:true});
   const delegated=await context('member',true);await gate(delegated.page,'mobile');await mobileLayouts(delegated.page);for(const name of ['orders','inventory','products','users','wallet','content','links','coupons','staff','audit','security'])assert.equal(await delegated.page.locator(`[data-panel="${name}"]`).first().isVisible(),true,name);
   await product(delegated.page,'OXİDE–ANDROİD–MAGİC–MOBİL','oxide-android-magic-mobil',true);await categoryCatalog(delegated.page,'mobile');await role(delegated.page,'viewer','support');

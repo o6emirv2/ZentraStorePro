@@ -33,6 +33,7 @@ const RATE_LIMIT_POLICY = Object.freeze({
   adminBootstrap: Object.freeze({ windowMs: 5 * 60_000, max: 30 }),
   communityRead: Object.freeze({ windowMs: 60_000, max: 120 }),
   emailVerificationSend: Object.freeze({ windowMs: 30 * 60_000, max: 12 }),
+  clientError: Object.freeze({ windowMs: 5 * 60_000, max: 20 }),
 });
 const publicLimiter = rateLimit({
   ...RATE_LIMIT_POLICY.public,
@@ -45,6 +46,13 @@ const publicLimiter = rateLimit({
 });
 const apiLimiter = rateLimit({
   ...RATE_LIMIT_POLICY.api,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: limitedResponse,
+});
+// Browser error reports stay in memory: a burst of reports never costs database writes.
+const clientErrorLimiter = rateLimit({
+  ...RATE_LIMIT_POLICY.clientError,
   standardHeaders: true,
   legacyHeaders: false,
   handler: limitedResponse,
@@ -255,6 +263,7 @@ module.exports = {
   adminBootstrapLimiter,
   emailVerificationSendLimiter,
   communityReadLimiter,
+  clientErrorLimiter,
   requireAuth,
   requireIdentity,
   requireRecentUserAuth,

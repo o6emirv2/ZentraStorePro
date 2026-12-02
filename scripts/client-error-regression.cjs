@@ -2,7 +2,7 @@
 // Browser error reports reach the service log at a level that says whether they can be
 // acted on: our own file is an error, an external host or an unattributed report is a
 // warning. Unknown hosts and free text are refused.
-const { test, before, after } = require("node:test");
+const { test, before, beforeEach, after } = require("node:test");
 const assert = require("node:assert/strict");
 const { applicationFixture } = require("./helpers/application-fixture.cjs");
 
@@ -11,6 +11,8 @@ before(async () => {
   app = await applicationFixture();
 });
 after(async () => app?.close());
+// Each case starts with a fresh report allowance, as a new visitor would.
+beforeEach(() => require("../server/core/security").clientErrorLimiter.resetKey("127.0.0.1"));
 
 async function reported(body) {
   const lines = { out: [], err: [] };
@@ -63,6 +65,36 @@ test("an unattributed browser error is a warning, not an error", async () => {
     assert.equal(result.status, 202, code);
     assert.equal(result.err.length, 0, code);
     assert.equal(result.out[0].level, "warn", code);
+  }
+});
+
+test("an unattributed rejection keeps its error name and provider code so it can be traced", async () => {
+  for (const reason of ["AbortError", "FirebaseError:auth/network-request-failed", "string", "empty"]) {
+    const result = await reported({ code: "BROWSER_PROMISE_REJECTION", source: "", line: 0, column: 0, reason });
+    assert.equal(result.status, 202, reason);
+    assert.equal(result.out[0].level, "warn", reason);
+    assert.equal(result.out[0].reason, reason);
+  }
+  const attributed = await reported({ code: "BROWSER_RUNTIME_ERROR", source: "/public/js/store/storefront.js", line: 12, column: 4, reason: "TypeError" });
+  assert.equal(attributed.status, 202);
+  assert.equal(attributed.err[0].reason, "TypeError");
+  // Reports from pages that do not send a reason are still accepted.
+  assert.equal((await reported({ code: "BROWSER_PROMISE_REJECTION", source: "", line: 0, column: 0 })).status, 202);
+});
+
+test("one visitor cannot send more than twenty reports in five minutes", async () => {
+  const body = { code: "BROWSER_PROMISE_REJECTION", source: "", line: 0, column: 0, reason: "AbortError" };
+  for (let i = 0; i < 20; i++) assert.equal((await reported(body)).status, 202, String(i));
+  const limited = await reported(body);
+  assert.equal(limited.status, 429);
+  assert.equal(limited.out.length + limited.err.length, 0);
+});
+
+test("a reason carrying free text, a message or an address is refused", async () => {
+  for (const reason of ["Error: secret@example.test", "has space", "<script>", "x".repeat(41), "Error:", 42, ""]) {
+    const result = await reported({ code: "BROWSER_PROMISE_REJECTION", source: "", line: 0, column: 0, reason });
+    assert.equal(result.status, 400, String(reason));
+    assert.equal(result.out.length + result.err.length, 0, String(reason));
   }
 });
 

@@ -288,9 +288,8 @@ async function prepareProfileEmailChange(uid = "", authUser = {}, input = {}) {
   await require("../../functions/registry").check(db,email);
   const userRef = db.collection("users").doc(safeUid);
   const [account, snapshot] = await Promise.all([
-    auth.getUser(safeUid).catch(() => {
-      throw profileError("STORE_ACCOUNT_NOT_FOUND", 404);
-    }),
+    // Unknown account: 404; a Firebase Auth outage: retryable 503.
+    require("../commerce/common").authUser(safeUid),
     userRef.get(),
   ]);
   requireActiveProfile(snapshot, safeUid);

@@ -66,7 +66,13 @@ function emit() {
   for (const subscriber of subscribers) {
     try {
       subscriber(value);
-    } catch (_) {}
+    } catch (error) {
+      // One failing listener must not stop the others, but the failure is still raised
+      // (outside this loop) so the error reporter records it instead of losing it.
+      queueMicrotask(() => {
+        throw error;
+      });
+    }
   }
 }
 function setBusy(value) {

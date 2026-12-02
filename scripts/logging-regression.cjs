@@ -29,6 +29,42 @@ test("index diagnostics log only approved request field names and exclude arbitr
   assert(!output[0].includes("private-"));
 });
 
+test("a generic failure keeps the name and code of its cause without the cause's message", () => {
+  const output = [],
+    original = process.stderr.write;
+  process.stderr.write = (chunk) => {
+    output.push(String(chunk));
+    return true;
+  };
+  const { logError } = require("../server/core/errorLogger");
+  const failure = (cause) =>
+    Object.assign(new Error("AUTH_UNAVAILABLE"), { code: "AUTH_UNAVAILABLE", statusCode: 503, cause });
+  try {
+    const network = new TypeError("fetch failed for private-user@example.test", {
+      cause: Object.assign(new Error("getaddrinfo"), { code: "ENOTFOUND" }),
+    });
+    logError(failure(network), { event: "http.error" });
+    const timeout = new Error("This operation was aborted");
+    timeout.name = "AbortError";
+    logError(failure(timeout), { event: "http.error" });
+    logError(failure(Object.assign(new Error("denied"), { code: 403 })), { event: "http.error" });
+    logError(new Error("plain"), { event: "http.error", code: "SERVER_ERROR" });
+  } finally {
+    process.stderr.write = original;
+  }
+  const [network, timeout, provider, plain] = output.map((line) => JSON.parse(line));
+  assert.equal(network.code, "AUTH_UNAVAILABLE");
+  assert.equal(network.causeName, "TypeError");
+  assert.equal(network.causeCode, "ENOTFOUND");
+  assert.equal(timeout.causeName, "AbortError");
+  assert.equal(timeout.causeCode, undefined);
+  assert.equal(provider.causeCode, "403");
+  assert.equal(provider.causeName, undefined);
+  assert.equal(plain.causeName, undefined);
+  assert.equal(plain.causeCode, undefined);
+  assert(!output.join("").includes("private-user"));
+});
+
 test("Express async failures reach the error handler and error-only logs exclude sensitive values", async () => {
   const app = express();
   app.use(requestErrorObserver);

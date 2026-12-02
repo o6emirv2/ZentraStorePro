@@ -42,7 +42,7 @@ async function uploadProductImage(input) {
   try {
     await file.save(bytes, { resumable: false, timeout: 15000, validation: 'crc32c', preconditionOpts: { ifGenerationMatch: 0 },
       metadata: { contentType: 'image/jpeg', cacheControl: 'public,max-age=31536000,immutable', metadata: { firebaseStorageDownloadTokens: token } } });
-  } catch (_) { throw failure('STORE_PRODUCT_IMAGE_STORAGE_UNAVAILABLE', 503); }
+  } catch (error) { throw Object.assign(failure('STORE_PRODUCT_IMAGE_STORAGE_UNAVAILABLE', 503), { cause: error }); }
   return { url: `https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(bucketName)}/o/${encodeURIComponent(file.name)}?alt=media&token=${token}`,
     discard: () => file.delete({ ignoreNotFound: true }) };
 }

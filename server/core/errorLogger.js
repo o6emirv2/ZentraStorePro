@@ -21,10 +21,16 @@ function errorDetails(error) {
       (match) =>
         `${match[1].startsWith(root) ? path.relative(root, match[1]) : path.basename(match[1])}:${match[2]}:${match[3]}`,
     );
+  // A generic code such as AUTH_UNAVAILABLE keeps what actually failed underneath: the
+  // cause's name (AbortError, TypeError) and its code, or the code one level deeper
+  // (fetch wraps ENOTFOUND or ECONNRESET in a TypeError).
+  const cause = error.cause && typeof error.cause === "object" ? error.cause : null;
+  const causeCode = cause?.code ?? cause?.cause?.code;
   return {
     name: safeCode(error.name, "Error"),
     ...(frames.length ? { frames } : {}),
-    ...(error.cause?.code ? { causeCode: safeCode(error.cause.code) } : {}),
+    ...(causeCode ? { causeCode: safeCode(causeCode) } : {}),
+    ...(cause?.name && cause.name !== "Error" ? { causeName: safeCode(cause.name, "Error") } : {}),
   };
 }
 
@@ -47,6 +53,7 @@ function logError(error, context = {}) {
     "route",
     "source",
     "providerCode",
+    "reason",
   ]) {
     if (!context[name]) continue;
     if (name === "source" && context.event === "browser.error" &&
