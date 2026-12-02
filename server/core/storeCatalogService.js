@@ -867,9 +867,7 @@ async function updateProductsBulk(updates = [], actor = {}, context = {}) {
   if (!db) throw serviceError("STORE_STORAGE_UNAVAILABLE", 503);
   await readOverrides();
   const settingsRef = db.collection("storefrontSettings").doc("main");
-  const auditRef = db.collection("audit").doc();
   const audit = {
-    id: auditRef.id,
     type: "store-product-bulk-update",
     action: "store.product.bulk-update",
     productIds: prepared.map((entry) => entry.id),
@@ -983,7 +981,7 @@ async function updateProductsBulk(updates = [], actor = {}, context = {}) {
         updatedAt: now,
       });
     transaction.set(settingsRef, { catalog: nextCatalog }, { merge: true });
-    transaction.create(auditRef, audit);
+    require("./auditTrail").stage(transaction, audit.action, audit);
     return prepared.map(({ id }) =>
       mergeProduct(
         findProductDefinition(id, customProductMap),

@@ -102,7 +102,7 @@ async function confirmJob(id, actor, confirmation = '') {
     if (OPERATIONS[row.operation].remove && confirmation !== 'KALICI SIL') failure('BULK_CONFIRMATION_REQUIRED', 400);
     const now = Date.now();
     tx.update(ref, { state: 'running', error: '', firstConfirmedAt: row.firstConfirmedAt || row.confirmedAt || now, confirmedAt: now, availableAt: now, updatedAt: now });
-    tx.create(db.collection('protectedSecurityAudit').doc(), { action: 'maintenance.confirmed', jobId: id, operation: row.operation,
+    require('./auditTrail').stage(tx, 'maintenance.confirmed', { jobId: id, operation: row.operation,
       actor: row.actor, total: row.total, eligible: row.eligible, at: now });
   });
   return getJob(id, actor);
@@ -183,7 +183,7 @@ async function deleteOrder(id, actor) {
       if (Number.isSafeInteger(value) && value > 0) tx.update(accountRef, { [counter]: value - 1, storeUpdatedAt: Date.now() });
     }
     tx.delete(ref);
-    tx.create(db.collection('protectedSecurityAudit').doc(), { action: 'order.permanently_removed', orderId: id,
+    require('./auditTrail').stage(tx, 'order.permanently_removed', { orderId: id,
       previousStatus: row.status, actor, at: Date.now(), financialEvidenceRetained: true });
   });
   if ((await ref.get()).exists) failure('ORDER_DELETE_UNVERIFIED');
@@ -201,7 +201,7 @@ async function executeItem(db, job, item) {
       if (!current) return;
       const policy = auditPolicy(current);
       if (!policy.eligible) failure(policy.reason);
-      tx.create(db.collection('protectedSecurityAudit').doc(), { action: 'audit.permanently_removed',
+      require('./auditTrail').stage(tx, 'audit.permanently_removed', {
         targetId: item.targetId, source: item.source, digest: crypto.createHash('sha256').update(JSON.stringify(sanitizeAuditValue(current))).digest('hex'), actor: job.actor, at: Date.now() });
       tx.delete(ref);
     });

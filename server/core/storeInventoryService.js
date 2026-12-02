@@ -877,9 +877,7 @@ async function importInventory({
         plan,
         now,
       });
-    const eventRef = db.collection("storeInventoryEvents").doc();
-    tx.create(eventRef, {
-      id: eventRef.id,
+    require("./auditTrail").stage(tx, "store.inventory.event", {
       type: "import",
       sku,
       storageSku: sku,
@@ -897,27 +895,25 @@ async function importInventory({
       },
       createdAt: now,
     });
-    tx.create(
-      db.collection("audit").doc(`store_inventory_import_${receiptId}`),
-      {
+    require("./auditTrail").stage(tx, "store.inventory.import", {
+      id: `store_inventory_import_${receiptId}`,
+      uid: actorUid,
+      type: "store-inventory-import",
+      productId: product.id,
+      planKey: plan.key,
+      sku,
+      imported: prepared.length,
+      duplicateReentries,
+      replacedActiveDuplicates,
+      reason: "",
+      actor: {
         uid: actorUid,
-        type: "store-inventory-import",
-        productId: product.id,
-        planKey: plan.key,
-        sku,
-        imported: prepared.length,
-        duplicateReentries,
-        replacedActiveDuplicates,
-        reason: "",
-        actor: {
-          uid: actorUid,
-          email: safeText(actor.email, 254).toLowerCase(),
-          source: "admin",
-        },
-        transactionId: receiptId,
-        at: now,
+        email: safeText(actor.email, 254).toLowerCase(),
+        source: "admin",
       },
-    );
+      transactionId: receiptId,
+      at: now,
+    });
   });
 
   invalidateStockCache();
@@ -1198,9 +1194,7 @@ async function allocateInventoryInTransaction({
       masked: safeText(data.masked, 80),
       createdAt: now,
     });
-    const eventRef = db.collection("storeInventoryEvents").doc();
-    tx.create(eventRef, {
-      id: eventRef.id,
+    require("./auditTrail").stage(tx, "store.inventory.event", {
       type: "delivered",
       sku: allocation.requirement.sku,
       storageSku: allocation.sourceSku,
@@ -1452,30 +1446,13 @@ async function readDeliverySecrets({ uid = "", orderId = "" } = {}) {
       ...opened,
     };
   });
+  // Viewing a delivery writes nothing to Firestore; the access is logged.
   const now = Date.now();
-  try {
-    const batch = db.batch();
-    batch.set(
-      orderSnapshot.ref,
-      {
-        deliveryOpenedAt: now,
-        deliveryOpenCount:
-          initFirebaseAdmin().admin.firestore.FieldValue.increment(1),
-        updatedAt: now,
-      },
-      { merge: true },
-    );
-    batch.create(db.collection("storeDeliveryAccessAudit").doc(), {
-      uid: safeUid,
-      orderId: safeOrderId,
-      itemCount: items.length,
-      at: now,
-      expiresAt: new Date(now + 180 * 86_400_000),
-    });
-    await batch.commit();
-  } catch (_) {
-    throw serviceError("STORE_DELIVERY_AUDIT_UNAVAILABLE", 503);
-  }
+  require("./auditTrail").record("store.delivery.view", {
+    uid: safeUid,
+    orderId: safeOrderId,
+    itemCount: items.length,
+  });
   return {
     orderId: safeOrderId,
     orderNumber: safeText(order.orderNumber, 40),
@@ -1697,7 +1674,7 @@ async function revealInventorySecret({
   if (!INVENTORY_STATUSES.includes(item.status))
     throw serviceError("STORE_INVENTORY_STATUS_INVALID", 409);
   const now = Date.now();
-  await db.collection("storeInventoryAccessAudit").add({
+  require("./auditTrail").record("store.inventory.secret-reveal", {
     sku,
     storageSku: located.storageSku,
     inventoryPoolId: poolId,
@@ -1815,9 +1792,7 @@ async function revokeInventory({
       },
       { merge: true },
     );
-    const eventRef = db.collection("storeInventoryEvents").doc();
-    tx.create(eventRef, {
-      id: eventRef.id,
+    require("./auditTrail").stage(tx, "store.inventory.event", {
       type: "revoked",
       sku,
       storageSku: located.storageSku,
@@ -2066,9 +2041,7 @@ async function migrateSharedInventoryPool({
           },
           { merge: true },
         );
-        const eventRef = db.collection("storeInventoryEvents").doc();
-        tx.create(eventRef, {
-          id: eventRef.id,
+        require("./auditTrail").stage(tx, "store.inventory.event", {
           type: "shared-pool-migration",
           sku,
           storageSku: sku,
@@ -2330,9 +2303,7 @@ async function rotateInventoryEncryption({
       { merge: true },
     );
     if (prepared.length) {
-      const eventRef = db.collection("storeInventoryEvents").doc();
-      batch.create(eventRef, {
-        id: eventRef.id,
+      require("./auditTrail").stage(batch, "store.inventory.event", {
         type: "encryption-rotation",
         sku,
         storageSku,

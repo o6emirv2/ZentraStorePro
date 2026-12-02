@@ -152,10 +152,7 @@ async function check(actor, { config = fromEnvironment(), db, provider } = {}) {
           tx.set(ref, { ...connection, fingerprint: identity, checkedAt });
       });
   }
-  await database
-    .collection("audit")
-    .doc()
-    .set({
+  require("../core/auditTrail").record("supplier.hilehanem.configuration", {
       type: "supplier-configuration-check",
       action: "supplier.hilehanem.configuration",
       uid: String(actor?.uid || ""),

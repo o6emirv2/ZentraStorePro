@@ -468,12 +468,10 @@ test("the public descriptor and audit records contain no code, proof hash, nonce
   assert.equal(typeof challenge(user).proofHash, "string");
   assert.equal(challenge(user).proofHash.length, 64);
   assert.equal(Object.hasOwn(challenge(user), "code"), false);
-  const audit = [...f.db.records.entries()]
-    .filter(
-      ([key, row]) =>
-        key.startsWith("storeAuthVerificationAudit/") && row.uid === user.uid,
-    )
-    .map(([, row]) => row);
+  assert.equal([...f.db.records.keys()].some((key) => key.startsWith("storeAuthVerificationAudit/")), false);
+  const audit = require("../server/core/auditTrail")
+    .recent()
+    .filter((row) => row.uid === user.uid && row.verificationId);
   assert(audit.length);
   for (const row of audit)
     for (const key of ["code", "seed", "proofHash", "email"])

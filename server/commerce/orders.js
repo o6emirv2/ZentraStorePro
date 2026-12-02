@@ -111,6 +111,8 @@ async function viewed(uid, orderId) {
   if (order.giftRecipientUid && order.giftRecipientUid !== uid)
     C.fail("COMMERCE_GIFT_RECIPIENT_REQUIRED", 403);
   const ref = C.db().collection("storeOrderExperience").doc(orderId);
+  // The first view is the evidence support needs; later views write nothing.
+  if ((await ref.get()).data()?.viewedAt) return { viewed: true };
   await ref.set(
     { viewedAt: Date.now(), viewedBy: uid, uid: order.uid, orderId },
     { merge: true },

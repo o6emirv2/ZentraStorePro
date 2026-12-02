@@ -205,16 +205,13 @@ const byProduct = [
   "storeContentVersions",
   "storeCommerceUploads",
   "storeNotifications",
-  "storeAnalyticsEvents",
   "storeCustomerRequests",
 ];
 const ownedStock = [
   "storeInventoryFingerprints",
   "storeManualDeliveryFingerprints",
-  "storeInventoryEvents",
   "storeInventoryImports",
   "storeInventoryMaintenance",
-  "storeInventoryAccessAudit",
 ];
 function steps(db, job) {
   const filters = byProduct.map((name) => ({
@@ -243,7 +240,7 @@ function steps(db, job) {
   ])
     filters.push({ root: db.collection(name).doc(job.id) });
   for (const sku of job.skus) {
-    for (const name of ownedStock.filter(name => !job.preserveHistory || !["storeInventoryAccessAudit","storeInventoryEvents","storeInventoryFingerprints","storeManualDeliveryFingerprints"].includes(name)))
+    for (const name of ownedStock.filter(name => !job.preserveHistory || !["storeInventoryFingerprints","storeManualDeliveryFingerprints"].includes(name)))
       filters.push({ query: db.collection(name).where("sku", "==", sku) });
     filters.push(
       job.preserveHistory

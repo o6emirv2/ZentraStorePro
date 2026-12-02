@@ -168,7 +168,7 @@ test("merchandising changes persist with revisions, audit records and scheduled 
     ["now-banner"],
   );
   assert(
-    [...f.db.records.values()].some(
+    require("../server/core/auditTrail").recent().some(
       (x) =>
         x.type === "store.content.update" ||
         x.action === "store.content.update",

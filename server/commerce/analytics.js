@@ -1,36 +1,8 @@
 "use strict";
 const C = require("./common");
-async function record(uid, input) {
-  C.object(input, ["productId", "event", "eventId"]);
-  const productId = C.id(input.productId, 80),
-    event = C.choice(input.event, ["view"]),
-    eventId = C.id(input.eventId, 100);
-  await require("./catalog").product(productId);
-  const database = C.db(),
-    ref = database
-      .collection("storeAnalyticsEvents")
-      .doc(C.hash(uid || "public", eventId, event, productId));
-  return database.runTransaction(async (tx) => {
-    const old = await tx.get(ref);
-    if (old.exists) return { recorded: true, duplicate: true };
-    tx.create(ref, {
-      uid: uid || "",
-      productId,
-      event,
-      createdAt: Date.now(),
-      expiresAt: new Date(Date.now() + 90 * 86400000),
-    });
-    return { recorded: true, duplicate: false };
-  });
-}
 async function report({ financial = false } = {}) {
   const database = C.db(),
-    [events, orders, costs] = await Promise.all([
-      database
-        .collection("storeAnalyticsEvents")
-        .orderBy("createdAt", "desc")
-        .limit(2000)
-        .get(),
+    [orders, costs] = await Promise.all([
       database
         .collection("storeOrders")
         .orderBy("createdAt", "desc")
@@ -49,20 +21,12 @@ async function report({ financial = false } = {}) {
       if (!products.has(id))
         products.set(id, {
           productId: id,
-          views: 0,
-          cartAdds: 0,
           paidOrders: 0,
           units: 0,
           revenueKurus: 0,
         });
       return products.get(id);
     };
-  for (const d of events.docs) {
-    const e = d.data(),
-      row = get(e.productId);
-    if (e.event === "view") row.views++;
-    if (e.event === "cart") row.cartAdds++;
-  }
   const paidIds = new Set();
   for (const d of orders.docs) {
     const o = d.data();
@@ -115,12 +79,10 @@ async function report({ financial = false } = {}) {
     }),
     profit: financial ? profit : null,
     scope: {
-      events: events.size,
-      eventLimit: 2000,
       orders: orders.size,
       orderLimit: 1000,
-      mayBeTruncated: events.size === 2000 || orders.size === 1000,
-      tracking: "observed-events-and-confirmed-orders",
+      mayBeTruncated: orders.size === 1000,
+      tracking: "confirmed-orders",
       generatedAt: Date.now(),
     },
   };
@@ -166,7 +128,7 @@ async function acknowledge(alertId, actor) {
   await ref.update({ acknowledgedAt: Date.now(), acknowledgedBy: actor.uid });
   return { acknowledged: true };
 }
-module.exports = { record, report, alert, alerts, acknowledge };
+module.exports = { report, alert, alerts, acknowledge };
 async function costs(orderId, input, actor) {
   C.object(input, ["costKurus", "feesKurus", "source", "expectedRevision"]);
   const costKurus = C.integer(input.costKurus),

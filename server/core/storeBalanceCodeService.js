@@ -151,7 +151,8 @@ async function redeemBalanceCode(uid, input = {}, { requestId = "" } = {}) {
       now,
     });
     require("./notificationEvents").record(tx,db,{uid:safeUid,type:"promo_used",key:transactionId,data:{amountKurus,code,transactionId}});
-    tx.create(db.collection("audit").doc(`balance_code_${transactionId}`), {
+    require("./auditTrail").stage(tx, "store.balance-code.redeem", {
+      id: `balance_code_${transactionId}`,
       uid: safeUid,
       action: "store.balance-code.redeem",
       type: "store-balance-code-redeem",

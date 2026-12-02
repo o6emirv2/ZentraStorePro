@@ -59,7 +59,7 @@ yönetici kapısı / şifreli teslimat güvenli biçimde kapalı kalır.
 | `STORE_KEY_ACTIVE_KEY_ID` | Şifreli stok kasasında yeni kayıtların anahtar kimliği | `^[a-z0-9][a-z0-9._-]{1,63}$` | Mevcut stok varsa **eski değer**; yoksa `security:generate` |
 | `STORE_KEY_ENCRYPTION_SECRET` | Stok/lisans anahtarlarının AES-256-GCM şifrelemesi | ≥ 64 karakter, yüksek entropi | Mevcut stok varsa **eski değer**; yoksa `security:generate` |
 | `STORE_KEY_FINGERPRINT_SECRET` | Stok anahtarlarının HMAC parmak izi (mükerrer kontrolü); şifreleme anahtarından farklı olmalı | ≥ 64 karakter | Mevcut stok varsa **eski değer**; yoksa `security:generate` |
-| `RATE_LIMIT_STORE` | Deneme sınırı durumunun deposu (yeniden başlatmaya dayanıklı) | `firestore` \| `memory` | `firestore` |
+| `RATE_LIMIT_STORE` | Deneme sınırı durumunun deposu. `memory`: tek örnekte istek başına Firestore yazması yok (önerilen); `firestore`: birden çok örnek için | `memory` \| `firestore` | `memory` |
 | `ADMIN_TRANSIENT_STORE` | Yönetici oturum/nonce durumunun deposu | `firestore` \| `memory` | `firestore` |
 | `RESEND_API_KEY` | Kayıt doğrulama kodu, şifre yenileme ve bildirim e-postaları (yoksa kayıt tamamlanamaz) | `re_...` | resend.com → API Keys (Sending access, `zentrastore.com.tr` alanı) |
 
@@ -91,8 +91,7 @@ kapanır (kimlik bilgisi revizyonu değişir).
 | `ADMIN_TOTP_ENCRYPTION_KEY` | Kişisel doğrulayıcı kasasının (CLI: `node scripts/manage-admin-factor.cjs`) AES-256-GCM anahtarı | 64 hex | `npm run security:generate` |
 | `NOTIFICATION_DISPATCH_SECRET` | `POST /internal/notifications/dispatch` için Bearer anahtarı (harici zamanlayıcı) | ≥ 32 karakter | `npm run security:generate` veya Render *Generate* |
 | `FIRESTORE_AUTO_CREATE_INDEXES` | Eksik Firestore bileşik dizinlerini otomatik oluşturur (yalnızca oluşturur, silmez) | `true` \| `false` | `true` (hizmet hesabında dizin oluşturma izni gerekir; yoksa günlüğe yazar ve durur) |
-| `MAINTENANCE_IDLE_POLL_MS` | Bakım işçisi bekleme aralığı | Tam sayı ms, en az 60000 | `60000` |
-| `RESTOCK_IDLE_POLL_MS` | Stok bildirimi işçisi bekleme aralığı | Tam sayı ms, en az 60000 | `60000` |
+| `WORKER_IDLE_POLL_MS` | Arka plan işçilerinin boştayken Firestore'u yoklama aralığı (iş eklenince hemen uyanırlar) | Tam sayı ms | `300000` |
 | `TELEGRAM_NOTIFICATIONS_ENABLED` | Telegram sipariş bildirimleri | `true` \| `false` | `false` |
 | `HILEHANEM_PURCHASING_ENABLED` | Tedarikçiden otomatik satın alma | `true` \| `false` | `false` |
 

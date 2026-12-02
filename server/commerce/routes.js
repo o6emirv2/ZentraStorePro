@@ -107,11 +107,6 @@ module.exports = function register(
     base + "/knowledge",
     send(() => support.knowledge()),
   );
-  router.post(
-    base + "/events",
-    security.strictLimiter,
-    send((req) => analytics.record("", req.body)),
-  );
   router.get(
     base + "/profile",
     ...customer,

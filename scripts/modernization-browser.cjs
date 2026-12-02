@@ -17,6 +17,7 @@ async function main() {
       rawItems: [{ productId: product.id, planKey: plan.key, quantity: 1 }], idempotencyKey: crypto.randomUUID() })).order);
     app.db.records.set('audit/expired-operational', { type: 'store-content-update', at: Date.now() - 100 * 86400_000, actor: { uid: 'owneruid', email: 'owner@zentra.invalid' }, reason: 'Süresi bitmiş test operasyon kaydı' });
     app.db.records.set('audit/long-operation', { type: 'store-order-update', at: Date.now(), previousStatus: 'awaiting_payment', status: 'cancelled', actor: { uid: 'owneruid', email: 'owner@zentra.invalid' }, requestId: 'operation-' + 'x'.repeat(140), reason: 'Uzun denetim açıklaması '.repeat(20) });
+    require('../server/core/auditTrail').record('store.order.update', { id: 'long-operation', type: 'store-order-update', uid: 'member', previousStatus: 'awaiting_payment', status: 'cancelled', actor: { uid: 'owneruid', email: 'owner@zentra.invalid' }, requestId: 'operation-' + 'x'.repeat(140), reason: 'long-operation' });
     browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : { channel: 'chrome' }),
       args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'], env: { ...process.env, ...(process.env.CHROMIUM_LIBRARY_PATH ? { LD_LIBRARY_PATH: process.env.CHROMIUM_LIBRARY_PATH } : {}) } });
     async function context(uid, android = false) {

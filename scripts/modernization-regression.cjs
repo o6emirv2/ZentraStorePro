@@ -103,7 +103,8 @@ test('audit purge removes eligible operational records and preserves financial/s
   const value = await confirmed('delete_audit'); assert.equal(value.job.total, 4); assert.equal(value.job.eligible, 1);
   const done = await step(value.job.id); assert.equal(done.job.succeeded, 1); assert(!app.db.records.has('audit/old-content'));
   assert(app.db.records.has('audit/old-payment')); assert(app.db.records.has('adminAudit/old-login')); assert(app.db.records.has('audit/recent'));
-  assert(records('protectedSecurityAudit').some(([, row]) => row.action === 'audit.permanently_removed'));
+  assert.equal(records('protectedSecurityAudit').length, 0);
+  assert(require('../server/core/auditTrail').recent().some(row => row.action === 'audit.permanently_removed'));
 });
 test('unauthorized preview and missing action proof cannot execute bulk mutations through HTTP', async () => {
   const body = { operation: 'cancel_telegram', idempotencyKey: key() };

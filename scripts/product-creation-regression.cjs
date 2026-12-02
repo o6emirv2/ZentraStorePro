@@ -21,7 +21,10 @@ let stored = {
     updatedAt: Date.now(),
   },
 };
-const audit = [];
+// Audit events are recorded in the audit trail, not in Firestore.
+const audit = {
+  some: (predicate) => require("../server/core/auditTrail").recent().some(predicate),
+};
 function mergeStored(base, patch) {
   const value = structuredClone(base);
   for (const [key, child] of Object.entries(patch)) {
@@ -62,7 +65,7 @@ const db = {
         writes.push({ type: "settings", data, options });
       },
       create: (_, data) => {
-        writes.push({ type: "audit", data });
+        writes.push({ type: "created", data });
       },
     };
     const result = await fn(tx);
@@ -71,7 +74,6 @@ const db = {
         stored = write.options.merge
           ? mergeStored(stored, write.data)
           : structuredClone(write.data);
-      else audit.push(write.data);
     }
     return result;
   },

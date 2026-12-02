@@ -65,18 +65,13 @@ function descriptor(row, { profileRequired = false } = {}) {
     failureCode: row.failureCode || "",
   };
 }
-function audit(tx, db, row, action, result) {
-  tx.create(
-    db.collection("storeAuthVerificationAudit").doc(crypto.randomUUID()),
-    {
-      uid: row.uid,
-      action,
-      result,
-      createdAt: Date.now(),
-      verificationId: hmac("email-verification-audit-v1", row.id),
-      failedAttempts: Number(row.failedAttempts || 0),
-    },
-  );
+function audit(tx, _db, row, action, result) {
+  require("./auditTrail").stage(tx, action, {
+    uid: row.uid,
+    result,
+    verificationId: hmac("email-verification-audit-v1", row.id),
+    failedAttempts: Number(row.failedAttempts || 0),
+  });
 }
 async function status(decoded) {
   const user = await liveIdentity(decoded),

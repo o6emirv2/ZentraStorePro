@@ -17,15 +17,25 @@ function cursorValue(value) {
 async function activity(uid, cursor) {
   const { db, admin } = initFirebaseAdmin(),
     after = cursorValue(cursor);
+  // Business records come from Firestore; administrative and access events come
+  // from the audit trail (service log + recent in-memory window).
   const sources = [
-    ["audit", "details.targetUid", "at"],
-    ["audit", "details.uid", "at"],
-    ["adminAudit", "details.targetUid", "createdAt"],
-    ["storeAudit", "uid", "createdAt"],
     ["storeWalletLedger", "uid", "createdAt"],
     ["storeEmailOutbox", "uid", "createdAt"],
-    ["storeDeliveryAccessAudit", "uid", "createdAt"],
   ];
+  const trail = require("../core/auditTrail")
+    .recent()
+    .filter((r) => [r.uid, r.details?.uid, r.details?.targetUid].includes(uid))
+    .map((r) => ({
+      name: "audit",
+      id: r.id,
+      at: Number(r.at || r.createdAt || 0),
+      action: r.action || r.type || "audit",
+      actor: r.actor?.uid || r.adminUid || "",
+      state: r.state || r.status || r.result || "",
+      reference: r.details?.reference || r.transactionId || r.requestId || r.orderId || r.id,
+    }))
+    .filter((r) => !after || r.at < after[0] || (r.at === after[0] && r.id < after[1]));
   const pages = await Promise.all(
     sources.map(async ([name, field, stamp]) => {
       let q = db
@@ -55,7 +65,7 @@ async function activity(uid, cursor) {
     }),
   );
   const all = [
-    ...new Map(pages.flat().map((r) => [r.name + "/" + r.id, r])).values(),
+    ...new Map([...pages.flat(), ...trail].map((r) => [r.name + "/" + r.id, r])).values(),
   ].sort(
     (a, b) =>
       b.at - a.at || Buffer.compare(Buffer.from(b.id), Buffer.from(a.id)),

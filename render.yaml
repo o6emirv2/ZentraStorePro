@@ -66,8 +66,9 @@ services:
       # --- Security posture --------------------------------------------------
       - key: SECURITY_CSP_STRICT
         value: "1"
+      # Single instance: attempt counters stay in memory, so no Firestore writes per request.
       - key: RATE_LIMIT_STORE
-        value: firestore
+        value: memory
       - key: ADMIN_TRANSIENT_STORE
         value: firestore
       # --- E-mail (Resend) ---------------------------------------------------
@@ -80,10 +81,10 @@ services:
       # --- Workers and integrations ------------------------------------------
       - key: FIRESTORE_AUTO_CREATE_INDEXES
         value: "true"
-      - key: MAINTENANCE_IDLE_POLL_MS
-        value: "60000"
-      - key: RESTOCK_IDLE_POLL_MS
-        value: "60000"
+      # Background workers wake as soon as work is queued; an idle instance polls
+      # Firestore at most every five minutes.
+      - key: WORKER_IDLE_POLL_MS
+        value: "300000"
       - key: NOTIFICATION_DISPATCH_SECRET
         generateValue: true
       - key: TELEGRAM_NOTIFICATIONS_ENABLED

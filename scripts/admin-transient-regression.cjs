@@ -32,8 +32,8 @@ test('memory receipts reject concurrent replay while a wallet mutation and its b
   assert(results.filter(result => result.status !== 200).every(result => result.body.error === 'ADMIN_ACTION_ALREADY_USED'));
   assert.equal(app.db.records.get('users/member').storeBalanceKurus, 60000);
   assert([...app.db.records.keys()].some(key => key.startsWith('storeWalletLedger/')));
-  assert([...app.db.records.keys()].some(key => key.startsWith('audit/')));
-  assert.equal([...app.db.records.keys()].filter(key => /^(storeAdminActionReceipts|adminAudit)\//.test(key)).length, 0);
+  assert(require('../server/core/auditTrail').recent().some(row => row.action === 'store.wallet.adjust' && row.uid === 'member'));
+  assert.equal([...app.db.records.keys()].filter(key => /^(storeAdminActionReceipts|adminAudit|audit)\//.test(key)).length, 0);
   const logs = await app.request('/api/admin/store/audit', session);
   assert(logs.body.logs?.some?.(row => row.action === 'admin.gate.login.success') || JSON.stringify(logs.body).includes('admin.gate.login.success'));
 });

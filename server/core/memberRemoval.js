@@ -24,7 +24,6 @@ const erase = [
   ["storeProductWatches", "uid"],
   ["storeRestockSubscriptions", "uid"],
   ["storeEmailOutbox", "uid"],
-  ["storeAnalyticsEvents", "uid"],
   ["storeReviewParticipation", "uid"],
   ["storeReviewReplies", "uid"],
   ["storeReviews", "uid"],

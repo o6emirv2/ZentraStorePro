@@ -271,6 +271,8 @@ async function applicationFixture({
       }),
     }),
   };
+  // Like the real adapter, transactions and batches record audit events after commit.
+  require("../../server/core/auditTrail").instrument(db);
   mockModule("../../server/config/firebaseAdmin", {
     initFirebaseAdmin: () => ({
       enabled: true,

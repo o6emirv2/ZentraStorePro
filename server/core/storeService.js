@@ -678,7 +678,6 @@ async function cancelOrderAttempt({
   const ref = db
     .collection("storeOrderIdempotency")
     .doc(hashIdempotency("store-order", safeUid, key));
-  const auditRef = db.collection("storeAudit").doc();
   const result = await db.runTransaction(async (tx) => {
     const snapshot = await tx.get(ref);
     if (snapshot.exists) {
@@ -703,7 +702,7 @@ async function cancelOrderAttempt({
       orderId: "",
       createdAt: now,
     });
-    tx.create(auditRef, {
+    require("./auditTrail").stage(tx, "store.order-attempt.cancel", {
       uid: safeUid,
       type: "store-order-attempt-cancel",
       action: "store.order-attempt.cancel",
@@ -1027,7 +1026,8 @@ async function createOrder({
       requestHash,
       createdAt: now,
     });
-    tx.create(db.collection("audit").doc(`store_order_${orderRef.id}`), {
+    require("./auditTrail").stage(tx, "store.order.create", {
+      id: `store_order_${orderRef.id}`,
       uid: safeUid,
       type: "store-order",
       orderId: orderRef.id,
@@ -1267,23 +1267,17 @@ async function cancelOrderByUser({ uid = "", orderId = "", reason = "" } = {}) {
       safeUid,
     );
     tx.set(orderRef, patch, { merge: true });
-    tx.create(
-      db
-        .collection("audit")
-        .doc(
-          `store_order_cancel_${safeOrderId}_${crypto.randomBytes(5).toString("hex")}`,
-        ),
-      {
-        uid: safeUid,
-        type: "store-order-cancelled-by-customer",
-        orderId: safeOrderId,
-        orderNumber: safeText(current.orderNumber, 40),
-        previousStatus: currentStatus,
-        refundedKurus: shouldRefund ? clampBalance(current.totalKurus) : 0,
-        reason: safeReason,
-        at: now,
-      },
-    );
+    require("./auditTrail").stage(tx, "store.order.cancel", {
+      id: `store_order_cancel_${safeOrderId}_${crypto.randomBytes(5).toString("hex")}`,
+      uid: safeUid,
+      type: "store-order-cancelled-by-customer",
+      orderId: safeOrderId,
+      orderNumber: safeText(current.orderNumber, 40),
+      previousStatus: currentStatus,
+      refundedKurus: shouldRefund ? clampBalance(current.totalKurus) : 0,
+      reason: safeReason,
+      at: now,
+    });
     result = publicOrder({ ...current, ...patch }, safeOrderId);
   });
 
@@ -1460,7 +1454,8 @@ async function adjustStoreBalance({
       ),
       createdAt: now,
     });
-    tx.create(db.collection("audit").doc(`store_wallet_${adjustmentId}`), {
+    require("./auditTrail").stage(tx, "store.wallet.adjust", {
+      id: `store_wallet_${adjustmentId}`,
       uid: safeUid,
       type: "store-wallet-adjustment",
       amountKurus: numericAmount,
@@ -1926,28 +1921,22 @@ async function updateOrderByAdmin({
       { ...current, ...patch, id: safeOrderId },
       { previous: current },
     );
-    tx.create(
-      db
-        .collection("audit")
-        .doc(
-          `store_order_update_${safeOrderId}_${crypto.randomBytes(5).toString("hex")}`,
-        ),
-      {
-        uid: safeText(current.uid, 160),
-        type: "store-order-update",
-        orderId: safeOrderId,
-        orderNumber: safeText(current.orderNumber, 40),
-        previousStatus: currentStatus,
-        requestedStatus,
-        status: finalStatus,
-        salesChannel: isTelegramOrder ? "telegram" : "automatic",
-        deliveryItemCount: allocations.length,
-        manualDeliveryAttached: isTelegramOrder && allocations.length > 0,
-        refundedKurus: shouldRefundWallet ? refundAmountKurus : 0,
-        actor: { uid: actorUid, email: actorEmail },
-        at: now,
-      },
-    );
+    require("./auditTrail").stage(tx, "store.order.update", {
+      id: `store_order_update_${safeOrderId}_${crypto.randomBytes(5).toString("hex")}`,
+      uid: safeText(current.uid, 160),
+      type: "store-order-update",
+      orderId: safeOrderId,
+      orderNumber: safeText(current.orderNumber, 40),
+      previousStatus: currentStatus,
+      requestedStatus,
+      status: finalStatus,
+      salesChannel: isTelegramOrder ? "telegram" : "automatic",
+      deliveryItemCount: allocations.length,
+      manualDeliveryAttached: isTelegramOrder && allocations.length > 0,
+      refundedKurus: shouldRefundWallet ? refundAmountKurus : 0,
+      actor: { uid: actorUid, email: actorEmail },
+      at: now,
+    });
     result = adminOrder({ ...current, ...patch }, safeOrderId);
   });
 

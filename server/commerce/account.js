@@ -130,33 +130,6 @@ async function update(uid, input = {}) {
           lastAvailable:oldWatch.lastAvailable || 0, createdAt:oldWatch.createdAt || next.updatedAt, updatedAt:next.updatedAt });
       });
     }
-    if (nextCart)
-      for (const line of nextCart) {
-        const previous = (old.cart || []).find(
-          (x) => x.productId === line.productId && x.planKey === line.planKey,
-        );
-        if (line.quantity > (previous?.quantity || 0))
-          tx.create(
-            database
-              .collection("storeAnalyticsEvents")
-              .doc(
-                C.hash(
-                  uid,
-                  String(next.revision),
-                  line.productId,
-                  line.planKey,
-                ),
-              ),
-            {
-              uid,
-              productId: line.productId,
-              event: "cart",
-              quantity: line.quantity - (previous?.quantity || 0),
-              createdAt: next.updatedAt,
-              expiresAt: new Date(next.updatedAt + 90 * 86400000),
-            },
-          );
-      }
     tx.set(ref, next);
     return profile(next);
   });

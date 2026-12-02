@@ -802,33 +802,16 @@ function normalizeAudit(doc, source) {
 }
 
 async function listAuditLogs(limit = 100, targetUid = "") {
-  const { db } = firebaseStore();
   const safeLimit = Math.max(
     1,
     Math.min(200, Math.trunc(Number(limit) || 100)),
   );
-  const [adminSnapshot, storeSnapshot] = await Promise.all([
-    db
-      .collection("adminAudit")
-      .orderBy("createdAt", "desc")
-      .limit(safeLimit)
-      .get()
-      .catch(() => db.collection("adminAudit").limit(safeLimit).get()),
-    db
-      .collection("audit")
-      .orderBy("at", "desc")
-      .limit(safeLimit)
-      .get()
-      .catch(() => db.collection("audit").limit(safeLimit).get()),
-  ]);
   const safeTargetUid = safeText(targetUid, 160);
-  return [
-    ...adminSnapshot.docs.map((doc) => normalizeAudit(doc, "admin")),
-    ...require("./adminTransientStore")
-      .recentAudits()
-      .map((row) => normalizeAudit({ id: row.id, data: () => row }, "admin")),
-    ...storeSnapshot.docs.map((doc) => normalizeAudit(doc, "store")),
-  ]
+  // Audit events live in the service log and a recent in-memory window; Firestore
+  // holds none of them.
+  return require("./auditTrail")
+    .recent()
+    .map((row) => normalizeAudit({ id: row.id, data: () => row }, row.actor?.source === "admin" || /^admin\./.test(row.action || "") ? "admin" : "store"))
     .filter(
       (row) =>
         !safeTargetUid ||

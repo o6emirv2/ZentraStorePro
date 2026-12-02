@@ -1,11 +1,9 @@
 'use strict';
 
 const crypto = require('crypto');
-const { initFirebaseAdmin } = require('../config/firebaseAdmin');
 const { purposeKey } = require('./adminAccessService');
 const { logError } = require('./errorLogger');
 
-const transient = require('./adminTransientStore');
 const RECENT_AUTH_MAX_AGE_SECONDS = 180;
 const CLOCK_SKEW_SECONDS = 30;
 const SECRET_KEY_PATTERN = /(token|secret|password|pass|private|key|authorization|cookie|serviceAccount|hash|salt|thirdFactor|firebase_key|admin_panel|session)/i;
@@ -103,14 +101,9 @@ async function writeAdminAudit(req, action, details = {}) {
       details: sanitizeAuditValue(details),
       createdAt: Date.now()
     };
-    if (transient.memory) {
-      transient.rememberAudit(row);
-      return { ok: true, firestore: false, transient: true, id };
-    }
-    const { db } = initFirebaseAdmin();
-    if (!db) throw Object.assign(new Error('ADMIN_AUDIT_UNAVAILABLE'), { code: 'ADMIN_AUDIT_UNAVAILABLE', statusCode: 503 });
-    await db.collection('adminAudit').doc(id).set(row, { merge: false });
-    return { ok: true, firestore: true, id };
+    // Recorded in the service log and the admin panel's recent window, not Firestore.
+    require('./auditTrail').record(row.action, row);
+    return { ok: true, firestore: false, id };
   } catch (error) {
     if (error?.code === 'ADMIN_AUDIT_UNAVAILABLE') throw error;
     throw Object.assign(new Error('ADMIN_AUDIT_FAILED'), { code: 'ADMIN_AUDIT_FAILED', statusCode: 503 });

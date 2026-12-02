@@ -79,7 +79,7 @@ test("a configuration check records the blocker without an outbound request or a
     assert.equal(status.active, false);
     assert.equal(calls, 0);
     assert.deepEqual(money(), before);
-    const audit = [...f.db.records].filter(([key]) => key.startsWith("audit/")).at(-1)[1];
+    const audit = require("../server/core/auditTrail").recent().find((row) => row.action === "supplier.hilehanem.configuration");
     assert.equal(audit.result, "blocked");
     assert.equal(audit.code, "HILEHANEM_API_CONTRACT_REQUIRED");
     assert(!JSON.stringify(audit).includes("hh_"));

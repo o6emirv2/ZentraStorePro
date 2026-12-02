@@ -245,7 +245,6 @@ const CRITICAL_COLLECTIONS = Object.freeze([
   "storeInventory",
   "storeInventorySummary",
   "storeInventoryFingerprints",
-  "storeInventoryEvents",
   "storeWalletLedger",
   "storeOrderIdempotency",
   "storePromotions",

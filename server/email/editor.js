@@ -76,7 +76,6 @@ async function save(type, input, actor) {
       revision: input.revision + 1,
     };
     tx.set(ref, result);
-    tx.set(db.collection("storeNotificationTemplateHistory").doc(String(result.revision)), {...result, type, updatedBy:actor.uid || "", updatedAt:Date.now()});
     recordMutationAudit(tx, db, "store.notification-template.update", actor, {
       type,
       revision: result.revision,

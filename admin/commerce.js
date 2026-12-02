@@ -137,12 +137,12 @@ export function createCommerceWorkspace({ api, can, refresh, context }) {
       return (
         header(
           "Satış ve maliyet analizi",
-          "Görüntüleme ve sepete ekleme gözlemleri ile doğrulanmış ödemeler ayrı hesaplanır.",
+          "Doğrulanmış ödemelerden ürün bazında satış ve maliyet.",
         ) +
-        `<div class="notice">Gözlem kapsamı: ${r.scope.events}/${r.scope.eventLimit} olay, ${r.scope.orders}/${r.scope.orderLimit} sipariş. ${r.scope.mayBeTruncated ? "Daha eski kayıtlar kapsam dışında kalabilir." : "Yalnızca kaydedilmiş olaylar kullanıldı."}</div>` +
+        `<div class="notice">Kapsam: son ${r.scope.orders}/${r.scope.orderLimit} sipariş. ${r.scope.mayBeTruncated ? "Daha eski siparişler kapsam dışında kalabilir." : "Tüm siparişler kapsandı."}</div>` +
         panel(
           "Ürün performansı",
-          `<div class="commerce-table-wrap"><table><thead><tr><th>Ürün</th><th>Görüntüleme</th><th>Sepete ekleme</th><th>Ödenen sipariş satırı</th><th>Adet</th>${r.profit ? "<th>Ürün brüt tutarı</th>" : ""}</tr></thead><tbody>${r.products.map((p) => `<tr><td>${e(p.productId)}</td><td>${e(p.views)}</td><td>${e(p.cartAdds)}</td><td>${e(p.paidOrders)}</td><td>${e(p.units)}</td>${r.profit ? `<td>${money(p.revenueKurus)}</td>` : ""}</tr>`).join("")}</tbody></table></div>`,
+          `<div class="commerce-table-wrap"><table><thead><tr><th>Ürün</th><th>Ödenen sipariş satırı</th><th>Adet</th>${r.profit ? "<th>Ürün brüt tutarı</th>" : ""}</tr></thead><tbody>${r.products.map((p) => `<tr><td>${e(p.productId)}</td><td>${e(p.paidOrders)}</td><td>${e(p.units)}</td>${r.profit ? `<td>${money(p.revenueKurus)}</td>` : ""}</tr>`).join("")}</tbody></table></div>`,
         ) +
         (r.profit
           ? panel(

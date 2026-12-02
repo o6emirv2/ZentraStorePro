@@ -30,7 +30,7 @@ async function next() {
   await row.fn();
   return row;
 }
-test("idle work polls once per minute and active durable work polls promptly", async () => {
+test("idle work polls every five minutes and active durable work polls promptly", async () => {
   let calls = 0,
     active = false;
   const w = harness(async () => {
@@ -40,7 +40,7 @@ test("idle work polls once per minute and active durable work polls promptly", a
   w.start();
   await next();
   assert.equal(calls, 1);
-  assert.equal([...scheduled.values()][0].delay, 60000);
+  assert.equal([...scheduled.values()][0].delay, 300000);
   active = true;
   await next();
   assert.equal(calls, 2);

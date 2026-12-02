@@ -213,7 +213,7 @@
       </section>
 
       <section class="admin-panel" data-admin-panel="audit" hidden inert>
-        <header class="panel-title"><div><span>İZLENEBİLİRLİK</span><h1>Denetim kayıtları</h1><p>Hangi yöneticinin hangi kritik işlemi ne zaman yaptığını inceleyin.</p></div><button class="primary-action" type="button" data-refresh="audit"><i class="fa-solid fa-rotate"></i> Kayıtları Yenile</button></header>
+        <header class="panel-title"><div><span>İZLENEBİLİRLİK</span><h1>Denetim kayıtları</h1><p>Son 24 saatteki yönetici ve güvenlik işlemleri. Kayıtlar Firestore'da tutulmaz; kalıcı kopya sunucu günlüğündedir (Render → Logs, "audit").</p></div><button class="primary-action" type="button" data-refresh="audit"><i class="fa-solid fa-rotate"></i> Kayıtları Yenile</button></header>
         <div id="auditMaintenance"></div><label class="audit-filter">Denetim kayıtlarında ara<input type="search" id="auditSearch" placeholder="İşlem, yönetici veya referans"/></label><div class="panel-live-status" id="auditMetrics" aria-live="polite"></div><article class="admin-card"><div id="auditList" class="audit-list"></div></article>
       </section>
 

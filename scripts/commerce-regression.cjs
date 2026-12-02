@@ -27,11 +27,11 @@ test("commerce endpoints require authentication and strict bodies", async () => 
     (
       await post("/events", {
         productId: p.id,
-        event: "cart",
+        event: "view",
         eventId: "event-1",
       })
     ).status,
-    400,
+    404,
   );
 });
 test("account cart and favorites commit once with optimistic revision and ownership", async () => {
@@ -58,8 +58,8 @@ test("account cart and favorites commit once with optimistic revision and owners
     409,
   );
   assert.equal(
-    [...f.db.records.values()].filter((x) => x.event === "cart").length,
-    1,
+    [...f.db.records.keys()].filter((key) => key.startsWith("storeAnalyticsEvents/")).length,
+    0,
   );
 });
 test("profile pagination cannot override the authenticated account", async () => {

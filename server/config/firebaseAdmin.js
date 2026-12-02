@@ -47,7 +47,7 @@ function initFirebaseAdmin() {
     initialized = {
       admin,
       app,
-      db: admin.firestore(app),
+      db: require('../core/auditTrail').instrument(admin.firestore(app)),
       auth: admin.auth(app),
       enabled: true
     };

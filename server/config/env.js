@@ -391,11 +391,8 @@ function configurationReport() {
     !env.storeKeys.distinct
   )
     missing.push("STORE_KEY_SECRETS_MUST_DIFFER");
-  if (
-    env.storeKeys.activeKeyId !== "legacy-v1" &&
-    !env.storeKeys.decryptionSecrets["legacy-v1"]
-  )
-    warnings.push("STORE_KEY_LEGACY_DECRYPTION_KEY_NOT_RETAINED");
+  // Whether stored records need a retained old key is measured from the data itself
+  // (admin > Stok Kasası key coverage), not guessed from the key id.
   if (env.adminEmails.length !== 1 || env.adminEmails.some(isPlaceholder))
     missing.push("ADMIN_EMAILS");
   if (env.adminUids.length !== 1 || env.adminUids.some(isPlaceholder))

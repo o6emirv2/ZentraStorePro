@@ -64,12 +64,14 @@ test('role downgrade and deactivation invalidate existing sessions and unfinishe
  assert.equal((await app.request('/api/admin/store/catalog',limited)).status,403);
 });
 test('role mutation and before/after audit roll back together when commit fails',async()=>{
- const before=structuredClone(app.db.records.get('adminUsers/viewer')),count=[...app.db.records].filter(([p])=>p.startsWith('audit/')).length;
+ const trail=()=>require('../server/core/auditTrail').recent().filter(row=>row.action==='store.staff.update'&&row.details?.uid==='viewer');
+ const before=structuredClone(app.db.records.get('adminUsers/viewer')),count=trail().length;
  app.db.setFailure(true);
  try{await assert.rejects(require('../server/core/adminStoreService').upsertStaff({uid:'viewer',email:'viewer@zentra.invalid',role:'admin',active:true,actor:{uid:'owneruid',email:'owner@zentra.invalid'}}));}finally{app.db.setFailure(false);}
- assert.deepEqual(app.db.records.get('adminUsers/viewer'),before);assert.equal([...app.db.records].filter(([p])=>p.startsWith('audit/')).length,count);
+ assert.deepEqual(app.db.records.get('adminUsers/viewer'),before);assert.equal(trail().length,count);
  assert.equal((await grant('viewer','viewer')).status,200);
- const audit=[...app.db.records.values()].find(v=>v.action==='store.staff.update'&&v.details?.uid==='viewer'&&v.details?.after?.role==='viewer');assert(audit?.details.before);assert(audit.details.after.policyVersion>0);
+ assert.equal([...app.db.records.keys()].filter(key=>/^(audit|adminAudit)\//.test(key)).length,0);
+ const audit=trail().find(v=>v.details?.after?.role==='viewer');assert(audit?.details.before);assert(audit.details.after.policyVersion>0);
 });
 test('concurrent role grants serialize revisions; arbitrary stored permissions are ignored',async()=>{
  const service=require('../server/core/adminStoreService'),before=app.db.records.get('adminUsers/viewer').policyVersion;

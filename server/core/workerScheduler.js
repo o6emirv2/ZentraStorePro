@@ -4,6 +4,12 @@
 // recovering database. Durable work remains in Firestore and is never discarded.
 let quotaUntil = 0;
 let quotaFailures = 0;
+// Idle loops poll Firestore only as a safety net: work queued by this process wakes
+// its worker at once. An idle instance therefore polls at most every five minutes
+// (WORKER_IDLE_POLL_MS); failures still retry from the worker's own interval.
+function idleDelay(idleMs) {
+  return Math.max(idleMs, Number(process.env.WORKER_IDLE_POLL_MS) || 300_000);
+}
 function quotaError(error) {
   return ["8", "resource-exhausted", "RESOURCE_EXHAUSTED"].includes(
     String(error?.code || ""),
@@ -35,7 +41,7 @@ function createWorker({
     if (!enabled || running) return;
     if (quotaUntil > clock()) return queue(quotaUntil - clock());
     running = true;
-    let next = idleMs;
+    let next = idleDelay(idleMs);
     try {
       const count = await run();
       failures = 0;
@@ -44,7 +50,7 @@ function createWorker({
         quotaUntil = 0;
         quotaFailures = 0;
       }
-      next = Number(count) > 0 ? activeMs : idleMs;
+      next = Number(count) > 0 ? activeMs : idleDelay(idleMs);
     } catch (error) {
       failures += 1;
       const code = String(error?.code || "WORKER_FAILED");

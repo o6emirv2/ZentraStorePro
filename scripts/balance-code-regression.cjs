@@ -42,7 +42,8 @@ test('ZENTRASTORE200 atomically credits 200 TL with a single ledger and receipt'
   assert.equal(result.creditedKurus, 20000); assert.equal(result.committed, true); assert.equal(records.get('users/member').storeBalanceKurus, 25000);
   assert.equal(records.get('storePromotions/ZENTRASTORE200').usedCount, 1);
   assert.equal([...records.keys()].filter((key) => key.startsWith('storeWalletLedger/')).length, 1);
-  assert.equal([...records.keys()].filter((key) => key.startsWith('audit/')).length, 1);
+  assert.equal([...records.keys()].filter((key) => key.startsWith('audit/')).length, 0);
+  assert.equal(require('../server/core/auditTrail').recent().filter((row) => row.id === 'balance_code_' + result.transactionId).length, 1);
 });
 test('concurrent and lost-response retries never credit the same member twice', async () => {
   reset(); await create(); const results = await Promise.all(Array.from({ length: 8 }, () => redeemBalanceCode('member', { code: 'ZENTRASTORE200' })));
