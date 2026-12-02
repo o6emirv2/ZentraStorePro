@@ -58,7 +58,6 @@
 .app-dialog .dialog-body { padding:20px; max-height:65dvh; overflow:auto; line-height:1.7; }
 .app-dialog footer { border-top:1px solid #294466; border-bottom:0; justify-content:flex-end; }
 .app-dialog .icon-button, .app-dialog .password-toggle { min-width:44px; min-height:44px; border:1px solid #36587f; border-radius:10px; background:#173052; color:white; cursor:pointer; }
-.app-dialog .password-field { display:flex; align-items:center; gap:8px; }
 @media(max-width:640px) { .account-hub { width:calc(100% - 16px); max-height:calc(100dvh - 16px); border-radius:18px; } .account-hub__header { padding:18px 16px; } .account-hub__content { padding:16px; } .hub-card { padding:16px; } .hub-toolbar > .screen-button { flex:1; } .account-hub td, .account-hub th { padding:12px 6px; font-size:12px; } }
 @media(prefers-reduced-motion:reduce) { .hub-spinner { animation:none; border-top-color:#93c5fd; } }
 

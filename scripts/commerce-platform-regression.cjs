@@ -410,7 +410,7 @@ test("PWA excludes API, admin, authorization and third-party requests from its c
   const w = workerFixture();
   for (const [url, headers] of [
     ["https://store.test/api/store/orders", {}],
-    ["https://store.test/admin/portal.js", {}],
+    ["https://store.test/admin/admin-core.js", {}],
     [
       "https://store.test/public/js/app/store.js",
       { authorization: "Bearer private" },

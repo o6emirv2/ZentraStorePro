@@ -1,9 +1,9 @@
 "use strict";
-const VERSION = "zentra-public-v123";
+const VERSION = "zentra-public-v124";
 const OFFLINE = "/offline.html";
 const UNAVAILABLE = "/unavailable.html";
 const PRECACHE = [
-  "/public/css/interaction-guard.css?v=113",
+  "/public/css/interaction-guard.css?v=120",
   "/public/js/ui/interaction-guard-entry.js?v=113",
   "/public/js/ui/interaction-guard.js?v=113",
   OFFLINE,

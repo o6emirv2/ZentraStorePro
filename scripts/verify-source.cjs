@@ -67,20 +67,6 @@ for (const file of files) {
       for (const required of ["catalog", "productSearch", "authSheet", "customerApp"])
         if (!ids.includes(required)) failures.push(name + ": missing " + required);
     }
-    if (name === "store-pages.html")
-      for (const required of [
-        "main",
-        "search-form",
-        "search-input",
-        "search-suggestions",
-        "cart-count",
-        "mobile-cart-count",
-        "footer-social",
-        "toasts",
-      ]) {
-        if (!ids.includes(required))
-          failures.push(name + ": missing required element " + required);
-      }
     for (const m of source.matchAll(/\b(?:src|href)="([^"]+)"/g)) {
       const ref = m[1].split(/[?#]/)[0];
       if (

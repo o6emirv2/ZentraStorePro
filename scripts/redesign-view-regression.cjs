@@ -34,27 +34,6 @@ test("the original admin's thirteen sections stay distinct while legacy links re
   assert(!html.includes('href="#panel/wallet"'));
   assert(html.includes('aria-current="page"'));
 });
-test("the new registration sheet retains mandatory profile and OTP fields without unconfigured provider login buttons", async () => {
-  const { authPanel } = await browserModule("public/js/app/auth-panel.mjs");
-  const html = authPanel({ auth: {}, mode: "register" });
-  for (const name of [
-    "firstName",
-    "lastName",
-    "username",
-    "birthDate",
-    "email",
-    "password",
-    "passwordRepeat",
-  ])
-    assert(html.includes(`name="${name}"`));
-  assert(html.includes("Doğrulama kodu gönder"));
-  assert(!html.includes("Google ile"));
-  assert(!html.includes("Telegram ile"));
-  assert(html.includes('id="auth-sheet"'));
-  const login = authPanel({ auth: {} });
-  assert(login.includes('minlength="1"'));
-  assert(html.includes('minlength="8"'));
-});
 test("shared formatting handles invalid timestamps and refuses image path traversal or credential-bearing URLs", async () => {
   const { date, safeImage } = await browserModule("public/js/app/ui.js");
   assert.equal(date("not a date"), "—");

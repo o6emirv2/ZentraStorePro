@@ -611,56 +611,13 @@
   font-weight:900;
   white-space:nowrap
 }
-.customer-status--paid,.customer-status--delivered {
+.customer-status--delivered {
   background:rgba(77,222,157,.08);
   color:var(--customer-green)
 }
-.customer-status--processing,.customer-status--delivery_pending {
+.customer-status--processing {
   background:rgba(53,212,244,.08);
   color:var(--customer-cyan)
-}
-.customer-status--cancelled,.customer-status--payment_rejected,.customer-status--refunded {
-  background:rgba(255,90,111,.08);
-  color:var(--danger)
-}
-.customer-support {
-  margin-top:12px;
-  padding:10px;
-  display:grid;
-  grid-template-columns:39px minmax(0,1fr) auto;
-  align-items:center;
-  gap:9px;
-  border:1px solid rgba(53,212,244,.2);
-  border-radius:13px;
-  background:rgba(53,212,244,.035)
-}
-.customer-support>span:first-child {
-  width:39px;
-  height:39px;
-  display:grid;
-  place-items:center;
-  border-radius:10px;
-  background:rgba(53,212,244,.09);
-  color:var(--customer-cyan)
-}
-.customer-support>span:nth-child(2) {
-  min-width:0;
-  display:grid;
-  gap:2px
-}
-.customer-support strong {
-  font-size:0.875rem
-}
-.customer-support small {
-  overflow:hidden;
-  color:var(--customer-dim);
-  font-size:0.75rem;
-  text-overflow:ellipsis;
-  white-space:nowrap
-}
-.customer-support>b {
-  color:var(--customer-cyan);
-  font-size:0.875rem
 }
 .customer-trust {
   margin-bottom:11px;
@@ -1034,10 +991,6 @@
   color:var(--customer-soft);
   cursor:pointer;
   font-weight:800
-}
-.customer-avatar--hero {
-  width:76px;
-  height:76px
 }
 .customer-action {
   position:absolute;
@@ -1569,10 +1522,6 @@
 .customer-delivery-card__media img {
   background:#050810
 }
-.customer-avatar--hero {
-  width:64px;
-  height:64px
-}
 .customer-coupon__body p {
   font-size:0.875rem
 }
@@ -1582,18 +1531,6 @@
 .customer-terms {
   font-size:0.875rem;
   line-height:1.45
-}
-@media(max-width:380px) {
-  .customer-avatar--hero {
-    width:58px;
-    height:58px
-  }
-}
-@media(min-width:560px) {
-  .customer-avatar--hero {
-    width:76px;
-    height:76px
-  }
 }
 @media(min-width:900px) {
   .customer-layer {

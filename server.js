@@ -305,7 +305,6 @@ const adminAssetAllowlist = new Set([
   "inventory-view.mjs",
   "layout.mjs",
   "metrics.mjs",
-  "portal.js",
   "product-editor.mjs",
   "product-image-upload.js",
   "product-model.mjs",
@@ -320,8 +319,7 @@ const adminAssetAllowlist = new Set([
   "operations-center.js",
   "wallet.js",
   "wallet-requests.js",
-  "workspace.js",
-  "zentra-admin.css"
+  "workspace.js"
 ]);
 app.get("/admin/:asset", (req, res, next) => {
   const asset = String(req.params.asset || "");

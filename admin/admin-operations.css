@@ -103,7 +103,6 @@
 .app-dialog svg,.advanced-tools svg { width:1.2em; height:1.2em; }
 .advanced-tools table { border-collapse:collapse; width:100%; }
 .advanced-tools :is(td,th) { text-align:start; padding:.4em; overflow-wrap:anywhere; }
-.advanced-tools .table-wrap { overflow-x:auto; }
 
 .gallery-path-field {display:grid;gap:.2rem;min-width:0;}
 .gallery-path-field span {font-size:.8rem;color:#cbd1da;}

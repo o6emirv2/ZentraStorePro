@@ -56,6 +56,24 @@ test('product cards load the declared optimized copy first and keep the original
     assert.ok(fs.existsSync(path.join(__dirname, '..', decodeURIComponent(source.split('?')[0]))), source);
 });
 
+test('script, traversal, credential and foreign-host paths never become product media', () => {
+  for (const image of [
+    'javascript:alert(1)',
+    '/public/assets/../private.png',
+    '/public/assets/products/../../server.js',
+    '/public/assets/products/%2e%2e/x.png',
+    'https://attacker.test/image.png',
+    '//attacker.test/image.png',
+    'https://user:pass@firebasestorage.googleapis.com/image',
+    'data:image/svg+xml,<svg/>',
+  ]) {
+    assert.equal(media.PRODUCT_MEDIA_SOURCE_PATTERN.test(image), false, image);
+    assert.deepEqual([...media.getProductMedia({ id: 'unlisted', name: 'X', image, galleryPaths: [image] })], [], image);
+    assert.deepEqual(media.productCardSources({ image, galleryPaths: [image] }), [], image);
+  }
+  assert.deepEqual(media.getProductMedia({ id: 'unlisted', name: 'X', image: cover, galleryPaths: [] }).map((item) => item.src.split('?')[0]), [cover]);
+});
+
 test('a missing old gallery file cannot remove an otherwise valid stored product', () => {
   const { readCustomProducts, normalizeCreatedProduct } = require('../server/core/storeProductCreation');
   const product = { id: 'esign-legacy', name: 'ESign', categoryKey: 'gbox-iphone', description: 'Yıllık paket açıklaması.',

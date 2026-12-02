@@ -112,7 +112,7 @@ test("the rollout uses one version of the auth/API singleton and all browser ent
   assert(
     fs
       .readFileSync("index.html", "utf8")
-      .includes("/public/css/account-hub.css?v=113"),
+      .includes("/public/css/account-hub.css?v=120"),
   );
   assert(
     !fs

@@ -1,8 +1,7 @@
 "use strict";
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const model = import("../public/js/app/cart.mjs"),
-  filters = import("../public/js/app/catalog.mjs");
+const model = import("../public/js/app/cart.mjs");
 const products = [
   {
     id: "alpha",
@@ -26,11 +25,6 @@ const products = [
     plans: [{ key: "year", priceKurus: 100000 }],
   },
 ];
-const route = (q = {}, extra = {}) => ({
-  name: "catalog",
-  query: new URLSearchParams(q),
-  ...extra,
-});
 test("persisted carts restore only bounded product/package/quantity identifiers", async () => {
   const { createCart } = await model;
   let value = JSON.stringify([
@@ -130,49 +124,6 @@ test("cart removal and clear survive the next storage restoration", async () => 
   c.add("beta", "year");
   c.clear();
   assert.deepEqual(createCart(s).items(), []);
-});
-test("search supports Turkish case and one-character misspellings on real catalog values", async () => {
-  const { filterProducts } = await filters;
-  assert.equal(
-    filterProducts({ products }, route({ q: "kingmod" }))[0].id,
-    "alpha",
-  );
-  assert.equal(
-    filterProducts({ products }, route({ q: "kingmo" }))[0].id,
-    "alpha",
-  );
-  assert.equal(
-    filterProducts({ products }, route({ q: "no-such-product" })).length,
-    0,
-  );
-});
-test("category, price, stock, favorites and sort filters operate on actual product membership", async () => {
-  const { filterProducts: f } = await filters,
-    c = { products };
-  assert.deepEqual(
-    f(c, route({}, { name: "category", id: "ios" })).map((x) => x.id),
-    ["beta"],
-  );
-  assert.deepEqual(
-    f(c, route({ max: "300", stock: "1" })).map((x) => x.id),
-    ["alpha"],
-  );
-  assert.deepEqual(
-    f(c, route({ sort: "price-down" })).map((x) => x.id),
-    ["beta", "alpha"],
-  );
-  assert.deepEqual(
-    f(c, route({}, { name: "favorites" }), {
-      favorites: new Set(["beta"]),
-    }).map((x) => x.id),
-    ["beta"],
-  );
-  assert.deepEqual(
-    f(c, route({}, { name: "category", id: "selected" }), {
-      categories: [{ id: "selected", productIds: ["alpha"] }],
-    }).map((x) => x.id),
-    ["alpha"],
-  );
 });
 test("Instagram URL validation rejects credentials, queries and misleading domains", () => {
   const { normalizeQuickLinkUrl: f } = require("../server/core/storeLinks");

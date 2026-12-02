@@ -277,17 +277,23 @@ test("robots excludes private areas and sitemap lists actual active products", a
 });
 test("new admin bundles are served but private API access remains denied to guests", async () => {
   for (const path of [
-    "/admin/portal.js",
     "/admin/workspace.js",
     "/admin/metrics.mjs",
     "/public/js/app/device.js",
     "/public/js/app/device.mjs",
     "/public/js/app/motion.mjs",
-    "/public/js/app/gallery.mjs",
     "/public/css/device.css",
-    "/admin/zentra-admin.css",
   ])
     assert.equal((await fetch(f.origin + path)).status, 200, path);
+  // Retired pages and stylesheets no page loads are no longer served.
+  for (const path of [
+    "/admin/portal.js",
+    "/admin/zentra-admin.css",
+    "/public/js/app/gallery.mjs",
+    "/public/js/app/store-pages.mjs",
+    "/public/css/zentra.css",
+  ])
+    assert.equal((await fetch(f.origin + path)).status, 404, path);
   assert.equal((await f.request("/api/admin/store/orders")).status, 401);
 });
 test("structured-data serialization cannot terminate its data script", () => {

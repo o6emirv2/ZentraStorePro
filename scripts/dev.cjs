@@ -13,46 +13,6 @@ const { configureHttpServer } = require("../server/core/requestSecurity");
 const { safeStorePath } = require("../public/js/app/routes.mjs");
 function requestWrapper(req, res, app) {
   const url = new URL(req.url, "http://127.0.0.1");
-  if (url.pathname === "/__supplier-layout") {
-    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
-    return res.end(`<!doctype html><html lang="tr" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=0.85, minimum-scale=0.85, maximum-scale=0.85, viewport-fit=cover" /><title>Hilehanem · Salt okunur görünüm kontrolü</title><link rel="stylesheet" href="/public/assets/fonts/fonts.css"><link rel="stylesheet" href="/public/css/zentra.css?v=113"><link rel="stylesheet" href="/admin/zentra-admin.css?v=113"><link rel="stylesheet" href="/public/css/device.css?v=113"></head><body class="admin-page"><div id="preview-root"></div><script type="module">import {adminLayout} from '/admin/layout.mjs?v=117';import {supplierView} from '/admin/supplier-view.mjs?v=117';const root=document.querySelector('#preview-root');root.innerHTML=adminLayout({email:'gorunum@zentra.invalid',role:'Görünüm kontrolü',permissions:['*']});const fixture={mode:'native_api',configured:false,active:false,state:'configuration_required',balanceUsdCents:null,automaticPurchasing:false,missing:['HILEHANEM_API_BASE_URL','HILEHANEM_API_KEY']};root.querySelector('main').innerHTML='<p class="notice" role="status">Görünüm kontrolü · Tamamen örnek veriler · Üretim hesabına bağlı değildir</p>'+supplierView(fixture);root.querySelectorAll('button').forEach(button=>button.disabled=true);</script></body></html>`);
-  }
-  if (url.pathname === "/__email-verification") {
-    res.writeHead(200, {
-      "Content-Type": "text/html; charset=utf-8",
-      "Cache-Control": "no-store",
-      "X-Robots-Tag": "noindex",
-    });
-    return res.end(
-      `<!doctype html><html lang="tr" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=0.85, minimum-scale=0.85, maximum-scale=0.85, viewport-fit=cover" /><title>E-posta doğrulama ekranı · Görünüm kontrolü</title><link rel="stylesheet" href="/public/assets/fonts/fonts.css"><link rel="stylesheet" href="/public/css/zentra.css?v=113"><link rel="stylesheet" href="/public/css/device.css?v=113"><link rel="stylesheet" href="/public/css/verification.css?v=113"></head><body><header class="container" style="padding:20px"><a class="brand" href="/"><img class="brand-image" src="/public/assets/images/apple-touch-icon.png" width="64" height="64" alt="Zentra Store"><span class="brand-text">ZENTRA STORE</span></a><p role="status">Görünüm kontrolü · Örnek veri · İşlem düğmeleri devre dışı</p></header><main id="main" class="container"></main><script type="module">import {verificationMarkup,mountVerificationClock} from '/public/js/app/verification.mjs?v=117';const now=Date.now(),value={challengeId:'preview',email:'o***@zentra.invalid',delivery:'accepted',state:'pending',remainingAttempts:5,expiresAt:now+300000,resendAt:now+60000,serverNow:now};document.querySelector('main').innerHTML=verificationMarkup(value);document.querySelectorAll('button,input').forEach(node=>{node.disabled=true;node.setAttribute('aria-busy','true')});mountVerificationClock(document,value);</script></body></html>`,
-    );
-  }
-  if (url.pathname === "/__admin-layout") {
-    res.writeHead(200, {
-      "Content-Type": "text/html; charset=utf-8",
-      "Cache-Control": "no-store",
-      "X-Robots-Tag": "noindex",
-    });
-    return res.end(
-      `<!doctype html><html lang="tr" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=0.85, minimum-scale=0.85, maximum-scale=0.85, viewport-fit=cover" /><title>Admin · Salt okunur görünüm kontrolü</title><link rel="stylesheet" href="/public/assets/fonts/fonts.css"><link rel="stylesheet" href="/public/css/zentra.css?v=113"><link rel="stylesheet" href="/admin/zentra-admin.css?v=113"></head><body class="admin-page"><div id="preview-root"></div><script type="module">import {adminLayout} from '/admin/layout.mjs?v=117';import {inventoryView} from '/admin/inventory-view.mjs?v=117';const ctx={email:'gorunum@zentra.invalid',role:'Görünüm kontrolü',permissions:['*']};const root=document.querySelector('#preview-root');root.innerHTML=adminLayout(ctx);const main=root.querySelector('main');main.innerHTML='<p class="notice" role="status">Salt okunur tasarım kontrolü. Örnek veriler; gerçek yönetici oturumu veya üretim işlemi değildir.</p><header class="admin-view-header"><div><span class="eyebrow">STOK KASASI</span><h1>Stok yönetimi.</h1><p>Eski panel düzeni, yeni Zentra tasarım sistemi.</p></div></header>';const r=await fetch('/api/store/catalog').then(r=>r.json());main.insertAdjacentHTML('beforeend',inventoryView(r.catalog.products.slice(0,4).flatMap(p=>p.plans.slice(0,1).map(plan=>({productId:p.id,productName:p.name,planKey:plan.key,planLabel:plan.label,available:0,delivered:0}))),r.catalog,true));root.querySelectorAll('button,input,select,textarea').forEach(n=>n.disabled=true);</script></body></html>`,
-    );
-  }
-  if (url.pathname === "/__admin-products-preview.mjs") {
-    res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
-    return res.end(require("node:fs").readFileSync(require("node:path").join(__dirname, "helpers/admin-products-preview.mjs")));
-  }
-  if (url.pathname === "/__admin-products") {
-    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
-    return res.end(`<!doctype html><html lang="tr" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=0.85, minimum-scale=0.85, maximum-scale=0.85, viewport-fit=cover" /><title>Ürün yönetimi · Salt okunur görünüm kontrolü</title><link rel="stylesheet" href="/public/assets/fonts/fonts.css"><link rel="stylesheet" href="/public/css/zentra.css?v=113"><link rel="stylesheet" href="/admin/zentra-admin.css?v=113"><link rel="stylesheet" href="/public/css/device.css?v=113"></head><body class="admin-page"><div id="preview-root"></div><script type="module" src="/__admin-products-preview.mjs"></script></body></html>`);
-  }
-  if (url.pathname === "/__customer-preview.mjs") {
-    res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
-    return res.end(require("node:fs").readFileSync(require("node:path").join(__dirname, "helpers/customer-preview.mjs")));
-  }
-  if (url.pathname === "/__customer-layout") {
-    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
-    return res.end(`<!doctype html><html lang="tr" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=0.85, minimum-scale=0.85, maximum-scale=0.85, viewport-fit=cover" /><title>Hesap arayüzü · Salt okunur görünüm kontrolü</title><link rel="stylesheet" href="/public/assets/fonts/fonts.css"><link rel="stylesheet" href="/public/css/zentra.css?v=113"><link rel="stylesheet" href="/public/css/commerce.css?v=113"><link rel="stylesheet" href="/public/css/storefront.css?v=113"><link rel="stylesheet" href="/public/css/device.css?v=113"></head><body><main id="main" class="container main-content"></main><script type="module" src="/__customer-preview.mjs"></script></body></html>`);
-  }
   if (url.pathname === "/__viewport") {
     const width = Math.min(
       1440,
@@ -66,11 +26,6 @@ function requestWrapper(req, res, app) {
         "/404.html",
         "/offline.html",
         "/unavailable.html",
-        "/__email-verification",
-        "/__admin-layout",
-        "/__admin-products",
-        "/__customer-layout",
-        "/__supplier-layout",
       ].includes(route.split("?")[0])
         ? route
         : "/")

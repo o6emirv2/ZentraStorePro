@@ -5,10 +5,6 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { installDevicePolicy } = require("../public/js/app/device.mjs");
 const { presentScreen } = require("../public/js/app/motion.mjs");
-const {
-  productGallery,
-  galleryIndex,
-} = require("../public/js/app/gallery.mjs");
 function target(kind = "span") {
   return {
     kind,
@@ -221,51 +217,10 @@ test("new navigation cancels an earlier local animation and respects the saved r
   await presentScreen(f.element, "reduced");
   assert.equal(animated, 2);
 });
-test("product galleries use only the supplied product images and preserve the current catalog cover", () => {
-  const catalog = require("../public/data/store-products.json");
-  for (const p of catalog.products) {
-    const pictures = productGallery(p);
-    assert.equal(pictures[0].src, p.image);
-    for (const image of pictures) {
-      if (image.src.startsWith("/"))
-        assert(fs.existsSync(path.join(__dirname, "..", image.src)));
-      assert(image.alt.includes(p.name));
-    }
-  }
-  assert.equal(
-    productGallery({
-      id: "kingmod",
-      name: "KİNGMOD",
-      image: "/public/assets/products/kingmod.jpeg",
-    }).length,
-    10,
-  );
-  assert.equal(
-    productGallery({ id: "unknown-product", name: "Unknown" }).length,
-    1,
-  );
-});
-test("gallery URLs cannot inject script, credentials, traversal or an untrusted provider", () => {
-  for (const image of [
-    "javascript:alert(1)",
-    "/public/assets/../private.png",
-    "https://attacker.test/image.png",
-    "https://user:pass@firebasestorage.googleapis.com/image",
-    "data:image/svg+xml,<svg/>",
-  ])
-    assert.equal(
-      productGallery({ image })[0].src,
-      "/public/assets/images/zentra-mark.webp",
-    );
-  assert.equal(galleryIndex(-1, 10), 9);
-  assert.equal(galleryIndex(11, 10), 1);
-  assert.equal(galleryIndex(NaN, 0), 0);
-});
 test("all brand placements use the supplied original logo assets", () => {
   for (const file of [
     "index.html",
     "admin/index.html",
-    "admin/portal.js",
     "admin/workspace.js",
     "public/js/app/ui.js",
   ]) {

@@ -129,18 +129,6 @@
   flex-wrap: wrap;
   gap: 0.45rem 0.9rem;
 }
-.account-extra-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 0.85rem;
-  margin: 0 0 1rem;
-}
-.account-extra-links a {
-  padding: 0.4rem 0;
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
 
 #homeCollections {
   display: flex;
@@ -162,10 +150,6 @@
 }
 #homeCollections a span {
   font-size: 0.9em;
-}
-.catalog-all-link {
-  width: fit-content;
-  margin: 0.3rem 0;
 }
 
 .product-card[data-card-style="classic"]:hover {

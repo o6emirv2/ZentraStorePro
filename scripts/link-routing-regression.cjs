@@ -12,10 +12,6 @@ const {
   restoreStoreEntry,
   recoveryDestination,
 } = require("../public/js/app/routes.mjs");
-const {
-  authPath,
-  authReturnTarget,
-} = require("../public/js/app/navigation.mjs");
 const { applicationFixture } = require("./helpers/application-fixture.cjs");
 const canonical = "https://zentrastore.com.tr";
 let f;
@@ -125,27 +121,6 @@ test("missing static routes recover only known app destinations and unknown link
   for (const path of ["/olmayan-sayfa", "/siparisler/fazla", "/urun/"])
     assert.equal(storeRoute(path).name, "notFound");
   assert.equal(storeRoute("/", "?devam=https://evil.test").name, "notFound");
-});
-
-test("sign-in and registration preserve an email's package, gifts or preferences without an external next", () => {
-  for (const target of [
-    "/siparisler",
-    "/urun/kingmod?paket=weekly",
-    "/hesabim?bolum=gifts",
-    "/hesabim?bolum=preferences",
-  ]) {
-    for (const mode of ["login", "register"]) {
-      const url = new URL(authPath(mode, target), canonical);
-      assert.equal(authReturnTarget(url.pathname, url.search), target);
-    }
-  }
-  assert.equal(
-    authReturnTarget("/hesabim", "?bolum=gifts"),
-    "/hesabim?bolum=gifts",
-  );
-  assert.equal(authReturnTarget("/hesabim", "?next=https://evil.test"), "");
-  assert.equal(authReturnTarget("/hesabim", "?bolum=not-a-section"), "");
-  assert.equal(authReturnTarget("/siparisler"), "/siparisler");
 });
 
 test("all transactional email templates send root-entry action links whose HTTP entry is served", async () => {

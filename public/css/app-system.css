@@ -37,13 +37,13 @@ button,.button,.primary-action,.secondary-action,.primary-btn,.icon-action{min-h
 .button--primary:hover,.primary-action:hover,.primary-btn:hover{background:linear-gradient(135deg,#4A5FD0,#4b8bd4);color:#FFF}
 .button--glass,.secondary-action{background:#17223A;color:var(--app-text);border-color:#405172}
 .button--glass:hover,.secondary-action:hover{background:#1E2D48;border-color:#6B7FAA}
-.product-card,.admin-card,.reauth-card,.order-card,.account-action-card{border-radius:20px;border-color:var(--app-line)}
+.product-card, .admin-card, .reauth-card, .order-card{border-radius:20px;border-color:var(--app-line)}
 .product-card{background:var(--app-panel);box-shadow:0 6px 24px #0002}
 .product-card:hover{border-color:#6379C0;box-shadow:0 12px 28px #0003}
-.product-card__name,.product-card h3,.purchase-card h2,.panel-title h1{overflow-wrap:anywhere;letter-spacing:-.025em}
-.reauth-card,.side-sheet,.purchase-card{background:var(--app-panel)}
+.product-card__name, .product-card h3, .panel-title h1{overflow-wrap:anywhere;letter-spacing:-.025em}
+.reauth-card, .side-sheet{background:var(--app-panel)}
 .admin-topbar{background:#10182BF5}
-.account-action-dialog,.reauth-layer{overscroll-behavior:contain}
+.reauth-layer{overscroll-behavior:contain}
 .reauth-card{max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
 .reauth-card h2{font-size:20px;line-height:1.3}
 .product-create-card label>small,.product-create-plan label{font-size:12px}
@@ -83,7 +83,6 @@ button,.button,.primary-action,.secondary-action,.primary-btn,.icon-action{min-h
 .catalog-loading>.activity-indicator>span{animation:activity-fade 1s linear infinite;animation-delay:calc(var(--spoke)*-83.333ms)}
 .catalog-loading.is-initial-loading{display:grid;grid-template-columns:1fr;width:100%;padding:16px}.catalog-loading .app-skeleton-group{margin-top:12px}
 .customer-view.is-active,.admin-panel.is-active,.gate-step.is-active{animation:none}
-.store-skeleton,.admin-skeleton-group>span{animation-duration:1.8s}
 @media(max-width:899px){
  .reauth-layer{padding:0;align-items:end}
  .reauth-card{width:100%;max-height:calc(100dvh - 20px - env(safe-area-inset-top));border-radius:24px 24px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
@@ -107,7 +106,6 @@ button,.button,.primary-action,.secondary-action,.primary-btn,.icon-action{min-h
 .app-pending-purchase{padding:16px;border:1px solid var(--app-warning);background:#FFCB660A;border-radius:18px;color:var(--app-text);margin-bottom:16px}.app-pending-purchase h3{margin:0 0 8px}.app-pending-purchase p{color:var(--app-muted);margin:0 0 16px}.app-pending-purchase>div{display:flex;flex-wrap:wrap;gap:8px}
 .product-card__cta,#productCreateSubmit,#reauthForm button[type=submit]{background:linear-gradient(135deg,#4356C4,#4180c8);color:#FFF}
 .product-tag--new,.product-tag--discounted{background:var(--app-primary-solid);color:#FFF;border-color:#8090ED}
-.button--telegram{background:linear-gradient(135deg,#176C98,#135779);color:#FFF}
 .button--danger{background:linear-gradient(135deg,#B4233D,#85162A);color:#FFF;border-color:#FF7287}
 #openProductCreate,#openProductCreate>span{color:#FFF}
 .app-confirm-layer{position:fixed;inset:0;display:grid;place-items:center;padding:16px}
