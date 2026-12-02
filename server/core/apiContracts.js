@@ -331,6 +331,7 @@ const CONTRACTS = [
       promotionCode: text(32),
       commerceQuote: text(20000),
       reservationId: text(128),
+      clearCart: boolean,
     }),
   ],
   [

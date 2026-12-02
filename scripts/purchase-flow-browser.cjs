@@ -89,7 +89,10 @@ async function main() {
     const order = (await orderResponse.json()).order;
     assert.equal(app.db.records.get("users/member").storeBalanceKurus, balance - plan.priceKurus, "balance charged once");
     assert.equal([...app.db.records.entries()].filter(([id, row]) => id.startsWith("storeInventory/") && row.productId === product.id && row.planKey === plan.key && row.status === "available").length, 0, "the key left the vault");
-    record("member-buys-with-store-balance-from-the-cart", { order: order.orderNumber || order.id, chargedKurus: plan.priceKurus });
+    // The saved cart is already empty when the order is answered, so leaving or reloading the
+    // page right away cannot bring the bought item back.
+    assert.deepEqual(app.db.records.get("storeCommerceProfiles/member")?.cart || [], [], "the cart was emptied with the order");
+    record("member-buys-with-store-balance-from-the-cart", { order: order.orderNumber || order.id, chargedKurus: plan.priceKurus, cartEmptiedWithOrder: true });
 
     // 3. Member opens the delivery from the orders screen and sees the key.
     await resetLimits();
@@ -104,6 +107,99 @@ async function main() {
     const stored = app.db.records.get("storeOrders/" + order.id);
     assert.equal(stored.status, "delivered", "the order is delivered");
     record("member-opens-the-delivery-and-sees-the-key", { status: stored.status });
+
+    // The error and retry paths below are checked the same way: through the interface, then
+    // against the stored balance, orders and vault.
+    // The vault panel above already used this 30-second TOTP code; the fixture's code may be
+    // used again only after its replay record is cleared, as the admin suites do.
+    for (const id of [...app.db.records.keys()]) if (id.startsWith("storeAdminTotpState/")) app.db.records.delete(id);
+    const ownerSession = await app.openAdmin();
+    const stockKey = async (label) => {
+      const result = await app.adminWrite(ownerSession, "/api/admin/store/inventory/import", "POST",
+        { productId: product.id, planKey: plan.key, keys: ["E2E-" + label + "-" + Date.now()], idempotencyKey: require("node:crypto").randomUUID() });
+      assert.equal(result.status, 201, JSON.stringify(result.body));
+    };
+    const available = () => [...app.db.records.entries()].filter(([id, row]) => id.startsWith("storeInventory/") && row.productId === product.id && row.planKey === plan.key && row.status === "available").length;
+    const orderCount = () => [...app.db.records.keys()].filter((id) => id.startsWith("storeOrders/")).length;
+    const memberBalance = () => app.db.records.get("users/member").storeBalanceKurus;
+    const setBalance = (kurus) => app.db.records.set("users/member", { ...app.db.records.get("users/member"), storeBalanceKurus: kurus });
+    const addToCart = async () => {
+      await member.goto(app.origin + "/", { waitUntil: "domcontentloaded" });
+      await member.waitForFunction(() => document.documentElement.dataset.storefrontStatus === "ready");
+      await member.locator(`[data-store-buy="${product.id}"]`).first().click();
+      await member.locator(`[data-purchase-plan="${plan.key}"]`).click();
+      await member.locator("#addToCartButton").click();
+      await member.locator(".notification-center button", { hasText: "Sepetimi aç" }).first().click();
+      await member.locator("#checkoutButton").waitFor({ state: "visible" });
+      await member.waitForFunction(() => !document.getElementById("checkoutButton").disabled);
+    };
+    const orderPosts = [];
+    member.on("request", (request) => {
+      if (request.method() === "POST" && new URL(request.url()).pathname === "/api/store/orders") orderPosts.push(JSON.parse(request.postData() || "{}"));
+    });
+
+    // 4. Error: the balance was spent on another device after this page loaded. The page still
+    //    offers checkout; the server refuses it and nothing is charged, ordered or taken from the
+    //    vault.
+    await resetLimits();
+    await stockKey("REFUSED");
+    setBalance(plan.priceKurus * 4);
+    await addToCart();
+    setBalance(plan.priceKurus - 1);
+    const ordersBeforeRefusal = orderCount();
+    const refused = member.waitForResponse((res) => new URL(res.url()).pathname === "/api/store/orders" && res.request().method() === "POST");
+    await member.locator("#checkoutButton").click();
+    const refusal = await refused;
+    assert.equal(refusal.status(), 409);
+    assert.equal((await refusal.json()).error, "STORE_INSUFFICIENT_BALANCE");
+    await member.locator(".notification-center", { hasText: "Sipariş tamamlanamadı" }).first().waitFor();
+    assert.equal(orderCount(), ordersBeforeRefusal, "no order was stored");
+    assert.equal(memberBalance(), plan.priceKurus - 1, "nothing was charged");
+    assert.equal(available(), 1, "the key stayed in the vault");
+    record("server-refuses-a-stale-balance-without-charging", { error: "STORE_INSUFFICIENT_BALANCE" });
+
+    // 5. Retry after a lost reply: the server completes the order but the answer never reaches
+    //    the phone. The page checks the same purchase key, finds the order and shows it; the
+    //    balance is charged once and one key leaves the vault.
+    await resetLimits();
+    setBalance(plan.priceKurus * 4);
+    await member.goto(app.origin + "/?devam=" + encodeURIComponent("/sepet"), { waitUntil: "domcontentloaded" });
+    await member.locator("#checkoutButton").waitFor({ state: "visible" });
+    await member.waitForFunction(() => !document.getElementById("checkoutButton").disabled);
+    let reached = 0;
+    await member.route("**/api/store/orders", async (route) => {
+      if (route.request().method() !== "POST") return route.continue();
+      reached += 1;
+      await route.fetch();
+      await route.abort("connectionreset");
+    }, { times: 1 });
+    const ordersBeforeLostReply = orderCount(), postsBeforeLostReply = orderPosts.length;
+    await member.locator("#checkoutButton").click();
+    await member.locator(".notification-center", { hasText: "Sipariş kaydı doğrulandı" }).first().waitFor();
+    assert.equal(reached, 1);
+    assert.equal(orderPosts.length - postsBeforeLostReply, 1, "the page did not send the order twice");
+    assert.equal(orderCount() - ordersBeforeLostReply, 1, "exactly one order was stored");
+    assert.equal(memberBalance(), plan.priceKurus * 3, "charged exactly once");
+    assert.equal(available(), 0, "exactly one key left the vault");
+    record("lost-reply-is-recovered-without-a-second-charge", { reachedServer: reached });
+
+    // 6. Retry after a request that never arrived: the check finds no order, the page offers to
+    //    send the same order with the same purchase key, and the resend completes it once.
+    await resetLimits();
+    await stockKey("RESEND");
+    await addToCart();
+    await member.route("**/api/store/orders", (route) => route.request().method() === "POST" ? route.abort("connectionreset") : route.continue(), { times: 1 });
+    const ordersBeforeResend = orderCount(), postsBeforeResend = orderPosts.length;
+    await member.locator("#checkoutButton").click();
+    await member.locator(".notification-center button", { hasText: "Aynı siparişi yeniden gönder" }).first().click();
+    await member.locator(".notification-center", { hasText: "Sipariş kaydı doğrulandı" }).first().waitFor();
+    const resent = orderPosts.slice(postsBeforeResend);
+    assert.equal(resent.length, 2, "the first attempt and one resend");
+    assert.equal(resent[0].idempotencyKey, resent[1].idempotencyKey, "the resend reuses the purchase key");
+    assert.equal(orderCount() - ordersBeforeResend, 1, "exactly one order was stored");
+    assert.equal(memberBalance(), plan.priceKurus * 2, "charged exactly once");
+    assert.equal(available(), 0, "exactly one key left the vault");
+    record("unsent-order-is-resent-once-with-the-same-key", { sameKey: true });
 
     assert.deepEqual(errors, []);
     fs.writeFileSync(path.join(output, "browser-results.json"), JSON.stringify({ passed: cases.length, failed: 0, browser: await browser.version(), livePayments: 0, pageErrors: errors, cases }, null, 2));

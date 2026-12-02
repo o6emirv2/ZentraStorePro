@@ -1271,7 +1271,10 @@ async function submitOrder(lines, paymentMethod, options = {}) {
     items: lines.map((line) => ({ productId: line.product.id, planKey: line.plan.key, quantity: line.quantity, expectedUnitPriceKurus: line.plan.priceKurus })),
     paymentMethod,
     idempotencyKey: options.idempotencyKey || checkoutIdempotencyKey(paymentMethod, lines),
-    ...((options.clearCart || options.applyPromotion) && state.promotion?.code ? { promotionCode: state.promotion.code } : {})
+    ...((options.clearCart || options.applyPromotion) && state.promotion?.code ? { promotionCode: state.promotion.code } : {}),
+    // A cart checkout asks the server to empty the saved cart with the order, so a reload
+    // right after paying cannot bring the bought items back.
+    ...(options.clearCart ? { clearCart: true } : {})
   };
   const attempt = purchaseTracker.start(body, options);
   setButtonBusy(button, true, 'Siparişiniz oluşturuluyor…');
@@ -1411,7 +1414,7 @@ async function retryPendingPurchase() {
   state.orderBusy = true;
   syncPaymentChoice();
   try {
-    const payload = await storeApi('/api/store/orders', { method: 'POST', body: attempt.body, timeoutMs: 60_000 });
+    const payload = await storeApi('/api/store/orders', { method: 'POST', body: { ...attempt.body, ...(attempt.clearCart ? { clearCart: true } : {}) }, timeoutMs: 60_000 });
     await completeRecoveredPurchase(payload, attempt);
   } catch (error) {
     if (isUncertainMutationError(error)) await recoverPendingPurchase();

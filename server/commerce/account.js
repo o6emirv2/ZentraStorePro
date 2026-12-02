@@ -134,6 +134,28 @@ async function update(uid, input = {}) {
     return profile(next);
   });
 }
+// A cart checkout removes its lines from the saved cart on the server, before the order is
+// answered, so the cart is empty even when the shopper reloads or leaves before the page's
+// own cart update arrives. Other lines and a cart that was already emptied stay as they are.
+async function removeFromCart(uid, items = []) {
+  const bought = new Set(
+    (Array.isArray(items) ? items : [])
+      .filter((row) => row && typeof row.productId === "string" && typeof row.planKey === "string")
+      .map((row) => row.productId + ":" + row.planKey),
+  );
+  if (!bought.size) return false;
+  const database = C.db(),
+    ref = database.collection("storeCommerceProfiles").doc(C.uid(uid));
+  return database.runTransaction(async (tx) => {
+    const snap = await tx.get(ref),
+      old = snap.data();
+    if (!old || !Array.isArray(old.cart)) return false;
+    const cart = old.cart.filter((row) => !bought.has(row.productId + ":" + row.planKey));
+    if (cart.length === old.cart.length) return false;
+    tx.set(ref, { ...old, cart, revision: (old.revision || 0) + 1, updatedAt: Date.now() });
+    return true;
+  });
+}
 async function watch(uid, input) {
   C.object(input, ["productId", "stock", "price"]);
   const productId = C.id(input.productId, 80);
@@ -432,6 +454,7 @@ module.exports = {
   preferences,
   get,
   update,
+  removeFromCart,
   watch,
   watches,
   recordSession,

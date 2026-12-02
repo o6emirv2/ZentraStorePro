@@ -448,6 +448,15 @@ router.post(
       commerceQuote: req.body?.commerceQuote,
       reservationId: req.body?.reservationId,
     });
+    if (req.body?.clearCart === true) {
+      // The order is stored; an empty cart is a convenience, so a failure here is logged and
+      // the page's own cart update still follows.
+      try {
+        await require("../commerce/account").removeFromCart(req.user.uid, req.body.items);
+      } catch (error) {
+        require("../core/errorLogger").logError(error, { level: "warn", event: "cart.clear", code: "STORE_CART_CLEAR_FAILED", requestId: req.requestId });
+      }
+    }
     invalidateAdminStoreCaches();
     noStore(res);
     res.status(201).json({ ok: true, ...result });
