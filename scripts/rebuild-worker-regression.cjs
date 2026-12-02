@@ -48,6 +48,30 @@ test("idle work polls every five minutes and active durable work polls promptly"
   w.stop();
   assert.equal(scheduled.size, 0);
 });
+test("a worker that reads no documents while idle keeps its own interval instead of the idle floor", async () => {
+  let calls = 0;
+  const w = createWorker({
+    run: async () => {
+      calls++;
+      return 0;
+    },
+    idleMs: 120000,
+    idleFloor: false,
+    clock,
+    random: () => 0,
+    schedule,
+    cancel,
+  });
+  try {
+    w.start();
+    await next();
+    assert.equal(calls, 1);
+    assert.equal([...scheduled.values()][0].delay, 120000);
+  } finally {
+    w.stop();
+  }
+  assert.equal(scheduled.size, 0);
+});
 test("quota exhaustion opens a shared cooldown that manual wakeups cannot bypass", async () => {
   let failed = 0;
   const w = harness(

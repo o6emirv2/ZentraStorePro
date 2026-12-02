@@ -6,7 +6,9 @@ let quotaUntil = 0;
 let quotaFailures = 0;
 // Idle loops poll Firestore only as a safety net: work queued by this process wakes
 // its worker at once. An idle instance therefore polls at most every five minutes
-// (WORKER_IDLE_POLL_MS); failures still retry from the worker's own interval.
+// (WORKER_IDLE_POLL_MS); failures still retry from the worker's own interval. A loop
+// that reads no Firestore documents while idle (index provisioning calls the Admin
+// API) passes idleFloor: false and keeps its own interval.
 function idleDelay(idleMs) {
   return Math.max(idleMs, Number(process.env.WORKER_IDLE_POLL_MS) || 300_000);
 }
@@ -19,6 +21,7 @@ function createWorker({
   run,
   onError,
   idleMs = 60_000,
+  idleFloor = true,
   activeMs = 1500,
   clock = Date.now,
   random = Math.random,
@@ -31,6 +34,7 @@ function createWorker({
     failures = 0,
     errorCode = "";
   const jitter = (value) => Math.ceil(value * (1 + random() * 0.15));
+  const idleWait = () => (idleFloor ? idleDelay(idleMs) : idleMs);
   const queue = (delay) => {
     if (!enabled) return;
     cancel(timer);
@@ -41,7 +45,7 @@ function createWorker({
     if (!enabled || running) return;
     if (quotaUntil > clock()) return queue(quotaUntil - clock());
     running = true;
-    let next = idleDelay(idleMs);
+    let next = idleWait();
     try {
       const count = await run();
       failures = 0;
@@ -50,7 +54,7 @@ function createWorker({
         quotaUntil = 0;
         quotaFailures = 0;
       }
-      next = Number(count) > 0 ? activeMs : idleDelay(idleMs);
+      next = Number(count) > 0 ? activeMs : idleWait();
     } catch (error) {
       failures += 1;
       const code = String(error?.code || "WORKER_FAILED");

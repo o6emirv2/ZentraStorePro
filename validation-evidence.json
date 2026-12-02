@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "checkedAt": 1796169563594,
-  "sourceDigest": "0b39aa9b2f1db26d7c39ccce750e4a789a21af801c7495c9e533da0d365b55f0",
+  "checkedAt": 1796173243437,
+  "sourceDigest": "b780d82c3ddcd7ec9a79c9c5ace8ed328622bf882ce9842449408ee06d8b74a3",
   "source": {
     "exitCode": 0
   },
@@ -13,9 +13,9 @@
   },
   "regression": {
     "exitCode": 0,
-    "passed": 754,
+    "passed": 758,
     "failed": 0,
-    "total": 754,
+    "total": 758,
     "skipped": 0,
     "suites": {
       "accessibility-contrast-regression.cjs": {
@@ -437,13 +437,13 @@
         "verified": true
       },
       "firestore-index-regression.cjs": {
-        "tests": 12,
+        "tests": 15,
         "failed": 0,
-        "passed": 12,
+        "passed": 15,
         "cancelled": 0,
         "skipped": 0,
         "todo": 0,
-        "topLevel": 12,
+        "topLevel": 15,
         "suites": 0,
         "verified": true
       },
@@ -734,13 +734,13 @@
         "verified": true
       },
       "rebuild-worker-regression.cjs": {
-        "tests": 3,
+        "tests": 4,
         "failed": 0,
-        "passed": 3,
+        "passed": 4,
         "cancelled": 0,
         "skipped": 0,
         "todo": 0,
-        "topLevel": 3,
+        "topLevel": 4,
         "suites": 0,
         "verified": true
       },
@@ -1046,7 +1046,7 @@
   },
   "dependencies": {
     "verified": true,
-    "checkedAt": 1796169599503,
+    "checkedAt": 1796173277911,
     "scopes": {
       "server": {
         "verified": true,

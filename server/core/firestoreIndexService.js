@@ -16,6 +16,11 @@ const PROVIDER_CODES = new Set([
   "INTERNAL",
   "UNIMPLEMENTED",
 ]);
+// The IAM permission each call needs; both are in the "Cloud Datastore Index Admin" role.
+const REQUIRED_PERMISSION = {
+  "index-list": "datastore.indexes.list",
+  "index-create": "datastore.indexes.create",
+};
 function providerFailure(status, body, operation) {
   const raw = body?.error?.status;
   const providerCode = PROVIDER_CODES.has(raw) ? raw : `HTTP_${status}`;
@@ -60,6 +65,10 @@ function providerFailure(status, body, operation) {
     providerStatus: status,
     providerCode,
     indexOperation: operation,
+    // Names what to grant, so the log alone explains the denial.
+    ...(code === "FIRESTORE_INDEX_PERMISSION_REQUIRED"
+      ? { requiredPermission: REQUIRED_PERMISSION[operation] }
+      : {}),
     ...(providerFields.length ? { providerFields } : {}),
   });
 }
@@ -247,62 +256,104 @@ async function reconcile({
     indexes: rows,
   };
 }
-let startedAt = 0;
-const worker = createWorker({
-  idleMs: 120000,
-  run: async () => {
-    if (Date.now() - startedAt > 86400000) {
-      worker.stop();
-      throw fail("FIRESTORE_INDEX_VERIFICATION_DEADLINE");
-    }
-    const result = await reconcile({ apply: true });
-    if (result.repairCount) throw fail("FIRESTORE_INDEX_REPAIR_REQUIRED");
-    if (result.ready) {
-      require("../commerce/readiness").reset();
-      require("../commerce/worker").wake();
-      process.stdout.write(
-        JSON.stringify({
-          event: "firestore.indexes",
-          state: "READY",
-          count: result.total,
-        }) + "\n",
-      );
-      worker.stop();
-    }
-    return 0;
-  },
-  onError: (error) => {
-    require("./errorLogger").logError(error, {
+// A missing IAM role, a disabled API or a database that does not exist yet are fixed
+// in the Google Cloud console and take effect without touching this service, so the
+// worker keeps retrying those with backoff (2, 4, 8, then every 15 minutes) until the
+// 24-hour deadline. Configuration, credential and definition problems need a new
+// deploy, so the worker stops on them.
+const TERMINAL_CODES = new Set([
+  "FIRESTORE_INDEX_CONFIGURATION_REQUIRED",
+  "FIRESTORE_INDEX_CREDENTIAL_REJECTED",
+  "FIRESTORE_INDEX_CREDENTIAL_UNAVAILABLE",
+  "FIRESTORE_INDEX_REQUEST_REJECTED",
+  "FIRESTORE_INDEX_REPAIR_REQUIRED",
+  "FIRESTORE_INDEX_VERIFICATION_DEADLINE",
+]);
+function logState(fields) {
+  process.stdout.write(
+    JSON.stringify({
+      timestamp: new Date().toISOString(),
+      level: "info",
+      service: "zentra-store",
       event: "firestore.indexes",
-      status: error.providerStatus,
-      providerCode: error.providerCode,
-      source: error.indexOperation,
-      fields: error.providerFields,
-    });
-    if (
-      [
-        "FIRESTORE_INDEX_PERMISSION_REQUIRED",
-        "FIRESTORE_INDEX_CONFIGURATION_REQUIRED",
-        "FIRESTORE_INDEX_CREDENTIAL_REJECTED",
-        "FIRESTORE_INDEX_CREDENTIAL_UNAVAILABLE",
-        "FIRESTORE_INDEX_API_DISABLED",
-        "FIRESTORE_INDEX_DATABASE_NOT_FOUND",
-        "FIRESTORE_INDEX_REQUEST_REJECTED",
-        "FIRESTORE_INDEX_REPAIR_REQUIRED",
-      ].includes(error.code)
-    )
-      worker.stop();
-  },
-});
+      ...fields,
+    }) + "\n",
+  );
+}
+function commerceReady() {
+  require("../commerce/readiness").reset();
+  require("../commerce/worker").wake();
+}
+function createIndexWorker({
+  reconcileImpl = reconcile,
+  onReady = commerceReady,
+  clock = Date.now,
+  ...scheduler
+} = {}) {
+  let startedAt = 0,
+    progress = "";
+  const worker = createWorker({
+    ...scheduler,
+    clock,
+    // Provisioning reads no Firestore documents, so it keeps its own interval
+    // instead of the idle floor that limits document polling.
+    idleMs: 120000,
+    idleFloor: false,
+    run: async () => {
+      if (clock() - startedAt > 86400000)
+        throw fail("FIRESTORE_INDEX_VERIFICATION_DEADLINE");
+      const result = await reconcileImpl({ apply: true });
+      if (result.repairCount) throw fail("FIRESTORE_INDEX_REPAIR_REQUIRED");
+      if (result.ready) {
+        onReady();
+        logState({ state: "READY", count: result.total });
+        worker.stop();
+        return 0;
+      }
+      // One line whenever the counts move, so provisioning is visible in the log.
+      const counts = [result.readyCount, result.pendingCount, result.missingCount];
+      if (counts.join("/") !== progress) {
+        progress = counts.join("/");
+        logState({
+          state: "PROVISIONING",
+          total: result.total,
+          ready: counts[0],
+          building: counts[1],
+          missing: counts[2],
+        });
+      }
+      return 0;
+    },
+    onError: (error) => {
+      require("./errorLogger").logError(error, {
+        event: "firestore.indexes",
+        status: error.providerStatus,
+        providerCode: error.providerCode,
+        source: error.indexOperation,
+        fields: error.providerFields,
+        missing: error.requiredPermission ? [error.requiredPermission] : undefined,
+      });
+      if (TERMINAL_CODES.has(error.code)) worker.stop();
+    },
+  });
+  return {
+    start() {
+      startedAt = clock();
+      progress = "";
+      worker.start();
+    },
+    stop: worker.stop,
+    status: worker.status,
+  };
+}
+const indexWorker = createIndexWorker();
 module.exports = {
   reconcile,
   signature,
+  createIndexWorker,
   start() {
-    if (process.env.FIRESTORE_AUTO_CREATE_INDEXES === "true") {
-      startedAt = Date.now();
-      worker.start();
-    }
+    if (process.env.FIRESTORE_AUTO_CREATE_INDEXES === "true") indexWorker.start();
   },
-  stop: worker.stop,
-  status: worker.status,
+  stop: indexWorker.stop,
+  status: indexWorker.status,
 };

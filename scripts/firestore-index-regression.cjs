@@ -201,6 +201,10 @@ test("HTTP status and provider code identify permission, quota, invalid request 
         assert.equal(error.providerCode, providerCode);
         assert.equal(error.providerStatus, status);
         assert.equal(error.indexOperation, "index-list");
+        assert.equal(
+          error.requiredPermission,
+          status === 403 ? "datastore.indexes.list" : undefined,
+        );
         assert.ok(!JSON.stringify(error).includes("private-provider-message"));
         return true;
       },
@@ -230,6 +234,7 @@ test("a disabled Firestore API is distinct from missing IAM permission", async (
     }),
     (error) => {
       assert.equal(error.code, "FIRESTORE_INDEX_API_DISABLED");
+      assert.equal(error.requiredPermission, undefined);
       assert.ok(!JSON.stringify(error).includes("must-not-log"));
       return true;
     },
@@ -249,6 +254,7 @@ test("create failures keep the operation type and cannot pretend the index was c
       code: "FIRESTORE_INDEX_PERMISSION_REQUIRED",
       indexOperation: "index-create",
       providerStatus: 403,
+      requiredPermission: "datastore.indexes.create",
     },
   );
   await assert.rejects(
@@ -474,4 +480,161 @@ test("real HTTP transport uses the Firebase CLI list request without forced pagi
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
+});
+
+// The provisioning worker on a fake clock and scheduler. Each step runs the pending
+// pass and returns the delay of the next one (undefined once the worker stopped).
+function workerHarness(reconcileImpl) {
+  let now = 2000000000000,
+    id = 0,
+    readyCalls = 0;
+  const scheduled = new Map();
+  const worker = service.createIndexWorker({
+    reconcileImpl,
+    onReady: () => readyCalls++,
+    clock: () => now,
+    random: () => 0,
+    schedule: (fn, delay) => {
+      scheduled.set(++id, { fn, delay });
+      return id;
+    },
+    cancel: (key) => scheduled.delete(key),
+  });
+  return {
+    worker,
+    readyCalls: () => readyCalls,
+    advance: (ms) => (now += ms),
+    async step() {
+      const [key, row] = scheduled.entries().next().value || [];
+      assert(row, "worker scheduled");
+      scheduled.delete(key);
+      now += row.delay;
+      await row.fn();
+      return [...scheduled.values()][0]?.delay;
+    },
+  };
+}
+// Collects the structured log lines written while fn runs; other output passes through.
+async function captureLogs(fn) {
+  const rows = [],
+    out = process.stdout.write,
+    err = process.stderr.write;
+  const keep = (original) =>
+    function (chunk, ...rest) {
+      const text = String(chunk);
+      if (!text.startsWith('{"timestamp"')) return original.call(this, chunk, ...rest);
+      rows.push(JSON.parse(text));
+      return true;
+    };
+  process.stdout.write = keep(out);
+  process.stderr.write = keep(err);
+  try {
+    await fn();
+  } finally {
+    process.stdout.write = out;
+    process.stderr.write = err;
+  }
+  return rows;
+}
+test("a missing IAM role is retried and provisioning resumes once it is granted, without a restart", async () => {
+  let granted = false;
+  const records = [];
+  const fetchImpl = async (url, options) => {
+    if (options.method === "GET") return reply({ indexes: records });
+    if (!granted)
+      return reply(
+        { error: { status: "PERMISSION_DENIED", message: "private-provider-message" } },
+        403,
+      );
+    const group = new URL(url).pathname.match(
+      /collectionGroups\/([^/]+)\/indexes$/,
+    )[1];
+    records.push(
+      remote(
+        { ...JSON.parse(options.body), collectionGroup: group },
+        "CREATING",
+        "index-" + records.length,
+      ),
+    );
+    return reply({
+      name: `projects/${project}/databases/(default)/operations/op-${records.length}`,
+      done: false,
+    });
+  };
+  const h = workerHarness((options) =>
+    service.reconcile({ ...options, firebase, fetchImpl }),
+  );
+  const logs = await captureLogs(async () => {
+    h.worker.start();
+    // Denied: the worker stays enabled and backs off instead of stopping for good.
+    assert.equal(await h.step(), 120000);
+    assert.equal(h.worker.status().enabled, true);
+    assert.equal(await h.step(), 240000);
+    // The role is granted in the console; the next pass creates indexes and later
+    // passes keep the two-minute interval rather than the five-minute idle floor.
+    granted = true;
+    assert.equal(await h.step(), 120000);
+    assert.equal(records.length, 6);
+    while (records.length < indexes.length)
+      assert.equal(await h.step(), 120000);
+    records.forEach((record) => (record.state = "READY"));
+    assert.equal(await h.step(), undefined);
+  });
+  assert.equal(h.readyCalls(), 1);
+  assert.equal(h.worker.status().enabled, false);
+  const denied = logs.filter((row) => row.code === "FIRESTORE_INDEX_PERMISSION_REQUIRED");
+  assert.equal(denied.length, 1, "a repeated denial is logged once");
+  assert.equal(denied[0].source, "index-create");
+  assert.deepEqual(denied[0].missing, ["datastore.indexes.create"]);
+  const states = logs.filter((row) => row.event === "firestore.indexes" && row.state);
+  assert.deepEqual(states[0], {
+    ...states[0],
+    level: "info",
+    state: "PROVISIONING",
+    total: indexes.length,
+    ready: 0,
+    building: 6,
+    missing: indexes.length - 6,
+  });
+  assert.deepEqual(states.at(-1), { ...states.at(-1), state: "READY", count: indexes.length });
+  assert.ok(!JSON.stringify(logs).includes("private-"));
+});
+test("problems that need a new deploy stop provisioning; console-fixable ones keep retrying", async () => {
+  for (const [code, stops] of [
+    ["FIRESTORE_INDEX_PERMISSION_REQUIRED", false],
+    ["FIRESTORE_INDEX_API_DISABLED", false],
+    ["FIRESTORE_INDEX_DATABASE_NOT_FOUND", false],
+    ["FIRESTORE_INDEX_QUOTA_EXHAUSTED", false],
+    ["FIRESTORE_INDEX_PROVIDER_UNAVAILABLE", false],
+    ["FIRESTORE_INDEX_CONFIGURATION_REQUIRED", true],
+    ["FIRESTORE_INDEX_CREDENTIAL_REJECTED", true],
+    ["FIRESTORE_INDEX_CREDENTIAL_UNAVAILABLE", true],
+    ["FIRESTORE_INDEX_REQUEST_REJECTED", true],
+    ["FIRESTORE_INDEX_REPAIR_REQUIRED", true],
+  ]) {
+    const h = workerHarness(async () => {
+      throw Object.assign(new Error(code), { code });
+    });
+    await captureLogs(async () => {
+      h.worker.start();
+      await h.step();
+    });
+    assert.equal(h.worker.status().enabled, !stops, code);
+    h.worker.stop();
+  }
+});
+test("retrying ends at the 24-hour verification deadline", async () => {
+  const h = workerHarness(async () => {
+    throw Object.assign(new Error("denied"), {
+      code: "FIRESTORE_INDEX_PERMISSION_REQUIRED",
+    });
+  });
+  const logs = await captureLogs(async () => {
+    h.worker.start();
+    assert.ok(await h.step());
+    h.advance(86400000);
+    assert.equal(await h.step(), undefined);
+  });
+  assert.equal(h.worker.status().enabled, false);
+  assert.equal(logs.at(-1).code, "FIRESTORE_INDEX_VERIFICATION_DEADLINE");
 });

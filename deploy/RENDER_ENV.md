@@ -90,7 +90,7 @@ kapanır (kimlik bilgisi revizyonu değişir).
 | `RESEND_WEBHOOK_SECRET` | Resend teslim olaylarının (bounce/complaint) Svix imza doğrulaması | `whsec_...` | Resend → Webhooks → endpoint: `https://zentrastorepro.onrender.com/api/webhooks/resend` → Signing secret |
 | `ADMIN_TOTP_ENCRYPTION_KEY` | Kişisel doğrulayıcı kasasının (CLI: `node scripts/manage-admin-factor.cjs`) AES-256-GCM anahtarı | 64 hex | `npm run security:generate` |
 | `NOTIFICATION_DISPATCH_SECRET` | `POST /internal/notifications/dispatch` için Bearer anahtarı (harici zamanlayıcı) | ≥ 32 karakter | `npm run security:generate` veya Render *Generate* |
-| `FIRESTORE_AUTO_CREATE_INDEXES` | Eksik Firestore bileşik dizinlerini otomatik oluşturur (yalnızca oluşturur, silmez) | `true` \| `false` | `true` (hizmet hesabında dizin oluşturma izni gerekir; yoksa günlüğe yazar ve durur) |
+| `FIRESTORE_AUTO_CREATE_INDEXES` | Eksik Firestore bileşik dizinlerini otomatik oluşturur (yalnızca oluşturur, silmez) | `true` \| `false` | `true`. `FIREBASE_KEY` hizmet hesabına Google Cloud IAM'de **Cloud Datastore Index Admin** rolü verilmelidir. İzin yoksa günlüğe eksik izni (`datastore.indexes.create`) yazar ve rol eklenene kadar 2, 4, 8, sonra 15 dakikada bir yeniden dener (en fazla 24 saat; yeniden başlatma gerekmez). İlerleme `firestore.indexes` `PROVISIONING` satırlarıyla, bitiş `READY` satırıyla görünür |
 | `WORKER_IDLE_POLL_MS` | Arka plan işçilerinin boştayken Firestore'u yoklama aralığı (iş eklenince hemen uyanırlar) | Tam sayı ms | `300000` |
 | `TELEGRAM_NOTIFICATIONS_ENABLED` | Telegram sipariş bildirimleri | `true` \| `false` | `false` |
 | `HILEHANEM_PURCHASING_ENABLED` | Tedarikçiden otomatik satın alma | `true` \| `false` | `false` |

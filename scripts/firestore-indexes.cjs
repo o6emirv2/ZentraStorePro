@@ -18,6 +18,7 @@ if (flags.some((flag) => flag !== "--apply") || flags.length > 1) {
           ...(error.providerStatus ? { status: error.providerStatus } : {}),
           ...(error.providerCode ? { providerCode: error.providerCode } : {}),
           ...(error.indexOperation ? { operation: error.indexOperation } : {}),
+          ...(error.requiredPermission ? { permission: error.requiredPermission } : {}),
           ...(error.providerFields ? { fields: error.providerFields } : {}),
         }),
       );
