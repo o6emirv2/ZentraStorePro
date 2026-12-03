@@ -18,6 +18,16 @@ async function begin(uid = 'owneruid', until = 'five') {
 }
 const step=(name,s,body={})=>app.request('/api/auth/admin/gate/step-'+name,{...s,method:'POST',body:{ticket:s.ticket,...body}});
 const grant=(uid,role='admin',active=true,s=owner)=>app.adminWrite(s,'/api/admin/store/staff/'+uid,'PUT',{email:`${uid}@zentra.invalid`,role,active});
+test('a failed admin entry by an account without an admin role is never recorded as the owner',async()=>{
+ const failures=()=>require('../server/core/auditTrail').recent().filter(row=>row.action==='admin.gate.login.failure'&&row.actor?.uid==='member');
+ const before=failures().length;
+ const attempt=await app.request('/api/auth/admin/gate/step-email',{token:app.idToken('member'),method:'POST',body:{}});
+ assert.equal(attempt.status,403);assert.equal(attempt.body.error,'ADMIN_ACTIVE_SESSION_MISMATCH');
+ const rows=failures();assert.equal(rows.length,before+1);
+ assert.equal(rows.at(-1).actor.role,'unverified');
+ // The owner's own entry keeps the role its verified policy gives it.
+ const owned=await begin('owneruid','email');assert.equal(owned.last.status,200);
+});
 test('five correct checks never grant access before the separate sixth TOTP step',async()=>{
  const s=await begin(); assert.equal(s.last.body.redirectTo,undefined);assert.equal(s.last.body.browserSession,undefined);
  assert.equal((await app.request('/api/auth/admin/gate/status',s)).body.authenticated,false);

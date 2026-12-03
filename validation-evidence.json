@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "checkedAt": 1796239143776,
-  "sourceDigest": "58809c3fd91963b8f67477a08b34542de4be1e0d1bcd7753238150b1fafc1e2c",
+  "checkedAt": 1796295667353,
+  "sourceDigest": "8f7d64ddb307ee8fe5722fd065fc98e2e24ac9cef0574e817ab3c0b245ef133f",
   "source": {
     "exitCode": 0
   },
@@ -13,9 +13,9 @@
   },
   "regression": {
     "exitCode": 0,
-    "passed": 757,
+    "passed": 758,
     "failed": 0,
-    "total": 757,
+    "total": 758,
     "skipped": 0,
     "suites": {
       "accessibility-contrast-regression.cjs": {
@@ -41,13 +41,13 @@
         "verified": true
       },
       "admin-access-regression.cjs": {
-        "tests": 13,
+        "tests": 14,
         "failed": 0,
-        "passed": 13,
+        "passed": 14,
         "cancelled": 0,
         "skipped": 0,
         "todo": 0,
-        "topLevel": 13,
+        "topLevel": 14,
         "suites": 0,
         "verified": true
       },
@@ -1090,7 +1090,7 @@
   },
   "dependencies": {
     "verified": true,
-    "checkedAt": 1796239183486,
+    "checkedAt": 1796295709945,
     "scopes": {
       "server": {
         "verified": true,

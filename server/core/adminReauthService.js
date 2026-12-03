@@ -90,7 +90,9 @@ async function writeAdminAudit(req, action, details = {}) {
       actor: {
         uid: String(req?.user?.uid || '').slice(0, 160),
         email: String(req?.user?.email || '').toLowerCase().slice(0, 254),
-        role: String(req?.adminPolicy?.role || 'owner').slice(0, 30)
+        // Without a resolved staff policy (an early gate step, an account with no admin role)
+        // the actor's role is not established; it is never assumed to be the owner.
+        role: String(req?.adminPolicy?.role || 'unverified').slice(0, 30)
       },
       path: String(req?.originalUrl || req?.url || '').slice(0, 300),
       method: String(req?.method || '').slice(0, 10),
